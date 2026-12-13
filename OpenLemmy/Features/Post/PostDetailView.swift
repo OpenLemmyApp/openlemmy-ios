@@ -217,13 +217,6 @@ struct PostDetailView: View {
         .sheet(item: $editingPost) { post in
             PostComposer(editing: post) { saved in model.post = saved }
         }
-        .confirmationDialog("Delete this post?", isPresented: $isConfirmingPostDelete, titleVisibility: .visible) {
-            Button("Delete", role: .destructive) {
-                Task { if await model.deletePost(using: app.client) { dismiss() } }
-            }
-        } message: {
-            Text("Other instances may keep a copy for a while.")
-        }
         .navigationTitle("c/\(model.post.community.name)")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -234,6 +227,14 @@ struct PostDetailView: View {
                         Button("Delete post", systemImage: "trash", role: .destructive) { isConfirmingPostDelete = true }
                     } label: {
                         Label("More", systemImage: "ellipsis")
+                    }
+                    // Asked from the button, so on iOS 26 the question opens beside it.
+                    .confirmationDialog("Delete this post?", isPresented: $isConfirmingPostDelete, titleVisibility: .visible) {
+                        Button("Delete", role: .destructive) {
+                            Task { if await model.deletePost(using: app.client) { dismiss() } }
+                        }
+                    } message: {
+                        Text("Other instances may keep a copy for a while.")
                     }
                 }
             }
