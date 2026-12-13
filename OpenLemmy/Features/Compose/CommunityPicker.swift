@@ -10,6 +10,7 @@ struct CommunityPicker: View {
     @State private var query = ""
     @State private var results: [Community] = []
     @State private var isSearching = false
+    @FocusState private var isSearchFocused: Bool
     @State private var error: String?
 
     private var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -49,6 +50,8 @@ struct CommunityPicker: View {
         .navigationTitle("Choose a community")
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search communities")
+        .searchFocused($isSearchFocused)
+        .onAppear { isSearchFocused = true }
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
         .task(id: trimmedQuery) { await search() }

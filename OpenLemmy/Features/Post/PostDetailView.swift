@@ -153,7 +153,6 @@ struct PostDetailView: View {
     @State private var model: PostDetailModel
     @State private var composer: CommentComposerTarget?
     @State private var editingPost: Post?
-    @State private var commentToDelete: Comment?
     @State private var isConfirmingPostDelete = false
 
     init(post: Post, onChange: @escaping (Post) -> Void) {
@@ -195,7 +194,7 @@ struct PostDetailView: View {
                     canReply: !model.post.isLocked,
                     onReply: { if app.requireSignIn() { composer = .replyToComment(node.comment) } },
                     onEdit: { composer = .edit(node.comment) },
-                    onDelete: { commentToDelete = node.comment },
+                    onDelete: { Task { await model.delete(node.comment, using: app.client) } },
                     onVote: { vote in
                         if app.requireSignIn() {
                             Task { await model.vote(comment: node.comment, vote, using: app.client) }
@@ -217,16 +216,6 @@ struct PostDetailView: View {
         }
         .sheet(item: $editingPost) { post in
             PostComposer(editing: post) { saved in model.post = saved }
-        }
-        .confirmationDialog(
-            "Delete this comment?",
-            isPresented: Binding(get: { commentToDelete != nil }, set: { if !$0 { commentToDelete = nil } }),
-            titleVisibility: .visible,
-            presenting: commentToDelete
-        ) { comment in
-            Button("Delete", role: .destructive) { Task { await model.delete(comment, using: app.client) } }
-        } message: { _ in
-            Text("Other instances may keep a copy for a while.")
         }
         .confirmationDialog("Delete this post?", isPresented: $isConfirmingPostDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
@@ -319,9 +308,13 @@ struct CommentRow: View {
     let canReply: Bool
     let onReply: () -> Void
     let onEdit: () -> Void
+    /// Called once the person confirms.
     let onDelete: () -> Void
     let onVote: (Vote) -> Void
     let onLoadReplies: () -> Void
+
+    // The row asks, not the list: on iOS 26 the question opens beside the view that asks.
+    @State private var isConfirmingDelete = false
 
     private var comment: Comment { node.comment }
 
@@ -423,8 +416,13 @@ struct CommentRow: View {
                 if isMine && !comment.isDeleted {
                     Divider()
                     Button("Edit", systemImage: "pencil", action: onEdit)
-                    Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
+                    Button("Delete", systemImage: "trash", role: .destructive) { isConfirmingDelete = true }
                 }
+            }
+            .confirmationDialog("Delete this comment?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+                Button("Delete", role: .destructive, action: onDelete)
+            } message: {
+                Text("Other instances may keep a copy for a while.")
             }
             .padding(.leading, 12)
             .padding(.trailing, 16)
