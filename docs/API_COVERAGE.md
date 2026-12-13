@@ -1,0 +1,109 @@
+# Lemmy API coverage
+
+Goal: everything the Lemmy API offers is reachable in OpenLemmy, on both API versions.
+
+Source of the endpoint lists: lemmy-js-client, `release/v0.19` branch (API v3, Lemmy 0.19)
+and `main` (API v4, Lemmy 1.0). `main` can be ahead of the released 1.0; endpoints that turn out
+unreleased are skipped until a release ships them. Checked on 2026-12-13.
+
+Status: ✅ done · ⬜ to do. "v3 / v4" give the path on each version; "–" means that version has none.
+
+## Done before this plan
+
+Site and my user, login/logout, delete account, post list/get/create/edit/delete, vote, save,
+comment list/create/edit/delete/vote/save, follow community, image upload/delete, search
+(communities and posts only), person profile/posts/comments, saved lists, edit profile
+(name, bio, avatar, banner), report post/comment, block/unblock person and community.
+
+## Phase 1: Inbox and notifications
+
+| Feature | v3 | v4 |
+|---|---|---|
+| ⬜ Replies to me | `user/replies` | `account/notification/list` |
+| ⬜ Mentions | `user/mention` | `account/notification/list` |
+| ⬜ Private messages: list | `private_message/list` | `account/notification/list` |
+| ⬜ Private messages: send, edit, delete | `private_message`, `private_message/delete` | same paths |
+| ⬜ Report a private message | `private_message/report` | same |
+| ⬜ Mark one read | `comment/mark_as_read`, `user/mention/mark_as_read`, `private_message/mark_as_read` | `account/notification/mark_as_read` |
+| ⬜ Mark all read | `user/mark_all_as_read` | `account/notification/mark_as_read/all` |
+| ⬜ Unread badge | `user/unread_count` | `account/unread_counts` |
+
+## Phase 2: Reading and discovery
+
+| Feature | v3 | v4 |
+|---|---|---|
+| ⬜ Community page (about, rules, mods, stats) | `community` | same |
+| ⬜ Browse all communities | `community/list` | same |
+| ⬜ Random community | – | `community/random` |
+| ⬜ Search everything (comments, users, links) | `search` | same |
+| ⬜ Open any Lemmy link in the app | `resolve_object` | same |
+| ⬜ Single comment thread | `comment` | same |
+| ⬜ Link preview while writing a post | `post/site_metadata` | same |
+| ⬜ Hide a post | `post/hide` | same |
+| ⬜ Mark posts read, hide read posts | `post/mark_as_read` | + `post/mark_as_read/many` |
+| ⬜ Hidden, read and upvoted history | – | `account/hidden`, `account/read`, `account/liked` |
+| ⬜ Browse users | – | `person/list` |
+| ⬜ Known instances | `federated_instances` | same |
+| ⬜ Moderation log | `modlog` | same |
+| ⬜ Custom emojis | in `site` | `custom_emoji/list` |
+| ⬜ Multi-communities (feeds made of several communities) | – | `multi_community/*` |
+| ⬜ Post tags | – | `community/tag` (read side) |
+
+## Phase 3: Your account
+
+| Feature | v3 | v4 |
+|---|---|---|
+| ⬜ Sign up (captcha, application answer) | `user/register`, `user/get_captcha` | `account/auth/register`, `account/auth/get_captcha` |
+| ⬜ Verify email, resend | `user/verify_email` | + `account/auth/resend_verification_email` |
+| ⬜ Forgot password | `user/password_reset`, `user/password_change` | `account/auth/password_reset`, `…/password_change` |
+| ⬜ Change password | `user/change_password` | `account/auth/change_password` |
+| ⬜ Two-factor (TOTP) setup | `user/totp/generate`, `user/totp/update` | `account/auth/totp/*` |
+| ⬜ All account settings (sort, languages, bots, scores, NSFW, email, …) | `user/save_user_settings` | `account/settings/save` |
+| ⬜ Export / import settings | `user/export_settings`, `user/import_settings` | `account/settings/export`, `…/import` |
+| ⬜ Signed-in devices | `user/list_logins` | `account/login/list` |
+| ⬜ My uploads, delete them | `account/list_media` | `account/media/list`, `account/media` |
+| ⬜ Block an instance | `site/block` | `account/block/instance/*` |
+| ⬜ Private notes on users | – | `person/note` |
+| ⬜ Notification settings per post / community | – | `post/notifications`, `community/notifications` |
+| ⬜ Invite links | – | `account/invite`, `account/invite/list` |
+| ⬜ OAuth sign-in | – | `oauth/authenticate` |
+
+## Phase 4: Running a community (moderators)
+
+| Feature | v3 | v4 |
+|---|---|---|
+| ⬜ Create, edit, delete a community; icon and banner | `community` (POST/PUT), `community/delete` | + `community/icon`, `community/banner` |
+| ⬜ Add or remove moderators, transfer | `community/mod`, `community/transfer` | same |
+| ⬜ Ban from community | `community/ban_user` | same |
+| ⬜ Remove / restore posts and comments | `post/remove`, `comment/remove` | same |
+| ⬜ Lock post, lock comment | `post/lock` | + `comment/lock` |
+| ⬜ Pin post (community / instance) | `post/feature` | same |
+| ⬜ Distinguish comment | `comment/distinguish` | same |
+| ⬜ Report queue, resolve reports | `post/report/list`, `comment/report/list`, `private_message/report/list`, `*/resolve`, `user/report_count` | `report/list`, `*/resolve`, `community/report*` |
+| ⬜ See who voted | `post/like/list`, `comment/like/list` | same |
+| ⬜ Edit a post as moderator, warn | – | `post/mod_edit`, `post/warn`, `comment/warn` |
+| ⬜ Approve followers of private communities | – | `community/pending_follows/*` |
+| ⬜ Manage post tags | – | `community/tag` |
+| ⬜ Report a community | – | `community/report` |
+
+## Phase 5: Running an instance (admins)
+
+| Feature | v3 | v4 |
+|---|---|---|
+| ⬜ Edit instance, icon, banner | `site` (PUT) | + `site/icon`, `site/banner` |
+| ⬜ Add / leave admin | `admin/add`, `user/leave_admin` | same |
+| ⬜ Ban person, banned list | `user/ban`, `user/banned` | `admin/ban`, `admin/users` |
+| ⬜ Registration applications | `admin/registration_application/*` | same |
+| ⬜ Purge person, community, post, comment | `admin/purge/*` | same |
+| ⬜ Custom emojis | `custom_emoji` | same |
+| ⬜ Taglines | – | `admin/tagline*` |
+| ⬜ Allow / block instances | in `site` | `admin/instance/allow`, `admin/instance/block` |
+| ⬜ All media on the instance | `admin/list_all_media` | `image/list`, `image` |
+| ⬜ OAuth providers | – | `oauth_provider` |
+| ⬜ Hide a community from All | `community/hide` | – |
+| ⬜ First-time instance setup | `site` (POST) | same |
+
+## Not planned
+
+- `nodeinfo`, `image/health`: server plumbing with nothing to show.
+- `donation_dialog_shown`: only records that the web UI's donation popup was seen.
