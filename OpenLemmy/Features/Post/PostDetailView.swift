@@ -5,8 +5,12 @@ import OpenLemmyKit
 @Observable
 final class PostDetailModel {
     var post: Post
+    private var collection = CommentCollection()
     private(set) var tree: [CommentNode] = []
     private(set) var isLoading = false
+    private(set) var loadingReplies: Set<Int> = []
+    /// Comments whose "more replies" request brought nothing new; the button is hidden for them.
+    private(set) var exhausted: Set<Int> = []
     private(set) var error: String?
     var sort: CommentSort = .hot
     var collapsed: Set<Int> = []
@@ -28,7 +32,8 @@ final class PostDetailModel {
             async let fresh = client.post(id: post.id)
             async let comments = client.comments(CommentQuery(postID: post.id, sort: sort))
             post = try await fresh
-            tree = CommentTree.build(try await comments)
+            collection = CommentCollection(try await comments)
+            tree = collection.tree
         } catch {
             self.error = error.localizedDescription
         }
@@ -84,18 +89,28 @@ final class PostDetailModel {
         }
     }
 
-    private func update(_ comment: Comment) {
-        func replace(in nodes: inout [CommentNode]) -> Bool {
-            for index in nodes.indices {
-                if nodes[index].id == comment.id {
-                    nodes[index].comment = comment
-                    return true
-                }
-                if replace(in: &nodes[index].children) { return true }
-            }
-            return false
+    /// Fetches the replies the first request left out (Lemmy caps it at 300 comments).
+    func loadReplies(to comment: Comment, using client: (any LemmyClient)?) async {
+        guard let client, !loadingReplies.contains(comment.id) else { return }
+        loadingReplies.insert(comment.id)
+        defer { loadingReplies.remove(comment.id) }
+        do {
+            let replies = try await client.comments(
+                CommentQuery(postID: comment.postID, parentID: comment.id, sort: sort, maxDepth: 6, limit: 50)
+            )
+            let before = collection.comments.count
+            collection.merge(replies)
+            if collection.comments.count == before { exhausted.insert(comment.id) }
+            collapsed.remove(comment.id)
+            tree = collection.tree
+        } catch {
+            self.error = error.localizedDescription
         }
-        _ = replace(in: &tree)
+    }
+
+    private func update(_ comment: Comment) {
+        collection.replace(comment)
+        tree = collection.tree
     }
 
     func clearError() { error = nil }
@@ -118,10 +133,11 @@ struct PostDetailView: View {
                 post: model.post,
                 blurNSFW: app.blurNSFW,
                 showsBody: true,
-                onVote: { vote in Task { await model.vote(vote, using: app.client) } },
-                onSave: { Task { await model.toggleSave(using: app.client) } }
+                onVote: { vote in if app.requireSignIn() { Task { await model.vote(vote, using: app.client) } } },
+                onSave: { if app.requireSignIn() { Task { await model.toggleSave(using: app.client) } } }
             )
             .listRowInsets(EdgeInsets())
+            .listRowSeparator(.hidden)
 
             if model.isLoading && model.tree.isEmpty {
                 HStack { Spacer(); ProgressView(); Spacer() }
@@ -139,7 +155,14 @@ struct PostDetailView: View {
                 CommentRow(
                     node: node,
                     isCollapsed: model.collapsed.contains(node.id),
-                    onVote: { vote in Task { await model.vote(comment: node.comment, vote, using: app.client) } }
+                    isLoadingReplies: model.loadingReplies.contains(node.id),
+                    canLoadReplies: !model.exhausted.contains(node.id),
+                    onVote: { vote in
+                        if app.requireSignIn() {
+                            Task { await model.vote(comment: node.comment, vote, using: app.client) }
+                        }
+                    },
+                    onLoadReplies: { Task { await model.loadReplies(to: node.comment, using: app.client) } }
                 )
                 .contentShape(Rectangle())
                 .onTapGesture { withAnimation(.snappy) { model.toggleCollapse(node.id) } }
@@ -177,7 +200,10 @@ struct PostDetailView: View {
 struct CommentRow: View {
     let node: CommentNode
     let isCollapsed: Bool
+    let isLoadingReplies: Bool
+    let canLoadReplies: Bool
     let onVote: (Vote) -> Void
+    let onLoadReplies: () -> Void
 
     private var comment: Comment { node.comment }
 
@@ -222,7 +248,7 @@ struct CommentRow: View {
                         } else if comment.isDeleted {
                             Text("Deleted by its author").italic()
                         } else {
-                            Text(comment.content.markdown)
+                            MarkdownView(comment.content, font: .subheadline)
                         }
                     }
                     .font(.subheadline)
@@ -240,10 +266,15 @@ struct CommentRow: View {
                                 .foregroundStyle(comment.myVote == .down ? Color.downvote : .secondary)
                         }
                         .accessibilityLabel("Downvote")
-                        if node.children.isEmpty && node.hiddenReplyCount > 0 {
-                            Text("\(node.hiddenReplyCount) more replies")
-                                .font(.caption)
-                                .foregroundStyle(Color.accentColor)
+                        if canLoadReplies, node.ownHiddenReplyCount > 0 {
+                            Button(action: onLoadReplies) {
+                                HStack(spacing: 4) {
+                                    if isLoadingReplies { ProgressView().controlSize(.mini) }
+                                    Text("\(node.ownHiddenReplyCount) more replies")
+                                }
+                                .font(.caption.weight(.medium))
+                            }
+                            .disabled(isLoadingReplies)
                         }
                     }
                     .font(.footnote)

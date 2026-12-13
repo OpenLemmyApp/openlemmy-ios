@@ -114,3 +114,30 @@ struct AccountTests {
         #expect(store.token(for: "a@b.c") == nil)
     }
 }
+
+@Suite("Security")
+struct SecurityTests {
+    @Test(arguments: [
+        ("https://lemmy.world/api/v3/site", "https://lemmy.world/api/v3/site/", true),
+        ("https://lemmy.world/api/v3/site", "https://LEMMY.world/other", true),
+        ("https://lemmy.world/api/v3/site", "http://lemmy.world/api/v3/site", false),
+        ("https://lemmy.world/api/v3/site", "https://evil.example/collect", false),
+        ("https://lemmy.world/api/v3/site", "https://lemmy.world.evil.example/", false),
+        ("https://lemmy.world/api/v3/site", "https://lemmy.world:8443/", false),
+    ])
+    func redirects(from: String, to: String, allowed: Bool) {
+        #expect(RedirectGuard.allows(from: URL(string: from), to: URL(string: to)) == allowed)
+    }
+
+    @Test func storedAccountsWithBadHostsAreDropped() throws {
+        let defaults = try #require(UserDefaults(suiteName: "openlemmy.tests.\(UUID())"))
+        var list = AccountList()
+        list.upsert(Account(host: "lemmy.world", username: "a", apiVersion: .v3))
+        list.upsert(Account(host: "evil.example/path?x=", username: "b", apiVersion: .v3))
+        list.save(to: defaults)
+
+        let loaded = AccountList.load(from: defaults)
+        #expect(loaded.accounts.map(\.host) == ["lemmy.world"])
+        #expect(loaded.active?.host == "lemmy.world")
+    }
+}

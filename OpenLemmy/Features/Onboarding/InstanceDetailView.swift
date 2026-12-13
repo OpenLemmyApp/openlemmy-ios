@@ -23,7 +23,7 @@ struct InstanceDetailView: View {
                         }
                     }
                     if let summary = info.summary {
-                        Text(summary.markdown)
+                        MarkdownView(summary)
                     }
                     LabeledContent("Sign-up") { RegistrationBadge(mode: info.registrationMode) }
                     if let active = info.activeUsersMonth {
@@ -58,8 +58,7 @@ struct InstanceDetailView: View {
 
                 if let sidebar = info.sidebar {
                     Section("Rules and info") {
-                        Text(sidebar.markdown)
-                            .font(.callout)
+                        MarkdownView(sidebar, font: .callout)
                     }
                 }
             } else if let error {

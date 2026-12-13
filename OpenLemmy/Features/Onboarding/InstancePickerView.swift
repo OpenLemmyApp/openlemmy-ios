@@ -93,7 +93,10 @@ private struct InstanceRow: View {
                     if let info {
                         RegistrationBadge(mode: info.registrationMode)
                         if let active = info.activeUsersMonth {
-                            Label("\(active.compact) monthly", systemImage: "person.2")
+                            HStack(spacing: 4) {
+                                Image(systemName: "person.2")
+                                Text("\(active.compact) monthly")
+                            }
                         }
                     } else {
                         ProgressView().controlSize(.mini)
@@ -111,11 +114,30 @@ struct RegistrationBadge: View {
     let mode: RegistrationMode
 
     var body: some View {
+        if let title {
+            HStack(spacing: 4) {
+                Image(systemName: systemImage)
+                Text(title)
+            }
+            .fixedSize()
+        }
+    }
+
+    private var title: LocalizedStringKey? {
         switch mode {
-        case .open: Label("Open sign-up", systemImage: "door.left.hand.open")
-        case .requireApplication: Label("Application", systemImage: "envelope.open")
-        case .closed: Label("Closed", systemImage: "lock")
-        case .unknown: EmptyView()
+        case .open: "Open sign-up"
+        case .requireApplication: "Application needed"
+        case .closed: "Sign-up closed"
+        case .unknown: nil
+        }
+    }
+
+    private var systemImage: String {
+        switch mode {
+        case .open: "door.left.hand.open"
+        case .requireApplication: "envelope.open"
+        case .closed: "lock"
+        case .unknown: "questionmark"
         }
     }
 }

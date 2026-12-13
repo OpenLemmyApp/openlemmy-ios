@@ -12,6 +12,13 @@ public struct CommentNode: Identifiable, Hashable, Sendable {
         max(comment.childCount - descendantCount, 0)
     }
 
+    /// Missing replies that belong right under this comment rather than deeper down.
+    /// Lemmy's `child_count` counts every descendant, so without this a parent would
+    /// keep offering "more replies" that are really missing further down the thread.
+    public var ownHiddenReplyCount: Int {
+        max(hiddenReplyCount - children.reduce(0) { $0 + $1.hiddenReplyCount }, 0)
+    }
+
     public var descendantCount: Int {
         children.reduce(children.count) { $0 + $1.descendantCount }
     }

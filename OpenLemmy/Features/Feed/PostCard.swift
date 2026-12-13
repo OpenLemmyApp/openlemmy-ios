@@ -25,8 +25,7 @@ struct PostCard: View {
             PostMediaView(post: post, blurNSFW: blurNSFW && post.needsNSFWGuard)
 
             if showsBody, let body = post.body {
-                Text(body.markdown)
-                    .font(.body)
+                MarkdownView(body)
                     .textSelection(.enabled)
             } else if let body = post.body, post.url == nil {
                 Text(body)
@@ -238,9 +237,9 @@ struct PostActionBar: View {
             if let link = post.apID {
                 ShareLink(item: link) {
                     Image(systemName: "square.and.arrow.up")
-                        .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.borderless)
+                .tint(.secondary)
             }
         }
     }

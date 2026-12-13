@@ -40,7 +40,8 @@ public struct NetworkConfiguration: Sendable, Hashable {
         return URLSession(configuration: config)
     }
 
-    public static let userAgent = "OpenLemmy/0.1 (+https://arifcinartekin.me/openlemmy)"
+    /// Identifies the app to instance admins without saying anything about the user.
+    public static let userAgent = "OpenLemmy/0.1 (iOS)"
 }
 
 /// A small JSON-over-HTTPS client bound to one instance and, optionally, one login token.
@@ -112,7 +113,7 @@ public struct HTTPClient: Sendable {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request)
+            (data, response) = try await session.data(for: request, delegate: RedirectGuard.shared)
         } catch let error as URLError {
             throw LemmyError.transport(error.localizedDescription)
         } catch {

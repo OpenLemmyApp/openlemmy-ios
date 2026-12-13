@@ -72,8 +72,15 @@ public struct AccountList: Codable, Hashable, Sendable {
 
     public static func load(from defaults: UserDefaults) -> AccountList {
         guard let data = defaults.data(forKey: key),
-              let list = try? JSONDecoder().decode(AccountList.self, from: data) else {
+              var list = try? JSONDecoder().decode(AccountList.self, from: data) else {
             return AccountList()
+        }
+        // Clients build URLs from `host`, so only keep hosts that are already clean.
+        list.accounts.removeAll { account in
+            (try? LemmyConnector.normalizeHost(account.host)) != account.host
+        }
+        if let activeID = list.activeID, !list.accounts.contains(where: { $0.id == activeID }) {
+            list.activeID = list.accounts.first?.id
         }
         return list
     }

@@ -14,8 +14,12 @@ struct FeedView: View {
                         PostCard(
                             post: post,
                             blurNSFW: app.blurNSFW,
-                            onVote: { vote in Task { await feed.vote(post, vote, using: app.client) } },
-                            onSave: { Task { await feed.toggleSave(post, using: app.client) } }
+                            onVote: { vote in
+                                if app.requireSignIn() { Task { await feed.vote(post, vote, using: app.client) } }
+                            },
+                            onSave: {
+                                if app.requireSignIn() { Task { await feed.toggleSave(post, using: app.client) } }
+                            }
                         )
                     }
                     .listRowInsets(EdgeInsets())

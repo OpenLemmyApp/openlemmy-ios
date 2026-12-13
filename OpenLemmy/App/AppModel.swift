@@ -181,6 +181,19 @@ final class AppModel {
         }
     }
 
+    // MARK: Guests
+
+    /// Shown when a guest tries to vote, save or comment.
+    var isSignInPromptShown = false
+    var isSignInSheetShown = false
+
+    /// True when the active account can act. Otherwise asks the user to sign in.
+    func requireSignIn() -> Bool {
+        if client?.isAuthenticated == true { return true }
+        isSignInPromptShown = true
+        return false
+    }
+
     // MARK: Content preferences
 
     /// Blur NSFW media unless the signed-in user turned blurring off on their instance.

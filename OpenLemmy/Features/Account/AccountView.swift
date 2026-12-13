@@ -36,15 +36,21 @@ struct AccountView: View {
                             Task { await app.activate(account) }
                         } label: {
                             HStack {
-                                AvatarView(url: account.avatarURL, name: account.username ?? account.host, size: 28)
-                                Text(account.title)
-                                    .foregroundStyle(.primary)
+                                AvatarView(url: account.avatarURL, name: account.username ?? account.host, size: 32)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(account.username ?? String(localized: "Guest"))
+                                        .foregroundStyle(.primary)
+                                    Text(account.host)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                                 Spacer()
                                 if account.id == app.activeAccount?.id {
                                     Image(systemName: "checkmark").foregroundStyle(.tint)
                                 }
                             }
                         }
+                        .tint(.primary)
                         .swipeActions {
                             Button("Remove", role: .destructive) {
                                 Task { await app.signOut(account) }

@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0046EEBBD1A7E02F095F4B82 /* OpenLemmyKit in Frameworks */ = {isa = PBXBuildFile; productRef = F35F724B58706DDC1ABBA1F5 /* OpenLemmyKit */; };
+		0A4B0C36FD026C4D2A83A0CC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B67C775761F2B949D68B0039 /* PrivacyInfo.xcprivacy */; };
 		175DE31545DE650DF6BD0BD4 /* AvatarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B0FE61E26F74184C2E6E075 /* AvatarView.swift */; };
 		39D15635A223E08D041A704A /* FeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9B08C4E7E47764D7190FCCB /* FeedView.swift */; };
 		41A889D613C75BE3ED26DF7C /* Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C666A8741619D3D562D2ED0 /* Formatting.swift */; };
@@ -19,6 +20,7 @@
 		7488F05342D1B23994D28736 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BDB2FD0897550265BDE4D4B /* LoginView.swift */; };
 		8A249DC60C2B2CC3786E1070 /* InstancePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D9A33547E6D08D5352E15C0 /* InstancePickerView.swift */; };
 		AE5F4C0DF33B1A02A1C77EB0 /* OnboardingFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26BD6FBEBD0F6CF6B982A677 /* OnboardingFlow.swift */; };
+		B0B228B1493262FD1C56E752 /* MarkdownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11E6B599108E1EC3204FF4A1 /* MarkdownView.swift */; };
 		C2C8112D66A4D5A1C823AB9A /* PostDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D9D70471092BAA1587FFB02 /* PostDetailView.swift */; };
 		C38E5E06DE88DB3059DACAD3 /* FeedModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48340B612F46A8C07CCA8BAE /* FeedModel.swift */; };
 		E8FCCC1BA9E4D4E4FF350C02 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D2A920DDF82E441E35798A6F /* Assets.xcassets */; };
@@ -26,6 +28,7 @@
 
 /* Begin PBXFileReference section */
 		0D9D70471092BAA1587FFB02 /* PostDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostDetailView.swift; sourceTree = "<group>"; };
+		11E6B599108E1EC3204FF4A1 /* MarkdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownView.swift; sourceTree = "<group>"; };
 		1C38F92CC76D11D99A5CDB88 /* InstanceDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstanceDetailView.swift; sourceTree = "<group>"; };
 		26BD6FBEBD0F6CF6B982A677 /* OnboardingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlow.swift; sourceTree = "<group>"; };
 		3BDB2FD0897550265BDE4D4B /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
@@ -37,6 +40,7 @@
 		7B0FE61E26F74184C2E6E075 /* AvatarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarView.swift; sourceTree = "<group>"; };
 		8D9A33547E6D08D5352E15C0 /* InstancePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstancePickerView.swift; sourceTree = "<group>"; };
 		A5213B3BAB925D1605180FA4 /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
+		B67C775761F2B949D68B0039 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		C9B08C4E7E47764D7190FCCB /* FeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedView.swift; sourceTree = "<group>"; };
 		CBCC8CA042CDA9FFAB99BADD /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		D2A920DDF82E441E35798A6F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -128,6 +132,7 @@
 			children = (
 				7B0FE61E26F74184C2E6E075 /* AvatarView.swift */,
 				4C666A8741619D3D562D2ED0 /* Formatting.swift */,
+				11E6B599108E1EC3204FF4A1 /* MarkdownView.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -161,6 +166,7 @@
 			isa = PBXGroup;
 			children = (
 				D2A920DDF82E441E35798A6F /* Assets.xcassets */,
+				B67C775761F2B949D68B0039 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -230,6 +236,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E8FCCC1BA9E4D4E4FF350C02 /* Assets.xcassets in Resources */,
+				0A4B0C36FD026C4D2A83A0CC /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -249,6 +256,7 @@
 				53B74DEC46DC4B58E4717DF3 /* InstanceDetailView.swift in Sources */,
 				8A249DC60C2B2CC3786E1070 /* InstancePickerView.swift in Sources */,
 				7488F05342D1B23994D28736 /* LoginView.swift in Sources */,
+				B0B228B1493262FD1C56E752 /* MarkdownView.swift in Sources */,
 				AE5F4C0DF33B1A02A1C77EB0 /* OnboardingFlow.swift in Sources */,
 				5654633EA43B742697936E47 /* OpenLemmyApp.swift in Sources */,
 				743468F07E9884917554045C /* PostCard.swift in Sources */,
@@ -392,6 +400,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = OpenLemmy;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -417,6 +426,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = OpenLemmy;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";

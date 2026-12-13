@@ -13,7 +13,9 @@ Early development (v0.1). Working today:
 - Multiple accounts, tokens kept in the Keychain
 - Feed with Subscribed / Local / All, every sort including Top windows, cursor paging
 - Card-style posts, image previews, link cards, NSFW blur, voting and saving
-- Post view with a collapsible comment tree
+- Post view with a collapsible comment tree and on-demand loading of deep replies
+- Lemmy Markdown: quotes, lists, code, spoilers, inline images
+- Guests are asked to sign in when they try to vote or save
 - Account deletion (App Store requirement)
 
 ## Building
@@ -57,6 +59,13 @@ OpenLemmyKit/              Swift package, no UI
 ```
 
 The UI only sees the `LemmyClient` protocol. Each API version has its own wire types that map into the shared models, so supporting another server (for example PieFed) means adding one more adapter.
+
+## Security and privacy
+
+- Login tokens live in the Keychain (this device only, never synced) and are only sent to the instance they belong to; redirects to another host or to plain HTTP are refused.
+- Links in posts and comments open only if they are web or email links, so content cannot trigger calls, other apps' deep links or local files.
+- No analytics, no tracking, no servers of our own. The privacy manifest declares no collected data.
+- Images in posts are loaded from wherever the post points, which shows your IP address to that host. A setting to limit this is planned.
 
 ## Roadmap
 
