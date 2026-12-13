@@ -48,8 +48,23 @@ struct PostListView<Header: View>: View {
                 }
                 .listRowSeparator(.hidden)
             } else if feed.posts.isEmpty, feed.reachedEnd {
-                ContentUnavailableView("No posts yet", systemImage: "text.page")
+                if feed.isNormalListing, feed.listing == .subscribed {
+                    ContentUnavailableView {
+                        Label("Your feed is empty", systemImage: "star")
+                    } description: {
+                        Text("Join communities to see their posts here. Browse everything to find some.")
+                    } actions: {
+                        Button("Browse All") {
+                            feed.listing = .all
+                            Task { await feed.reload(using: app.client) }
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
                     .listRowSeparator(.hidden)
+                } else {
+                    ContentUnavailableView("No posts yet", systemImage: "text.page")
+                        .listRowSeparator(.hidden)
+                }
             }
         }
         .listStyle(.plain)
@@ -103,6 +118,8 @@ struct FeedControls: View {
             }
             Spacer()
         }
+        // Inside a List row, controls without their own style turn the row into one button.
+        .buttonStyle(.borderless)
         .tint(.primary)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)

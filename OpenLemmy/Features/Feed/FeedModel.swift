@@ -17,6 +17,8 @@ final class FeedModel {
     /// Replaces the normal post listing, for example with a person's posts or saved posts.
     typealias Loader = @MainActor (any LemmyClient, String?) async throws -> Page<Post>
     private let loader: Loader?
+    /// True for the home and community feeds, false for profiles and saved posts.
+    var isNormalListing: Bool { loader == nil && community == nil }
 
     private var cursor: String?
     private var generation = 0
