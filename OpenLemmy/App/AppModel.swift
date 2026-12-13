@@ -213,13 +213,25 @@ final class AppModel {
     func block(_ person: Person) async throws {
         guard let client else { throw LemmyError.notLoggedIn }
         try await client.block(personID: person.id, true)
-        me?.blockedPersonIDs.insert(person.id)
+        if me?.blockedPersonIDs.contains(person.id) == false { me?.blockedPeople.append(person) }
     }
 
     func block(_ community: Community) async throws {
         guard let client else { throw LemmyError.notLoggedIn }
         try await client.block(communityID: community.id, true)
-        me?.blockedCommunityIDs.insert(community.id)
+        if me?.blockedCommunityIDs.contains(community.id) == false { me?.blockedCommunities.append(community) }
+    }
+
+    func unblock(_ person: Person) async throws {
+        guard let client else { throw LemmyError.notLoggedIn }
+        try await client.block(personID: person.id, false)
+        me?.blockedPeople.removeAll { $0.id == person.id }
+    }
+
+    func unblock(_ community: Community) async throws {
+        guard let client else { throw LemmyError.notLoggedIn }
+        try await client.block(communityID: community.id, false)
+        me?.blockedCommunities.removeAll { $0.id == community.id }
     }
 
     // MARK: Content preferences

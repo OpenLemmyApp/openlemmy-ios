@@ -62,6 +62,8 @@ struct V3DecodingTests {
         #expect(me.follows.map(\.name) == ["swift"])
         #expect(me.blockedCommunityIDs == [9])
         #expect(me.blockedPersonIDs == [99])
+        #expect(me.blockedPeople.first?.name == "troll")
+        #expect(me.blockedCommunities.first?.name == "spam")
     }
 }
 
@@ -118,5 +120,7 @@ struct V4DecodingTests {
         #expect(me.follows.first?.subscribers == 120)
         #expect(me.blockedCommunityIDs == [9])
         #expect(me.blockedPersonIDs == [99])
+        #expect(me.blockedPeople.first?.name == "troll")
+        #expect(me.blockedCommunities.first?.name == "spam")
     }
 }

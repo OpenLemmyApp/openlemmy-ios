@@ -16,6 +16,7 @@
 		2474B242F6910B6541895528 /* Glass.swift in Sources */ = {isa = PBXBuildFile; fileRef = DADB9C6FC17C90C314AD649A /* Glass.swift */; };
 		25DC08B327501CA555560FEE /* PersonProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C102B4A9F9EF205F36E0298 /* PersonProfileView.swift */; };
 		29691EC2A8806C11B926256C /* PostMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB925FB95F919E3C744EA9FD /* PostMenu.swift */; };
+		326B61147168894330DDA2BE /* BlockedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17BEA279FCA26C0F841D5F9A /* BlockedView.swift */; };
 		329656B1ABC8047285247120 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA8EA3CA5BF0AB108638CECD /* ProfileView.swift */; };
 		39D15635A223E08D041A704A /* FeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9B08C4E7E47764D7190FCCB /* FeedView.swift */; };
 		41A889D613C75BE3ED26DF7C /* Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C666A8741619D3D562D2ED0 /* Formatting.swift */; };
@@ -53,6 +54,7 @@
 		0FCE397FD8CEC50DCE2ABF38 /* CommentComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommentComposer.swift; sourceTree = "<group>"; };
 		11E6B599108E1EC3204FF4A1 /* MarkdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownView.swift; sourceTree = "<group>"; };
 		16AAEE3E2AEBBBDF837EBF5E /* EditProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditProfileView.swift; sourceTree = "<group>"; };
+		17BEA279FCA26C0F841D5F9A /* BlockedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedView.swift; sourceTree = "<group>"; };
 		1C38F92CC76D11D99A5CDB88 /* InstanceDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstanceDetailView.swift; sourceTree = "<group>"; };
 		26BD6FBEBD0F6CF6B982A677 /* OnboardingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlow.swift; sourceTree = "<group>"; };
 		3BDB2FD0897550265BDE4D4B /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
@@ -219,6 +221,7 @@
 		CFF5D99AAC1A699B193BB876 /* Safety */ = {
 			isa = PBXGroup;
 			children = (
+				17BEA279FCA26C0F841D5F9A /* BlockedView.swift */,
 				CB925FB95F919E3C744EA9FD /* PostMenu.swift */,
 				C530FBB1CFAA00BCEAD70C7E /* ReportSheet.swift */,
 			);
@@ -345,6 +348,7 @@
 				5D9ED57EB7F54588136A3BD1 /* AccountView.swift in Sources */,
 				42CC6DEB1F82C1D87FEE58F8 /* AppModel.swift in Sources */,
 				175DE31545DE650DF6BD0BD4 /* AvatarView.swift in Sources */,
+				326B61147168894330DDA2BE /* BlockedView.swift in Sources */,
 				7E31B98BF3F21C76DFFB35C4 /* CommentComposer.swift in Sources */,
 				02DC28301D725D4C5943872E /* CommentPageModel.swift in Sources */,
 				55E2CD66C0F2BD4AF436F4D8 /* CommunityFeedView.swift in Sources */,

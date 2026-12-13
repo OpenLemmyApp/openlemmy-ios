@@ -19,6 +19,16 @@ struct AccountSettingsView: View {
                     }
                 }
 
+                if !account.isGuest {
+                    Section {
+                        NavigationLink {
+                            BlockedView()
+                        } label: {
+                            Label("Blocked people and communities", systemImage: "hand.raised")
+                        }
+                    }
+                }
+
                 Section {
                     Button(account.isGuest ? "Leave this instance" : "Sign out", role: .destructive) {
                         confirmingSignOut = true

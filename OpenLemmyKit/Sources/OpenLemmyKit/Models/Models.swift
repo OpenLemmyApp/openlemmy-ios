@@ -360,13 +360,17 @@ public struct MyUser: Hashable, Sendable {
     public var blurNSFW: Bool
     public var follows: [Community]
     public var moderates: [Community]
-    public var blockedCommunityIDs: Set<Int>
-    public var blockedPersonIDs: Set<Int>
+    /// Communities and people you blocked, in the order the instance lists them.
+    public var blockedCommunities: [Community]
+    public var blockedPeople: [Person]
+
+    public var blockedCommunityIDs: Set<Int> { Set(blockedCommunities.map(\.id)) }
+    public var blockedPersonIDs: Set<Int> { Set(blockedPeople.map(\.id)) }
 
     public init(
         person: Person, isAdmin: Bool = false, showNSFW: Bool = false, blurNSFW: Bool = true,
         follows: [Community] = [], moderates: [Community] = [],
-        blockedCommunityIDs: Set<Int> = [], blockedPersonIDs: Set<Int> = []
+        blockedCommunities: [Community] = [], blockedPeople: [Person] = []
     ) {
         self.person = person
         self.isAdmin = isAdmin
@@ -374,8 +378,8 @@ public struct MyUser: Hashable, Sendable {
         self.blurNSFW = blurNSFW
         self.follows = follows
         self.moderates = moderates
-        self.blockedCommunityIDs = blockedCommunityIDs
-        self.blockedPersonIDs = blockedPersonIDs
+        self.blockedCommunities = blockedCommunities
+        self.blockedPeople = blockedPeople
     }
 }
 

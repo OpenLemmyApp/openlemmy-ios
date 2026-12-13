@@ -287,8 +287,8 @@ enum V3 {
                     blurNSFW: local_user_view.local_user?.blur_nsfw ?? true,
                     follows: (follows ?? []).compactMap { $0.community?.model() },
                     moderates: (moderates ?? []).compactMap { $0.community?.model() },
-                    blockedCommunityIDs: Set((community_blocks ?? []).compactMap { $0.community?.id }),
-                    blockedPersonIDs: Set((person_blocks ?? []).compactMap { $0.target?.id })
+                    blockedCommunities: (community_blocks ?? []).compactMap { $0.community?.model() },
+                    blockedPeople: (person_blocks ?? []).compactMap { $0.target?.model }
                 )
             }
         }
