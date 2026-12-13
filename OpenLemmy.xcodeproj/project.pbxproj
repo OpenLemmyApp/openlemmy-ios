@@ -1,0 +1,473 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0046EEBBD1A7E02F095F4B82 /* OpenLemmyKit in Frameworks */ = {isa = PBXBuildFile; productRef = F35F724B58706DDC1ABBA1F5 /* OpenLemmyKit */; };
+		175DE31545DE650DF6BD0BD4 /* AvatarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B0FE61E26F74184C2E6E075 /* AvatarView.swift */; };
+		39D15635A223E08D041A704A /* FeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9B08C4E7E47764D7190FCCB /* FeedView.swift */; };
+		41A889D613C75BE3ED26DF7C /* Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C666A8741619D3D562D2ED0 /* Formatting.swift */; };
+		42CC6DEB1F82C1D87FEE58F8 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBCC8CA042CDA9FFAB99BADD /* AppModel.swift */; };
+		53B74DEC46DC4B58E4717DF3 /* InstanceDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C38F92CC76D11D99A5CDB88 /* InstanceDetailView.swift */; };
+		5654633EA43B742697936E47 /* OpenLemmyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5548F3ED6F8E509F934EFDFB /* OpenLemmyApp.swift */; };
+		5D9ED57EB7F54588136A3BD1 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5213B3BAB925D1605180FA4 /* AccountView.swift */; };
+		743468F07E9884917554045C /* PostCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F190ACC0F16F108F3F622365 /* PostCard.swift */; };
+		7488F05342D1B23994D28736 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BDB2FD0897550265BDE4D4B /* LoginView.swift */; };
+		8A249DC60C2B2CC3786E1070 /* InstancePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D9A33547E6D08D5352E15C0 /* InstancePickerView.swift */; };
+		AE5F4C0DF33B1A02A1C77EB0 /* OnboardingFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26BD6FBEBD0F6CF6B982A677 /* OnboardingFlow.swift */; };
+		C2C8112D66A4D5A1C823AB9A /* PostDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D9D70471092BAA1587FFB02 /* PostDetailView.swift */; };
+		C38E5E06DE88DB3059DACAD3 /* FeedModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48340B612F46A8C07CCA8BAE /* FeedModel.swift */; };
+		E8FCCC1BA9E4D4E4FF350C02 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D2A920DDF82E441E35798A6F /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		0D9D70471092BAA1587FFB02 /* PostDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostDetailView.swift; sourceTree = "<group>"; };
+		1C38F92CC76D11D99A5CDB88 /* InstanceDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstanceDetailView.swift; sourceTree = "<group>"; };
+		26BD6FBEBD0F6CF6B982A677 /* OnboardingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlow.swift; sourceTree = "<group>"; };
+		3BDB2FD0897550265BDE4D4B /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		48340B612F46A8C07CCA8BAE /* FeedModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedModel.swift; sourceTree = "<group>"; };
+		4C666A8741619D3D562D2ED0 /* Formatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatting.swift; sourceTree = "<group>"; };
+		53E1D86F284B49FB96203E3F /* OpenLemmy.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OpenLemmy.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5548F3ED6F8E509F934EFDFB /* OpenLemmyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenLemmyApp.swift; sourceTree = "<group>"; };
+		65590BB9AF0FDE07578DD7C8 /* OpenLemmyKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = OpenLemmyKit; path = OpenLemmyKit; sourceTree = SOURCE_ROOT; };
+		7B0FE61E26F74184C2E6E075 /* AvatarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarView.swift; sourceTree = "<group>"; };
+		8D9A33547E6D08D5352E15C0 /* InstancePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstancePickerView.swift; sourceTree = "<group>"; };
+		A5213B3BAB925D1605180FA4 /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
+		C9B08C4E7E47764D7190FCCB /* FeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedView.swift; sourceTree = "<group>"; };
+		CBCC8CA042CDA9FFAB99BADD /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		D2A920DDF82E441E35798A6F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F190ACC0F16F108F3F622365 /* PostCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostCard.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		DF5CB4A285D29BD9F276323E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0046EEBBD1A7E02F095F4B82 /* OpenLemmyKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		006F06CF054AE6E6CF29782A /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				65590BB9AF0FDE07578DD7C8 /* OpenLemmyKit */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		204E5E5B16FF58407C168AC4 /* Post */ = {
+			isa = PBXGroup;
+			children = (
+				0D9D70471092BAA1587FFB02 /* PostDetailView.swift */,
+			);
+			path = Post;
+			sourceTree = "<group>";
+		};
+		370C14BC61EFBF8D609AFE20 /* Feed */ = {
+			isa = PBXGroup;
+			children = (
+				48340B612F46A8C07CCA8BAE /* FeedModel.swift */,
+				C9B08C4E7E47764D7190FCCB /* FeedView.swift */,
+				F190ACC0F16F108F3F622365 /* PostCard.swift */,
+			);
+			path = Feed;
+			sourceTree = "<group>";
+		};
+		426F576CEFCA01CEF7668EBC /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				DA91BD425B7A34FC811D017A /* Account */,
+				370C14BC61EFBF8D609AFE20 /* Feed */,
+				7A2248A4B8CDA8975DE3D373 /* Onboarding */,
+				204E5E5B16FF58407C168AC4 /* Post */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		75157AC34C325520D35D887B /* OpenLemmy */ = {
+			isa = PBXGroup;
+			children = (
+				98134C40C95E4E6119102E72 /* App */,
+				A73E1893FEFD7BD5D82A1909 /* Components */,
+				426F576CEFCA01CEF7668EBC /* Features */,
+				FF9375A17BA2D736F746B16F /* Resources */,
+			);
+			path = OpenLemmy;
+			sourceTree = "<group>";
+		};
+		7A2248A4B8CDA8975DE3D373 /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				1C38F92CC76D11D99A5CDB88 /* InstanceDetailView.swift */,
+				8D9A33547E6D08D5352E15C0 /* InstancePickerView.swift */,
+				3BDB2FD0897550265BDE4D4B /* LoginView.swift */,
+				26BD6FBEBD0F6CF6B982A677 /* OnboardingFlow.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
+		98134C40C95E4E6119102E72 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				CBCC8CA042CDA9FFAB99BADD /* AppModel.swift */,
+				5548F3ED6F8E509F934EFDFB /* OpenLemmyApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		A73E1893FEFD7BD5D82A1909 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				7B0FE61E26F74184C2E6E075 /* AvatarView.swift */,
+				4C666A8741619D3D562D2ED0 /* Formatting.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		B4CB6724111075435DD16F43 = {
+			isa = PBXGroup;
+			children = (
+				75157AC34C325520D35D887B /* OpenLemmy */,
+				006F06CF054AE6E6CF29782A /* Packages */,
+				C3B6712520BF6B8DBCCC7FA0 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C3B6712520BF6B8DBCCC7FA0 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				53E1D86F284B49FB96203E3F /* OpenLemmy.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		DA91BD425B7A34FC811D017A /* Account */ = {
+			isa = PBXGroup;
+			children = (
+				A5213B3BAB925D1605180FA4 /* AccountView.swift */,
+			);
+			path = Account;
+			sourceTree = "<group>";
+		};
+		FF9375A17BA2D736F746B16F /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				D2A920DDF82E441E35798A6F /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B424E75BB7D57DD60FFA9189 /* OpenLemmy */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 668FC634C4CA9C1D685BE4B2 /* Build configuration list for PBXNativeTarget "OpenLemmy" */;
+			buildPhases = (
+				584E0A667AEBA61432FFABF0 /* Sources */,
+				B6163E4C64C1E834C849070A /* Resources */,
+				DF5CB4A285D29BD9F276323E /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = OpenLemmy;
+			packageProductDependencies = (
+				F35F724B58706DDC1ABBA1F5 /* OpenLemmyKit */,
+			);
+			productName = OpenLemmy;
+			productReference = 53E1D86F284B49FB96203E3F /* OpenLemmy.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D6318C57E4822C3CA20CD832 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					B424E75BB7D57DD60FFA9189 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 6FFCF5DBA2FDA018DB8942A1 /* Build configuration list for PBXProject "OpenLemmy" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = B4CB6724111075435DD16F43;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				DDD3B6D9E5182181E4FC865B /* XCLocalSwiftPackageReference "OpenLemmyKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = C3B6712520BF6B8DBCCC7FA0 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B424E75BB7D57DD60FFA9189 /* OpenLemmy */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B6163E4C64C1E834C849070A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E8FCCC1BA9E4D4E4FF350C02 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		584E0A667AEBA61432FFABF0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5D9ED57EB7F54588136A3BD1 /* AccountView.swift in Sources */,
+				42CC6DEB1F82C1D87FEE58F8 /* AppModel.swift in Sources */,
+				175DE31545DE650DF6BD0BD4 /* AvatarView.swift in Sources */,
+				C38E5E06DE88DB3059DACAD3 /* FeedModel.swift in Sources */,
+				39D15635A223E08D041A704A /* FeedView.swift in Sources */,
+				41A889D613C75BE3ED26DF7C /* Formatting.swift in Sources */,
+				53B74DEC46DC4B58E4717DF3 /* InstanceDetailView.swift in Sources */,
+				8A249DC60C2B2CC3786E1070 /* InstancePickerView.swift in Sources */,
+				7488F05342D1B23994D28736 /* LoginView.swift in Sources */,
+				AE5F4C0DF33B1A02A1C77EB0 /* OnboardingFlow.swift in Sources */,
+				5654633EA43B742697936E47 /* OpenLemmyApp.swift in Sources */,
+				743468F07E9884917554045C /* PostCard.swift in Sources */,
+				C2C8112D66A4D5A1C823AB9A /* PostDetailView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		89360397644F5099F784E1F7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		968DB7634D46850FBE9959B1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		B5F9B45C57EC0E02CEE368FA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = OpenLemmy;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = me.arifcinartekin.openlemmy;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E3EAAB46540B2F1933687FE8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = OpenLemmy;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = me.arifcinartekin.openlemmy;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		668FC634C4CA9C1D685BE4B2 /* Build configuration list for PBXNativeTarget "OpenLemmy" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B5F9B45C57EC0E02CEE368FA /* Debug */,
+				E3EAAB46540B2F1933687FE8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6FFCF5DBA2FDA018DB8942A1 /* Build configuration list for PBXProject "OpenLemmy" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				89360397644F5099F784E1F7 /* Debug */,
+				968DB7634D46850FBE9959B1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		DDD3B6D9E5182181E4FC865B /* XCLocalSwiftPackageReference "OpenLemmyKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = OpenLemmyKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		F35F724B58706DDC1ABBA1F5 /* OpenLemmyKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = OpenLemmyKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = D6318C57E4822C3CA20CD832 /* Project object */;
+}

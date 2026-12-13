@@ -1,0 +1,284 @@
+import SwiftUI
+import OpenLemmyKit
+
+/// A post in the feed: community, title, media and the vote bar, laid out like a Reddit card.
+struct PostCard: View {
+    let post: Post
+    let blurNSFW: Bool
+    var showsBody = false
+    let onVote: (Vote) -> Void
+    let onSave: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            PostHeader(post: post)
+
+            Text(post.title)
+                .font(.headline)
+                .foregroundStyle(post.isRead && !showsBody ? .secondary : .primary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if post.needsNSFWGuard || post.isFeaturedInCommunity || post.isLocked {
+                PostFlags(post: post)
+            }
+
+            PostMediaView(post: post, blurNSFW: blurNSFW && post.needsNSFWGuard)
+
+            if showsBody, let body = post.body {
+                Text(body.markdown)
+                    .font(.body)
+                    .textSelection(.enabled)
+            } else if let body = post.body, post.url == nil {
+                Text(body)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(3)
+            }
+
+            PostActionBar(post: post, onVote: onVote, onSave: onSave)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(Color(.systemBackground))
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Color(.separator).opacity(0.5)).frame(height: 6)
+                .opacity(showsBody ? 0 : 1)
+        }
+        .contentShape(Rectangle())
+    }
+}
+
+struct PostHeader: View {
+    let post: Post
+
+    var body: some View {
+        HStack(spacing: 8) {
+            AvatarView(url: post.community.iconURL, name: post.community.name, size: 22)
+            VStack(alignment: .leading, spacing: 0) {
+                Text("c/\(post.community.name)")
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                HStack(spacing: 4) {
+                    Text(post.creator.shownName)
+                    if post.creator.isModerator {
+                        Image(systemName: "shield.fill").foregroundStyle(.green)
+                    }
+                    if post.creator.isAdmin {
+                        Image(systemName: "checkmark.seal.fill").foregroundStyle(.red)
+                    }
+                    if post.creator.isBot {
+                        Image(systemName: "cpu")
+                    }
+                    Text("·")
+                    Text(post.published.shortAge)
+                    if let host = post.community.host, !post.community.isLocal {
+                        Text("·")
+                        Text(host)
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct PostFlags: View {
+    let post: Post
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if post.needsNSFWGuard {
+                tag("NSFW", color: .red)
+            }
+            if post.isFeaturedInCommunity {
+                tag("Pinned", color: .green)
+            }
+            if post.isLocked {
+                tag("Locked", color: .orange)
+            }
+        }
+    }
+
+    private func tag(_ text: LocalizedStringKey, color: Color) -> some View {
+        Text(text)
+            .font(.caption2.bold())
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .foregroundStyle(color)
+            .background(color.opacity(0.15), in: Capsule())
+    }
+}
+
+struct PostMediaView: View {
+    let post: Post
+    let blurNSFW: Bool
+
+    @State private var revealed = false
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        switch post.media {
+        case .none:
+            EmptyView()
+        case let .image(url):
+            guarded { image(url) }
+        case let .video(url):
+            guarded {
+                linkCard(url: url, thumbnail: post.thumbnailURL, systemImage: "play.rectangle.fill")
+            }
+        case let .link(url, thumbnail):
+            guarded { linkCard(url: url, thumbnail: thumbnail, systemImage: "link") }
+        }
+    }
+
+    @ViewBuilder
+    private func guarded(@ViewBuilder _ content: () -> some View) -> some View {
+        if blurNSFW && !revealed {
+            content()
+                .blur(radius: 30)
+                .clipped()
+                .overlay {
+                    Button {
+                        withAnimation { revealed = true }
+                    } label: {
+                        Label("Sensitive content. Tap to show", systemImage: "eye.slash")
+                            .font(.subheadline.bold())
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(.ultraThinMaterial, in: Capsule())
+                            .foregroundStyle(.primary)
+                    }
+                    .buttonStyle(.borderless)
+                }
+                .allowsHitTesting(true)
+        } else {
+            content()
+        }
+    }
+
+    private func image(_ url: URL) -> some View {
+        AsyncImage(url: url) { phase in
+            switch phase {
+            case let .success(image):
+                image.resizable().scaledToFit()
+            case .failure:
+                linkCard(url: url, thumbnail: nil, systemImage: "photo")
+            default:
+                Rectangle().fill(Color(.secondarySystemBackground))
+                    .aspectRatio(post.imageSize?.aspectRatio ?? 4 / 3, contentMode: .fit)
+                    .overlay { ProgressView() }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: 520)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .accessibilityLabel(post.altText ?? post.title)
+    }
+
+    private func linkCard(url: URL, thumbnail: URL?, systemImage: String) -> some View {
+        Button {
+            openURL(url)
+        } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(post.embedTitle ?? url.host() ?? url.absoluteString)
+                        .font(.subheadline.weight(.medium))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    Label(url.host() ?? url.absoluteString, systemImage: systemImage)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                if let thumbnail {
+                    AsyncImage(url: thumbnail) { image in
+                        image.resizable().scaledToFill()
+                    } placeholder: {
+                        Color(.tertiarySystemBackground)
+                    }
+                    .frame(width: 72, height: 72)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
+            }
+            .padding(10)
+            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+            .foregroundStyle(.primary)
+        }
+        .buttonStyle(.borderless)
+    }
+}
+
+struct PostActionBar: View {
+    let post: Post
+    let onVote: (Vote) -> Void
+    let onSave: () -> Void
+
+    var body: some View {
+        HStack(spacing: 16) {
+            VoteControl(score: post.score, vote: post.myVote, onVote: onVote)
+
+            Label(post.commentCount.compact, systemImage: "bubble.left")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel("\(post.commentCount) comments")
+
+            Spacer()
+
+            Button(action: onSave) {
+                Image(systemName: post.isSaved ? "bookmark.fill" : "bookmark")
+                    .foregroundStyle(post.isSaved ? Color.accentColor : .secondary)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(post.isSaved ? "Unsave" : "Save")
+
+            if let link = post.apID {
+                ShareLink(item: link) {
+                    Image(systemName: "square.and.arrow.up")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.borderless)
+            }
+        }
+    }
+}
+
+struct VoteControl: View {
+    let score: Int
+    let vote: Vote
+    let onVote: (Vote) -> Void
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Button { onVote(.up) } label: {
+                Image(systemName: vote == .up ? "arrowshape.up.fill" : "arrowshape.up")
+                    .foregroundStyle(vote == .up ? Color.upvote : .secondary)
+            }
+            .accessibilityLabel("Upvote")
+
+            Text(score.compact)
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .foregroundStyle(vote == .up ? Color.upvote : vote == .down ? Color.downvote : .primary)
+                .contentTransition(.numericText(value: Double(score)))
+
+            Button { onVote(.down) } label: {
+                Image(systemName: vote == .down ? "arrowshape.down.fill" : "arrowshape.down")
+                    .foregroundStyle(vote == .down ? Color.downvote : .secondary)
+            }
+            .accessibilityLabel("Downvote")
+        }
+        .buttonStyle(.borderless)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(Color(.secondarySystemBackground), in: Capsule())
+        .sensoryFeedback(.selection, trigger: vote)
+    }
+}
+
+extension Color {
+    static let upvote = Color.orange
+    static let downvote = Color.indigo
+}

@@ -1,0 +1,17 @@
+{
+ "site_view": { "site": { "id": 1, "name": "Example", "description": "An example instance" }, "local_site": { "registration_mode": "RequireApplication", "enable_nsfw": true, "captcha_enabled": true, "require_email_verification": true, "application_question": "Why join?" }, "counts": { "users_active_month": 1234 } },
+ "version": "0.19.22",
+ "my_user": {
+  "local_user_view": {
+   "local_user": { "id": 7, "person_id": 42, "show_nsfw": true, "blur_nsfw": false, "admin": true },
+   "person": { "id": 42, "name": "tester", "actor_id": "https://example.org/u/tester", "local": true, "bot_account": false, "published": "2024-01-02T03:04:05.123456Z", "deleted": false, "banned": false, "instance_id": 1 },
+   "counts": { "post_count": 1, "comment_count": 2 }
+  },
+  "follows": [ { "community": { "id": 5, "name": "swift", "title": "Swift", "actor_id": "https://example.org/c/swift" }, "follower": { "id": 42, "name": "tester" } } ],
+  "moderates": [],
+  "community_blocks": [ { "person": { "id": 42, "name": "tester" }, "community": { "id": 9, "name": "spam", "title": "Spam" } } ],
+  "instance_blocks": [],
+  "person_blocks": [ { "person": { "id": 42, "name": "tester" }, "target": { "id": 99, "name": "troll" } } ],
+  "discussion_languages": []
+ }
+}

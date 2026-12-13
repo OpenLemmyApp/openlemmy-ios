@@ -1,0 +1,277 @@
+import SwiftUI
+import OpenLemmyKit
+
+@MainActor
+@Observable
+final class PostDetailModel {
+    var post: Post
+    private(set) var tree: [CommentNode] = []
+    private(set) var isLoading = false
+    private(set) var error: String?
+    var sort: CommentSort = .hot
+    var collapsed: Set<Int> = []
+
+    init(post: Post) {
+        self.post = post
+    }
+
+    var visibleComments: [CommentNode] {
+        CommentTree.flatten(tree, collapsed: collapsed)
+    }
+
+    func load(using client: (any LemmyClient)?) async {
+        guard let client else { return }
+        isLoading = true
+        error = nil
+        defer { isLoading = false }
+        do {
+            async let fresh = client.post(id: post.id)
+            async let comments = client.comments(CommentQuery(postID: post.id, sort: sort))
+            post = try await fresh
+            tree = CommentTree.build(try await comments)
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    func toggleCollapse(_ id: Int) {
+        if collapsed.contains(id) { collapsed.remove(id) } else { collapsed.insert(id) }
+    }
+
+    func vote(_ tapped: Vote, using client: (any LemmyClient)?) async {
+        guard let client, client.isAuthenticated else {
+            error = LemmyError.notLoggedIn.localizedDescription
+            return
+        }
+        let old = post
+        let newVote = post.myVote.toggled(tapped)
+        post = post.applyingVote(newVote)
+        do {
+            post = try await client.vote(postID: old.id, newVote)
+        } catch {
+            post = old
+            self.error = error.localizedDescription
+        }
+    }
+
+    func toggleSave(using client: (any LemmyClient)?) async {
+        guard let client, client.isAuthenticated else {
+            error = LemmyError.notLoggedIn.localizedDescription
+            return
+        }
+        let old = post
+        post.isSaved.toggle()
+        do {
+            post = try await client.save(postID: old.id, post.isSaved)
+        } catch {
+            post = old
+            self.error = error.localizedDescription
+        }
+    }
+
+    func vote(comment: Comment, _ tapped: Vote, using client: (any LemmyClient)?) async {
+        guard let client, client.isAuthenticated else {
+            error = LemmyError.notLoggedIn.localizedDescription
+            return
+        }
+        let newVote = comment.myVote.toggled(tapped)
+        update(comment.applyingVote(newVote))
+        do {
+            update(try await client.vote(commentID: comment.id, newVote))
+        } catch {
+            update(comment)
+            self.error = error.localizedDescription
+        }
+    }
+
+    private func update(_ comment: Comment) {
+        func replace(in nodes: inout [CommentNode]) -> Bool {
+            for index in nodes.indices {
+                if nodes[index].id == comment.id {
+                    nodes[index].comment = comment
+                    return true
+                }
+                if replace(in: &nodes[index].children) { return true }
+            }
+            return false
+        }
+        _ = replace(in: &tree)
+    }
+
+    func clearError() { error = nil }
+}
+
+struct PostDetailView: View {
+    let onChange: (Post) -> Void
+
+    @Environment(AppModel.self) private var app
+    @State private var model: PostDetailModel
+
+    init(post: Post, onChange: @escaping (Post) -> Void) {
+        self.onChange = onChange
+        _model = State(initialValue: PostDetailModel(post: post))
+    }
+
+    var body: some View {
+        List {
+            PostCard(
+                post: model.post,
+                blurNSFW: app.blurNSFW,
+                showsBody: true,
+                onVote: { vote in Task { await model.vote(vote, using: app.client) } },
+                onSave: { Task { await model.toggleSave(using: app.client) } }
+            )
+            .listRowInsets(EdgeInsets())
+
+            if model.isLoading && model.tree.isEmpty {
+                HStack { Spacer(); ProgressView(); Spacer() }
+                    .listRowSeparator(.hidden)
+                    .padding()
+            } else if model.tree.isEmpty && model.error == nil {
+                Text("No comments yet.")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .listRowSeparator(.hidden)
+            }
+
+            ForEach(model.visibleComments) { node in
+                CommentRow(
+                    node: node,
+                    isCollapsed: model.collapsed.contains(node.id),
+                    onVote: { vote in Task { await model.vote(comment: node.comment, vote, using: app.client) } }
+                )
+                .contentShape(Rectangle())
+                .onTapGesture { withAnimation(.snappy) { model.toggleCollapse(node.id) } }
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+            }
+        }
+        .listStyle(.plain)
+        .navigationTitle("c/\(model.post.community.name)")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Picker("Sort comments", selection: $model.sort) {
+                        ForEach(CommentSort.allCases, id: \.self) { sort in
+                            Text(sort.title).tag(sort)
+                        }
+                    }
+                } label: {
+                    Label("Sort", systemImage: "arrow.up.arrow.down")
+                }
+            }
+        }
+        .refreshable { await model.load(using: app.client) }
+        .task(id: model.sort) { await model.load(using: app.client) }
+        .onChange(of: model.post) { _, post in onChange(post) }
+        .alert(
+            "Something went wrong",
+            isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.clearError() } }),
+            actions: { Button("OK") { model.clearError() } },
+            message: { Text(model.error ?? "") }
+        )
+    }
+}
+
+struct CommentRow: View {
+    let node: CommentNode
+    let isCollapsed: Bool
+    let onVote: (Vote) -> Void
+
+    private var comment: Comment { node.comment }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(0..<comment.depth, id: \.self) { level in
+                Rectangle()
+                    .fill(Color.threadColor(level))
+                    .frame(width: 2)
+                    .padding(.leading, level == 0 ? 12 : 10)
+            }
+
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 4) {
+                    Text(comment.creator.shownName)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(comment.isDistinguished ? .green : .primary)
+                    if comment.creator.isModerator {
+                        Image(systemName: "shield.fill").font(.caption2).foregroundStyle(.green)
+                    }
+                    if comment.creator.isAdmin {
+                        Image(systemName: "checkmark.seal.fill").font(.caption2).foregroundStyle(.red)
+                    }
+                    Text("· \(comment.published.shortAge)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    if isCollapsed {
+                        Text("+\(node.descendantCount)")
+                            .font(.caption.bold())
+                            .foregroundStyle(.secondary)
+                    }
+                    Text(comment.score.compact)
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(comment.myVote == .up ? Color.upvote : comment.myVote == .down ? Color.downvote : .secondary)
+                }
+
+                if !isCollapsed {
+                    Group {
+                        if comment.isRemoved {
+                            Text("Removed by a moderator").italic()
+                        } else if comment.isDeleted {
+                            Text("Deleted by its author").italic()
+                        } else {
+                            Text(comment.content.markdown)
+                        }
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(comment.isRemoved || comment.isDeleted ? .secondary : .primary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                    HStack(spacing: 18) {
+                        Button { onVote(.up) } label: {
+                            Image(systemName: comment.myVote == .up ? "arrowshape.up.fill" : "arrowshape.up")
+                                .foregroundStyle(comment.myVote == .up ? Color.upvote : .secondary)
+                        }
+                        .accessibilityLabel("Upvote")
+                        Button { onVote(.down) } label: {
+                            Image(systemName: comment.myVote == .down ? "arrowshape.down.fill" : "arrowshape.down")
+                                .foregroundStyle(comment.myVote == .down ? Color.downvote : .secondary)
+                        }
+                        .accessibilityLabel("Downvote")
+                        if node.children.isEmpty && node.hiddenReplyCount > 0 {
+                            Text("\(node.hiddenReplyCount) more replies")
+                                .font(.caption)
+                                .foregroundStyle(Color.accentColor)
+                        }
+                    }
+                    .font(.footnote)
+                    .buttonStyle(.borderless)
+                }
+            }
+            .padding(.leading, 12)
+            .padding(.trailing, 16)
+            .padding(.vertical, 10)
+        }
+    }
+}
+
+extension Color {
+    static func threadColor(_ level: Int) -> Color {
+        let palette: [Color] = [.blue, .teal, .green, .yellow, .orange, .pink, .purple]
+        return palette[level % palette.count].opacity(0.7)
+    }
+}
+
+extension CommentSort {
+    var title: String {
+        switch self {
+        case .hot: String(localized: "Hot")
+        case .top: String(localized: "Top")
+        case .new: String(localized: "New")
+        case .old: String(localized: "Old")
+        case .controversial: String(localized: "Controversial")
+        }
+    }
+}

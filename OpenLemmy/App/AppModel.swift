@@ -1,0 +1,188 @@
+import Foundation
+import Observation
+import OpenLemmyKit
+
+/// App-wide state: saved accounts, the active one, and a client for it.
+@MainActor
+@Observable
+final class AppModel {
+    enum Phase: Equatable {
+        case launching
+        case onboarding
+        case ready
+    }
+
+    enum LoginOutcome: Equatable {
+        case signedIn
+        /// The instance needs the user to verify email or wait for approval first.
+        case pending(String)
+    }
+
+    private(set) var phase: Phase = .launching
+    private(set) var accounts: AccountList
+    private(set) var client: (any LemmyClient)?
+    private(set) var instance: InstanceInfo?
+    private(set) var me: MyUser?
+
+    let connector: LemmyConnector
+    private let tokens: any TokenStore
+    private let defaults: UserDefaults
+
+    init(
+        connector: LemmyConnector = LemmyConnector(),
+        tokens: any TokenStore = KeychainTokenStore(),
+        defaults: UserDefaults = .standard
+    ) {
+        self.connector = connector
+        self.tokens = tokens
+        self.defaults = defaults
+        self.accounts = AccountList.load(from: defaults)
+    }
+
+    var activeAccount: Account? { accounts.active }
+
+    /// Changes whenever the feed should start over.
+    var sessionID: String { activeAccount?.id ?? "none" }
+
+    // MARK: Lifecycle
+
+    func start() async {
+        guard phase == .launching else { return }
+        if let account = accounts.active {
+            await activate(account)
+        } else {
+            phase = .onboarding
+        }
+    }
+
+    func activate(_ account: Account) async {
+        let token = tokens.token(for: account.id)
+        client = connector.client(host: account.host, apiVersion: account.apiVersion, token: token)
+        accounts.activeID = account.id
+        accounts.save(to: defaults)
+        instance = nil
+        me = nil
+        phase = .ready
+        await refreshSession()
+    }
+
+    /// Re-reads the instance and the user. Also notices when an instance moved to Lemmy 1.0.
+    func refreshSession() async {
+        guard let account = activeAccount else { return }
+        let token = tokens.token(for: account.id)
+        do {
+            let (fresh, info) = try await connector.connect(to: account.host, token: token)
+            if fresh.apiVersion != account.apiVersion {
+                var updated = account
+                updated.apiVersion = fresh.apiVersion
+                accounts.upsert(updated)
+                accounts.save(to: defaults)
+            }
+            client = fresh
+            instance = info
+            me = try await fresh.myUser()
+            if let me {
+                var updated = accounts.active ?? account
+                updated.displayName = me.person.displayName
+                updated.avatarURL = me.person.avatarURL
+                updated.personID = me.person.id
+                accounts.upsert(updated)
+                accounts.save(to: defaults)
+            }
+        } catch {
+            // Keep the cached client; the feed shows its own error if the server is down.
+        }
+    }
+
+    // MARK: Adding accounts
+
+    func addGuest(host: String) async throws {
+        let (client, info) = try await connector.connect(to: host)
+        let account = Account(host: info.host, apiVersion: client.apiVersion)
+        accounts.upsert(account)
+        accounts.save(to: defaults)
+        self.client = client
+        self.instance = info
+        self.me = nil
+        phase = .ready
+    }
+
+    func login(host: String, username: String, password: String, totp: String?) async throws -> LoginOutcome {
+        let (anonymous, info) = try await connector.connect(to: host)
+        let result = try await anonymous.login(
+            username: username.trimmingCharacters(in: .whitespaces),
+            password: password,
+            totp: totp
+        )
+        guard let token = result.token else {
+            if result.verifyEmailSent {
+                return .pending(String(localized: "Check your inbox and verify your email, then sign in again."))
+            }
+            if result.registrationCreated {
+                return .pending(String(localized: "Your application was sent. You can sign in once an admin approves it."))
+            }
+            return .pending(String(localized: "The instance did not let you in yet. Try again later."))
+        }
+
+        let client = anonymous.authenticated(with: token)
+        let me = try await client.myUser()
+        let account = Account(
+            host: info.host,
+            username: me?.person.name ?? username,
+            personID: me?.person.id,
+            displayName: me?.person.displayName,
+            avatarURL: me?.person.avatarURL,
+            apiVersion: client.apiVersion
+        )
+        try tokens.setToken(token, for: account.id)
+        accounts.upsert(account)
+        accounts.save(to: defaults)
+        self.client = client
+        self.instance = info
+        self.me = me
+        phase = .ready
+        return .signedIn
+    }
+
+    // MARK: Removing accounts
+
+    func signOut(_ account: Account) async {
+        if account.id == activeAccount?.id, let client, client.isAuthenticated {
+            try? await client.logout()
+        }
+        try? tokens.setToken(nil, for: account.id)
+        let wasActive = account.id == activeAccount?.id
+        accounts.remove(id: account.id)
+        accounts.save(to: defaults)
+        if let next = accounts.active {
+            if wasActive { await activate(next) }
+        } else {
+            client = nil
+            instance = nil
+            me = nil
+            phase = .onboarding
+        }
+    }
+
+    /// Deletes the account on the server, then forgets it here.
+    func deleteActiveAccount(password: String, deleteContent: Bool) async throws {
+        guard let account = activeAccount, let client else { throw LemmyError.notLoggedIn }
+        try await client.deleteAccount(password: password, deleteContent: deleteContent)
+        try? tokens.setToken(nil, for: account.id)
+        accounts.remove(id: account.id)
+        accounts.save(to: defaults)
+        if let next = accounts.active {
+            await activate(next)
+        } else {
+            self.client = nil
+            instance = nil
+            me = nil
+            phase = .onboarding
+        }
+    }
+
+    // MARK: Content preferences
+
+    /// Blur NSFW media unless the signed-in user turned blurring off on their instance.
+    var blurNSFW: Bool { me?.blurNSFW ?? true }
+}

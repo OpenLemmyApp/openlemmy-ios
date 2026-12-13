@@ -1,0 +1,302 @@
+import Foundation
+
+// Wire types for Lemmy API v3 (Lemmy 0.19.x). Property names match the JSON exactly.
+// Nearly everything is optional so small server differences don't break decoding.
+
+enum V3 {
+    struct Person: Decodable {
+        let id: Int
+        let name: String
+        let display_name: String?
+        let avatar: String?
+        let actor_id: String?
+        let local: Bool?
+        let bot_account: Bool?
+
+        var model: OpenLemmyKit.Person {
+            .init(
+                id: id, name: name, displayName: display_name.nilIfBlank,
+                avatarURL: avatar.nonEmptyURL, actorID: actor_id.nonEmptyURL,
+                isLocal: local ?? false, isBot: bot_account ?? false
+            )
+        }
+    }
+
+    struct Community: Decodable {
+        let id: Int
+        let name: String
+        let title: String?
+        let description: String?
+        let icon: String?
+        let banner: String?
+        let actor_id: String?
+        let nsfw: Bool?
+        let local: Bool?
+
+        func model(subscribers: Int? = nil) -> OpenLemmyKit.Community {
+            .init(
+                id: id, name: name, title: title.nilIfBlank ?? name, summary: description.nilIfBlank,
+                iconURL: icon.nonEmptyURL, bannerURL: banner.nonEmptyURL,
+                actorID: actor_id.nonEmptyURL, isNSFW: nsfw ?? false, isLocal: local ?? false,
+                subscribers: subscribers
+            )
+        }
+    }
+
+    struct Post: Decodable {
+        let id: Int
+        let name: String
+        let url: String?
+        let body: String?
+        let published: Date
+        let updated: Date?
+        let nsfw: Bool?
+        let locked: Bool?
+        let removed: Bool?
+        let deleted: Bool?
+        let thumbnail_url: String?
+        let embed_title: String?
+        let embed_description: String?
+        let embed_video_url: String?
+        let ap_id: String?
+        let url_content_type: String?
+        let alt_text: String?
+        let featured_community: Bool?
+        let featured_local: Bool?
+    }
+
+    struct PostCounts: Decodable {
+        let comments: Int?
+        let score: Int?
+        let upvotes: Int?
+        let downvotes: Int?
+    }
+
+    struct ImageDetails: Decodable {
+        let width: Int?
+        let height: Int?
+    }
+
+    struct PostView: Decodable {
+        let post: Post
+        let creator: Person
+        let community: Community
+        let counts: PostCounts?
+        let image_details: ImageDetails?
+        let subscribed: String?
+        let saved: Bool?
+        let read: Bool?
+        let hidden: Bool?
+        let my_vote: Int?
+        let creator_is_admin: Bool?
+        let creator_is_moderator: Bool?
+        let unread_comments: Int?
+
+        var model: OpenLemmyKit.Post {
+            var creator = creator.model
+            creator.isAdmin = creator_is_admin ?? false
+            creator.isModerator = creator_is_moderator ?? false
+            let size = image_details.flatMap { details -> ImageSize? in
+                guard let w = details.width, let h = details.height, w > 0, h > 0 else { return nil }
+                return ImageSize(width: w, height: h)
+            }
+            return .init(
+                id: post.id, title: post.name, body: post.body.nilIfBlank, url: post.url.nonEmptyURL,
+                thumbnailURL: post.thumbnail_url.nonEmptyURL, imageSize: size,
+                urlContentType: post.url_content_type, altText: post.alt_text.nilIfBlank,
+                embedTitle: post.embed_title.nilIfBlank, embedDescription: post.embed_description.nilIfBlank,
+                embedVideoURL: post.embed_video_url.nonEmptyURL, apID: post.ap_id.nonEmptyURL,
+                published: post.published, updated: post.updated, isNSFW: post.nsfw ?? false,
+                isLocked: post.locked ?? false, isRemoved: post.removed ?? false,
+                isDeleted: post.deleted ?? false, isFeaturedInCommunity: post.featured_community ?? false,
+                isFeaturedOnInstance: post.featured_local ?? false, creator: creator,
+                community: community.model(), score: counts?.score ?? 0,
+                upvotes: counts?.upvotes ?? 0, downvotes: counts?.downvotes ?? 0,
+                commentCount: counts?.comments ?? 0, unreadComments: unread_comments,
+                myVote: Vote(rawValue: my_vote ?? 0) ?? .none, isSaved: saved ?? false,
+                isRead: read ?? false, isHidden: hidden ?? false,
+                subscription: SubscriptionState(v3: subscribed)
+            )
+        }
+    }
+
+    struct GetPostsResponse: Decodable {
+        let posts: [PostView]
+        let next_page: String?
+    }
+
+    struct PostResponse: Decodable {
+        let post_view: PostView
+    }
+
+    struct Comment: Decodable {
+        let id: Int
+        let post_id: Int
+        let content: String
+        let path: String
+        let published: Date
+        let updated: Date?
+        let deleted: Bool?
+        let removed: Bool?
+        let distinguished: Bool?
+        let ap_id: String?
+    }
+
+    struct CommentCounts: Decodable {
+        let score: Int?
+        let upvotes: Int?
+        let downvotes: Int?
+        let child_count: Int?
+    }
+
+    struct CommentView: Decodable {
+        let comment: Comment
+        let creator: Person
+        let counts: CommentCounts?
+        let saved: Bool?
+        let my_vote: Int?
+        let creator_is_admin: Bool?
+        let creator_is_moderator: Bool?
+
+        var model: OpenLemmyKit.Comment {
+            var creator = creator.model
+            creator.isAdmin = creator_is_admin ?? false
+            creator.isModerator = creator_is_moderator ?? false
+            return .init(
+                id: comment.id, postID: comment.post_id, content: comment.content,
+                path: OpenLemmyKit.Comment.parsePath(comment.path), published: comment.published,
+                updated: comment.updated, isDeleted: comment.deleted ?? false,
+                isRemoved: comment.removed ?? false, isDistinguished: comment.distinguished ?? false,
+                apID: comment.ap_id.nonEmptyURL, creator: creator, score: counts?.score ?? 0,
+                upvotes: counts?.upvotes ?? 0, downvotes: counts?.downvotes ?? 0,
+                childCount: counts?.child_count ?? 0, myVote: Vote(rawValue: my_vote ?? 0) ?? .none,
+                isSaved: saved ?? false
+            )
+        }
+    }
+
+    struct GetCommentsResponse: Decodable {
+        let comments: [CommentView]
+    }
+
+    struct CommentResponse: Decodable {
+        let comment_view: CommentView
+    }
+
+    struct GetSiteResponse: Decodable {
+        struct SiteView: Decodable {
+            struct Site: Decodable {
+                let name: String
+                let description: String?
+                let sidebar: String?
+                let icon: String?
+                let banner: String?
+            }
+            struct LocalSite: Decodable {
+                let registration_mode: String?
+                let enable_nsfw: Bool?
+                let captcha_enabled: Bool?
+                let require_email_verification: Bool?
+                let application_question: String?
+            }
+            struct Counts: Decodable {
+                let users_active_month: Int?
+            }
+            let site: Site
+            let local_site: LocalSite?
+            let counts: Counts?
+        }
+
+        struct MyUserInfo: Decodable {
+            struct LocalUserView: Decodable {
+                struct LocalUser: Decodable {
+                    let show_nsfw: Bool?
+                    let blur_nsfw: Bool?
+                    let admin: Bool?
+                }
+                let person: Person
+                let local_user: LocalUser?
+            }
+            struct CommunityRef: Decodable { let community: Community? }
+            struct PersonBlock: Decodable { let target: Person? }
+
+            let local_user_view: LocalUserView
+            let follows: [CommunityRef]?
+            let moderates: [CommunityRef]?
+            let community_blocks: [CommunityRef]?
+            let person_blocks: [PersonBlock]?
+
+            var model: MyUser {
+                let admin = local_user_view.local_user?.admin ?? false
+                var person = local_user_view.person.model
+                person.isAdmin = admin
+                return MyUser(
+                    person: person, isAdmin: admin,
+                    showNSFW: local_user_view.local_user?.show_nsfw ?? false,
+                    blurNSFW: local_user_view.local_user?.blur_nsfw ?? true,
+                    follows: (follows ?? []).compactMap { $0.community?.model() },
+                    moderates: (moderates ?? []).compactMap { $0.community?.model() },
+                    blockedCommunityIDs: Set((community_blocks ?? []).compactMap { $0.community?.id }),
+                    blockedPersonIDs: Set((person_blocks ?? []).compactMap { $0.target?.id })
+                )
+            }
+        }
+
+        let site_view: SiteView
+        let version: String
+        let my_user: MyUserInfo?
+
+        func model(host: String) -> InstanceInfo {
+            let site = site_view.site
+            let local = site_view.local_site
+            return InstanceInfo(
+                host: host, name: site.name, summary: site.description.nilIfBlank,
+                sidebar: site.sidebar.nilIfBlank, iconURL: site.icon.nonEmptyURL,
+                bannerURL: site.banner.nonEmptyURL, version: version, apiVersion: .v3,
+                registrationMode: RegistrationMode(raw: local?.registration_mode),
+                allowsNSFW: local?.enable_nsfw ?? false, captchaEnabled: local?.captcha_enabled ?? false,
+                emailVerificationRequired: local?.require_email_verification ?? false,
+                applicationQuestion: local?.application_question.nilIfBlank,
+                activeUsersMonth: site_view.counts?.users_active_month
+            )
+        }
+    }
+
+    struct LoginResponse: Decodable {
+        let jwt: String?
+        let registration_created: Bool?
+        let verify_email_sent: Bool?
+    }
+
+    // Request bodies
+
+    struct LoginBody: Encodable {
+        let username_or_email: String
+        let password: String
+        let totp_2fa_token: String?
+    }
+
+    struct PostLikeBody: Encodable { let post_id: Int; let score: Int }
+    struct CommentLikeBody: Encodable { let comment_id: Int; let score: Int }
+    struct SavePostBody: Encodable { let post_id: Int; let save: Bool }
+    struct SaveCommentBody: Encodable { let comment_id: Int; let save: Bool }
+    struct CreateCommentBody: Encodable { let content: String; let post_id: Int; let parent_id: Int? }
+    struct FollowBody: Encodable { let community_id: Int; let follow: Bool }
+    struct BlockPersonBody: Encodable { let person_id: Int; let block: Bool }
+    struct BlockCommunityBody: Encodable { let community_id: Int; let block: Bool }
+    struct PostReportBody: Encodable { let post_id: Int; let reason: String }
+    struct CommentReportBody: Encodable { let comment_id: Int; let reason: String }
+    struct DeleteAccountBody: Encodable { let password: String; let delete_content: Bool }
+    struct EmptyBody: Encodable {}
+}
+
+extension SubscriptionState {
+    init?(v3 raw: String?) {
+        switch raw {
+        case "Subscribed": self = .subscribed
+        case "Pending", "ApprovalRequired": self = .pending
+        case "NotSubscribed": self = .notSubscribed
+        default: return nil
+        }
+    }
+}

@@ -1,0 +1,40 @@
+import Foundation
+
+/// What the app can ask of a Lemmy instance, whichever API version it speaks.
+///
+/// `LemmyV3Client` and `LemmyV4Client` implement this. A PieFed adapter could be added
+/// the same way later.
+public protocol LemmyClient: Sendable {
+    var host: String { get }
+    var apiVersion: APIVersion { get }
+    var isAuthenticated: Bool { get }
+
+    /// A copy of this client that sends the given login token.
+    func authenticated(with token: String?) -> Self
+
+    // Instance and account
+    func instanceInfo() async throws -> InstanceInfo
+    func myUser() async throws -> MyUser?
+    func login(username: String, password: String, totp: String?) async throws -> LoginResult
+    func logout() async throws
+    func deleteAccount(password: String, deleteContent: Bool) async throws
+
+    // Reading
+    func posts(_ query: PostQuery) async throws -> Page<Post>
+    func post(id: Int) async throws -> Post
+    func comments(_ query: CommentQuery) async throws -> [Comment]
+
+    // Interaction
+    func vote(postID: Int, _ vote: Vote) async throws -> Post
+    func vote(commentID: Int, _ vote: Vote) async throws -> Comment
+    func save(postID: Int, _ save: Bool) async throws -> Post
+    func save(commentID: Int, _ save: Bool) async throws -> Comment
+    func createComment(postID: Int, parentID: Int?, content: String) async throws -> Comment
+    func follow(communityID: Int, _ follow: Bool) async throws
+
+    // Safety: required by App Store guideline 1.2 for apps with user content
+    func block(personID: Int, _ block: Bool) async throws
+    func block(communityID: Int, _ block: Bool) async throws
+    func report(postID: Int, reason: String) async throws
+    func report(commentID: Int, reason: String) async throws
+}

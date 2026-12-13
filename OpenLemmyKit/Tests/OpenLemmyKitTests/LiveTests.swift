@@ -1,0 +1,44 @@
+import Foundation
+import Testing
+@testable import OpenLemmyKit
+
+/// Hits real instances, read-only and signed out. Run with `OPENLEMMY_LIVE=1 swift test`.
+@Suite("Live instances", .enabled(if: ProcessInfo.processInfo.environment["OPENLEMMY_LIVE"] == "1"))
+struct LiveTests {
+    @Test(arguments: [("lemmy.world", APIVersion.v3), ("voyager.lemmy.ml", .v4)])
+    func readFrontPageAndComments(host: String, expected: APIVersion) async throws {
+        let (client, info) = try await LemmyConnector().connect(to: host)
+        #expect(client.apiVersion == expected)
+        #expect(!info.name.isEmpty)
+
+        let page = try await client.posts(PostQuery(listing: .all, sort: .top(.week), limit: 5))
+        #expect(!page.items.isEmpty)
+        #expect(page.nextCursor != nil)
+
+        let next = try await client.posts(PostQuery(listing: .all, sort: .top(.week), cursor: page.nextCursor, limit: 5))
+        #expect(Set(next.items.map(\.id)).isDisjoint(with: page.items.map(\.id)))
+
+        let busiest = try #require(page.items.max { $0.commentCount < $1.commentCount })
+        let single = try await client.post(id: busiest.id)
+        #expect(single.id == busiest.id)
+
+        let comments = try await client.comments(CommentQuery(postID: busiest.id, limit: 20))
+        if busiest.commentCount > 0 { #expect(!comments.isEmpty) }
+        #expect(!CommentTree.build(comments).isEmpty || comments.isEmpty)
+
+        await #expect(throws: LemmyError.self) {
+            _ = try await client.vote(postID: busiest.id, .up)
+        }
+    }
+
+    @Test func badLoginGivesReadableError() async throws {
+        let (client, _) = try await LemmyConnector().connect(to: "voyager.lemmy.ml")
+        do {
+            _ = try await client.login(username: "openlemmy-nonexistent-\(UUID().uuidString.prefix(8))", password: "wrong-password", totp: nil)
+            Issue.record("login should fail")
+        } catch let error as LemmyError {
+            #expect(error.code != nil)
+            #expect(error.errorDescription?.isEmpty == false)
+        }
+    }
+}

@@ -1,0 +1,143 @@
+import Foundation
+
+/// How the app reaches the network.
+///
+/// Every request in the app goes through a session made here, so a later privacy mode
+/// (Tor through a local SOCKS proxy, for example) only has to change this one place.
+public struct NetworkConfiguration: Sendable, Hashable {
+    /// A local SOCKS5 proxy, such as an embedded Tor client.
+    public var socksProxy: SOCKSProxy?
+    public var timeout: TimeInterval
+
+    public struct SOCKSProxy: Sendable, Hashable {
+        public var host: String
+        public var port: Int
+        public init(host: String = "127.0.0.1", port: Int) {
+            self.host = host
+            self.port = port
+        }
+    }
+
+    public init(socksProxy: SOCKSProxy? = nil, timeout: TimeInterval = 30) {
+        self.socksProxy = socksProxy
+        self.timeout = timeout
+    }
+
+    public static let direct = NetworkConfiguration()
+
+    public func makeSession() -> URLSession {
+        let config = URLSessionConfiguration.default
+        config.timeoutIntervalForRequest = timeout
+        config.httpAdditionalHeaders = ["User-Agent": Self.userAgent]
+        config.requestCachePolicy = .useProtocolCachePolicy
+        if let socksProxy {
+            config.connectionProxyDictionary = [
+                "SOCKSEnable": 1,
+                "SOCKSProxy": socksProxy.host,
+                "SOCKSPort": socksProxy.port,
+            ]
+        }
+        return URLSession(configuration: config)
+    }
+
+    public static let userAgent = "OpenLemmy/0.1 (+https://arifcinartekin.me/openlemmy)"
+}
+
+/// A small JSON-over-HTTPS client bound to one instance and, optionally, one login token.
+public struct HTTPClient: Sendable {
+    public enum Method: String, Sendable {
+        case get = "GET", post = "POST", put = "PUT", delete = "DELETE"
+    }
+
+    /// `https://host/api/v3` or `https://host/api/v4`.
+    public let apiBase: URL
+    public let token: String?
+    private let session: URLSession
+
+    public init(apiBase: URL, token: String?, session: URLSession) {
+        self.apiBase = apiBase
+        self.token = token
+        self.session = session
+    }
+
+    func get<Response: Decodable>(
+        _ path: String,
+        query: [URLQueryItem] = [],
+        as type: Response.Type = Response.self
+    ) async throws -> Response {
+        let request = try makeRequest(.get, path, query: query, body: nil)
+        return try await perform(request)
+    }
+
+    func send<Response: Decodable>(
+        _ method: Method,
+        _ path: String,
+        body: some Encodable,
+        as type: Response.Type = Response.self
+    ) async throws -> Response {
+        let data: Data
+        do {
+            data = try LemmyJSON.encoder.encode(body)
+        } catch {
+            throw LemmyError.decoding("Could not encode request: \(error)")
+        }
+        let request = try makeRequest(method, path, query: [], body: data)
+        return try await perform(request)
+    }
+
+    private func makeRequest(
+        _ method: Method,
+        _ path: String,
+        query: [URLQueryItem],
+        body: Data?
+    ) throws -> URLRequest {
+        var url = apiBase.appending(path: path)
+        if !query.isEmpty {
+            url.append(queryItems: query)
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = method.rawValue
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if let body {
+            request.httpBody = body
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
+        if let token {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        return request
+    }
+
+    private func perform<Response: Decodable>(_ request: URLRequest) async throws -> Response {
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: request)
+        } catch let error as URLError {
+            throw LemmyError.transport(error.localizedDescription)
+        } catch {
+            throw LemmyError.transport(error.localizedDescription)
+        }
+
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(status) else {
+            if let body = try? LemmyJSON.decoder.decode(LemmyErrorBody.self, from: data) {
+                throw LemmyError.server(code: body.error, message: body.message, status: status)
+            }
+            throw LemmyError.http(status: status)
+        }
+
+        do {
+            return try LemmyJSON.decoder.decode(Response.self, from: data)
+        } catch {
+            throw LemmyError.decoding(String(describing: error))
+        }
+    }
+}
+
+extension Array where Element == URLQueryItem {
+    /// Appends an item only when the value is present.
+    mutating func add(_ name: String, _ value: (some CustomStringConvertible)?) {
+        if let value { append(URLQueryItem(name: name, value: value.description)) }
+    }
+}

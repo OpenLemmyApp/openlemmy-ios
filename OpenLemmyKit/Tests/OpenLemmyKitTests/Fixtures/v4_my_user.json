@@ -1,0 +1,17 @@
+{
+ "local_user_view": {
+  "local_user": { "id": 7, "person_id": 42, "show_nsfw": false, "blur_nsfw": true, "admin": false },
+  "person": { "id": 42, "name": "tester", "display_name": "Tester", "ap_id": "https://example.org/u/tester", "local": true, "bot_account": false, "published_at": "2026-01-02T03:04:05.123456Z", "deleted": false, "instance_id": 1 },
+  "banned": false
+ },
+ "follows": [ { "community": { "id": 5, "name": "swift", "title": "Swift", "ap_id": "https://example.org/c/swift", "nsfw": false, "local": true, "subscribers": 120 }, "follower": { "id": 42, "name": "tester" } } ],
+ "moderates": [],
+ "multi_community_follows": [],
+ "community_blocks": [ { "id": 9, "name": "spam", "title": "Spam", "ap_id": "https://example.org/c/spam" } ],
+ "instance_communities_blocks": [],
+ "instance_persons_blocks": [],
+ "person_blocks": [ { "id": 99, "name": "troll", "ap_id": "https://example.org/u/troll" } ],
+ "keyword_blocks": [],
+ "discussion_languages": [],
+ "my_feed_token": "redacted"
+}
