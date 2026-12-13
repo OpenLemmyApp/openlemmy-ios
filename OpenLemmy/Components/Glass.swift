@@ -16,25 +16,61 @@ extension View {
 struct GlassIconButton: View {
     let systemImage: String
     let label: LocalizedStringKey
+    var size: CGFloat = 44
     let action: () -> Void
 
-    init(_ label: LocalizedStringKey, systemImage: String, action: @escaping () -> Void) {
+    init(_ label: LocalizedStringKey, systemImage: String, size: CGFloat = 44, action: @escaping () -> Void) {
         self.label = label
         self.systemImage = systemImage
+        self.size = size
         self.action = action
     }
 
     var body: some View {
-        Button(action: action) {
+        GlassCircleButton(label, size: size, action: action) {
             Image(systemName: systemImage)
-                .font(.system(size: 17, weight: .semibold))
+                .font(.system(size: size * 0.39, weight: .semibold))
+        }
+    }
+}
+
+/// A round glass button around any drawing.
+struct GlassCircleButton<Content: View>: View {
+    let label: LocalizedStringKey
+    let size: CGFloat
+    let action: () -> Void
+    @ViewBuilder let content: () -> Content
+
+    init(_ label: LocalizedStringKey, size: CGFloat = 44, action: @escaping () -> Void, @ViewBuilder content: @escaping () -> Content) {
+        self.label = label
+        self.size = size
+        self.action = action
+        self.content = content
+    }
+
+    var body: some View {
+        Button(action: action) {
+            content()
                 .foregroundStyle(.primary)
-                .frame(width: 44, height: 44)
+                .frame(width: size, height: size)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .glassBackground(in: Circle())
         .accessibilityLabel(label)
+    }
+}
+
+/// Three lines with more air between them than the system symbol has.
+struct MenuGlyph: View {
+    var body: some View {
+        VStack(spacing: 4.5) {
+            ForEach(0..<3, id: \.self) { _ in
+                // An explicit color: on glass a plain shape is drawn faded.
+                Capsule().fill(Color(.label)).frame(width: 18, height: 2)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 

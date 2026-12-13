@@ -2,9 +2,14 @@ import SwiftUI
 import OpenLemmyKit
 
 /// The Home tab: menu, search bar and "+" on top, then the feed.
+/// Like Reddit's, the header slides away while you read down and comes back when you scroll up.
 struct HomeView: View {
+    static let buttonSize: CGFloat = 40
+    static let headerHeight: CGFloat = buttonSize + 12
+
     @Environment(AppModel.self) private var app
     @Environment(HomeModel.self) private var home
+    @State private var scroll = HeaderScrollTracker()
 
     var body: some View {
         @Bindable var home = home
@@ -13,7 +18,13 @@ struct HomeView: View {
                 FeedControls(feed: home.feed, listings: availableListings)
             }
             .toolbar(.hidden, for: .navigationBar)
-            .topBar { header }
+            .safeAreaPadding(.top, Self.headerHeight)
+            .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                geometry.contentOffset.y + geometry.contentInsets.top
+            } action: { _, offset in
+                scroll.update(offset: offset, headerHeight: Self.headerHeight)
+            }
+            .overlay(alignment: .top) { slidingHeader }
             .overlay(alignment: .leading) { edgeSwipeArea }
             .homeRouteDestinations()
         }
@@ -49,35 +60,58 @@ struct HomeView: View {
         app.activeAccount?.isGuest == false ? ListingType.allCases : [.local, .all]
     }
 
+    /// The header, and above it a strip behind the status bar that it slides under.
+    private var slidingHeader: some View {
+        ZStack(alignment: .top) {
+            header
+                .frame(height: Self.headerHeight)
+                .background(Color(.systemBackground))
+                .offset(y: scroll.isHidden ? -Self.headerHeight : 0)
+                .allowsHitTesting(!scroll.isHidden)
+                .animation(.snappy(duration: 0.25), value: scroll.isHidden)
+
+            Color.clear
+                .frame(height: 0)
+                .background(Color(.systemBackground).ignoresSafeArea(edges: .top))
+                .allowsHitTesting(false)
+        }
+    }
+
     private var header: some View {
         HStack(spacing: 10) {
-            GlassIconButton("Menu", systemImage: "line.3.horizontal") {
+            GlassCircleButton("Menu", size: Self.buttonSize) {
                 home.isMenuOpen = true
+            } content: {
+                MenuGlyph()
             }
 
+            // Drawn by hand rather than the system search field, so it can grow features later.
             Button {
                 home.path.append(.search)
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
+                        .fontWeight(.medium)
                     Text("Search Lemmy")
                     Spacer(minLength: 0)
                 }
+                .font(.body)
                 .foregroundStyle(.secondary)
-                .padding(.horizontal, 16)
-                .frame(height: 44)
+                .padding(.horizontal, 14)
+                .frame(height: Self.buttonSize)
+                .background(Color(.secondarySystemBackground), in: Capsule())
+                .overlay(Capsule().strokeBorder(Color(.separator), lineWidth: 1))
                 .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .glassBackground(in: Capsule())
+            .accessibilityLabel("Search Lemmy")
 
-            GlassIconButton("New post", systemImage: "plus") {
+            GlassIconButton("New post", systemImage: "plus", size: Self.buttonSize) {
                 if app.requireSignIn() { home.isComposing = true }
             }
         }
         .padding(.horizontal, 16)
-        .padding(.top, 4)
-        .padding(.bottom, 8)
+        .padding(.vertical, 6)
     }
 
     /// Swiping right from the left edge opens the side menu, as in other apps.
@@ -90,5 +124,35 @@ struct HomeView: View {
                     if value.translation.width > 50 { home.isMenuOpen = true }
                 }
             )
+    }
+}
+
+/// Decides when the Home header hides: after reading down a little, and back after
+/// scrolling up a little. Near the top it always shows.
+struct HeaderScrollTracker {
+    static let distance: CGFloat = 24
+
+    private(set) var isHidden = false
+    private var anchor: CGFloat = 0
+
+    mutating func update(offset: CGFloat, headerHeight: CGFloat) {
+        if offset <= headerHeight {
+            isHidden = false
+            anchor = offset
+        } else if isHidden {
+            if offset > anchor {
+                anchor = offset
+            } else if anchor - offset > Self.distance {
+                isHidden = false
+                anchor = offset
+            }
+        } else {
+            if offset < anchor {
+                anchor = offset
+            } else if offset - anchor > Self.distance {
+                isHidden = true
+                anchor = offset
+            }
+        }
     }
 }

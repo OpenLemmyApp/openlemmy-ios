@@ -17,7 +17,7 @@ struct PostListView<Header: View>: View {
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
 
-            ForEach(feed.posts) { post in
+            ForEach(feed.posts.filter { !app.isHidden($0) }) { post in
                 ZStack {
                     NavigationLink(value: HomeRoute.post(post)) { EmptyView() }.opacity(0)
                     PostCard(

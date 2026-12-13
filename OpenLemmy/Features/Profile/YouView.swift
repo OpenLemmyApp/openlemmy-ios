@@ -91,7 +91,7 @@ struct YouView: View {
                     .tint(.primary)
                     .accessibilityLabel("Share profile")
                 }
-                barButton("Settings", systemImage: "gearshape") { isShowingSettings = true }
+                barButton("Settings", systemImage: "gear") { isShowingSettings = true }
             }
             .padding(.horizontal, 4)
             .glassBackground(in: Capsule())

@@ -11,7 +11,7 @@ struct PostCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            PostHeader(post: post)
+            PostHeader(post: post, onSave: onSave)
 
             Text(post.title)
                 .font(.headline)
@@ -50,6 +50,7 @@ struct PostCard: View {
 struct PostHeader: View {
     @Environment(\.openRoute) private var openRoute
     let post: Post
+    var onSave: (() -> Void)?
 
     var body: some View {
         HStack(spacing: 8) {
@@ -83,9 +84,10 @@ struct PostHeader: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             }
+            .accessibilityElement(children: .combine)
             Spacer(minLength: 0)
+            PostMenu(post: post, onSave: onSave)
         }
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -266,6 +268,13 @@ struct VoteControl: View {
                 .font(.subheadline.weight(.semibold).monospacedDigit())
                 .foregroundStyle(vote == .up ? Color.upvote : vote == .down ? Color.downvote : .primary)
                 .contentTransition(.numericText(value: Double(score)))
+
+            // One pill, split like Reddit's: up and score on one side, down on the other.
+            Rectangle()
+                .fill(Color(.separator))
+                .frame(width: 1, height: 16)
+                .padding(.horizontal, 2)
+                .accessibilityHidden(true)
 
             Button { onVote(.down) } label: {
                 Image(systemName: vote == .down ? "arrowshape.down.fill" : "arrowshape.down")

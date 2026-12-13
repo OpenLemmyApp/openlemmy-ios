@@ -1,0 +1,59 @@
+import SwiftUI
+import UIKit
+import OpenLemmyKit
+
+/// The "…" on every post card: save, share and copy, and report or block.
+struct PostMenu: View {
+    let post: Post
+    var onSave: (() -> Void)?
+
+    @Environment(AppModel.self) private var app
+    @State private var reporting: ReportTarget?
+    @State private var blocking: BlockTarget?
+    @State private var error: String?
+
+    private var isMine: Bool { app.isMe(post.creator) }
+
+    var body: some View {
+        Menu {
+            if let onSave {
+                Button(post.isSaved ? "Unsave" : "Save", systemImage: post.isSaved ? "bookmark.slash" : "bookmark", action: onSave)
+            }
+            if let link = post.apID {
+                Button("Copy link", systemImage: "link") { UIPasteboard.general.url = link }
+                ShareLink(item: link) { Label("Share", systemImage: "square.and.arrow.up") }
+            }
+            Button("Copy text", systemImage: "doc.on.doc") {
+                UIPasteboard.general.string = [post.title, post.body].compactMap { $0 }.joined(separator: "\n\n")
+            }
+            if !isMine {
+                Divider()
+                Button("Report", systemImage: "flag", role: .destructive) {
+                    if app.requireSignIn() { reporting = .post(post) }
+                }
+                Button("Block u/\(post.creator.name)", systemImage: "person.slash", role: .destructive) {
+                    if app.requireSignIn() { blocking = .person(post.creator) }
+                }
+                Button("Block c/\(post.community.name)", systemImage: "nosign", role: .destructive) {
+                    if app.requireSignIn() { blocking = .community(post.community) }
+                }
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 36, height: 30)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .tint(.secondary)
+        .accessibilityLabel("More actions")
+        .sheet(item: $reporting) { ReportSheet(target: $0) }
+        .blockConfirmation($blocking, app: app) { error = $0 }
+        .alert("Something went wrong", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+            Button("OK") { error = nil }
+        } message: {
+            Text(error ?? "")
+        }
+    }
+}

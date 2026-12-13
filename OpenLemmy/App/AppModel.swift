@@ -194,6 +194,34 @@ final class AppModel {
         return false
     }
 
+    // MARK: Report and block
+
+    /// Posts from people and communities you blocked stay out of every list, at once.
+    func isHidden(_ post: Post) -> Bool {
+        guard let me else { return false }
+        return me.blockedPersonIDs.contains(post.creator.id) || me.blockedCommunityIDs.contains(post.community.id)
+    }
+
+    func isBlocked(_ person: Person) -> Bool {
+        me?.blockedPersonIDs.contains(person.id) ?? false
+    }
+
+    func isMe(_ person: Person) -> Bool {
+        me?.person.id == person.id
+    }
+
+    func block(_ person: Person) async throws {
+        guard let client else { throw LemmyError.notLoggedIn }
+        try await client.block(personID: person.id, true)
+        me?.blockedPersonIDs.insert(person.id)
+    }
+
+    func block(_ community: Community) async throws {
+        guard let client else { throw LemmyError.notLoggedIn }
+        try await client.block(communityID: community.id, true)
+        me?.blockedCommunityIDs.insert(community.id)
+    }
+
     // MARK: Content preferences
 
     /// Blur NSFW media unless the signed-in user turned blurring off on their instance.

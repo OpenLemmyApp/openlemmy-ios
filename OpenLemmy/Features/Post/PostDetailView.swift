@@ -301,6 +301,7 @@ struct PostDetailView: View {
 
 struct CommentRow: View {
     @Environment(\.openRoute) private var openRoute
+    @Environment(AppModel.self) private var app
     let node: CommentNode
     let isCollapsed: Bool
     let isLoadingReplies: Bool
@@ -316,6 +317,9 @@ struct CommentRow: View {
 
     // The row asks, not the list: on iOS 26 the question opens beside the view that asks.
     @State private var isConfirmingDelete = false
+    @State private var reporting: ReportTarget?
+    @State private var blocking: BlockTarget?
+    @State private var error: String?
 
     private var comment: Comment { node.comment }
 
@@ -363,12 +367,14 @@ struct CommentRow: View {
                             Text("Removed by a moderator").italic()
                         } else if comment.isDeleted {
                             Text("Deleted by its author").italic()
+                        } else if app.isBlocked(comment.creator) {
+                            Text("From someone you blocked").italic()
                         } else {
                             MarkdownView(comment.content, font: .subheadline)
                         }
                     }
                     .font(.subheadline)
-                    .foregroundStyle(comment.isRemoved || comment.isDeleted ? .secondary : .primary)
+                    .foregroundStyle(comment.isRemoved || comment.isDeleted || app.isBlocked(comment.creator) ? .secondary : .primary)
                     .fixedSize(horizontal: false, vertical: true)
 
                     HStack(spacing: 18) {
@@ -419,6 +425,24 @@ struct CommentRow: View {
                     Button("Edit", systemImage: "pencil", action: onEdit)
                     Button("Delete", systemImage: "trash", role: .destructive) { isConfirmingDelete = true }
                 }
+                if !isMine && !comment.isDeleted && !comment.isRemoved {
+                    Divider()
+                    Button("Report", systemImage: "flag", role: .destructive) {
+                        if app.requireSignIn() { reporting = .comment(comment) }
+                    }
+                    if !app.isBlocked(comment.creator) {
+                        Button("Block u/\(comment.creator.name)", systemImage: "person.slash", role: .destructive) {
+                            if app.requireSignIn() { blocking = .person(comment.creator) }
+                        }
+                    }
+                }
+            }
+            .sheet(item: $reporting) { ReportSheet(target: $0) }
+            .blockConfirmation($blocking, app: app) { error = $0 }
+            .alert("Something went wrong", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+                Button("OK") { error = nil }
+            } message: {
+                Text(error ?? "")
             }
             .confirmationDialog("Delete this comment?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
                 Button("Delete", role: .destructive, action: onDelete)
