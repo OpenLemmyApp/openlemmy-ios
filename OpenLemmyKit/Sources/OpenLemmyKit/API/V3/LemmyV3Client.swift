@@ -216,6 +216,17 @@ public struct LemmyV3Client: LemmyClient {
         return (response.communities ?? []).map { $0.community.model(subscribers: $0.counts?.subscribers) }
     }
 
+    public func searchPosts(_ term: String, limit: Int) async throws -> [Post] {
+        var items: [URLQueryItem] = []
+        items.add("q", term)
+        items.add("type_", "Posts")
+        items.add("listing_type", "All")
+        items.add("sort", "TopAll")
+        items.add("limit", limit)
+        let response: V3.SearchResponse = try await http.get("search", query: items)
+        return (response.posts ?? []).map(\.model)
+    }
+
     // MARK: Safety
 
     public func block(personID: Int, _ block: Bool) async throws {

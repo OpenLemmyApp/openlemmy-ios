@@ -12,12 +12,15 @@ final class FeedModel {
     private(set) var reachedEnd = false
     var listing: ListingType
     var sort: PostSort = .hot
+    /// Set for a single community's feed.
+    let community: PostQuery.CommunityRef?
 
     private var cursor: String?
     private var generation = 0
 
-    init(listing: ListingType = .all) {
+    init(listing: ListingType = .all, community: PostQuery.CommunityRef? = nil) {
         self.listing = listing
+        self.community = community
     }
 
     func reload(using client: (any LemmyClient)?) async {
@@ -41,7 +44,7 @@ final class FeedModel {
         isLoading = true
         defer { if started == generation { isLoading = false } }
         do {
-            let page = try await client.posts(PostQuery(listing: listing, sort: sort, cursor: cursor))
+            let page = try await client.posts(PostQuery(listing: listing, sort: sort, community: community, cursor: cursor))
             guard started == generation else { return }
             if replacing {
                 posts = page.items

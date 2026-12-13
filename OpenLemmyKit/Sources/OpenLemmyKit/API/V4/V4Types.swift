@@ -322,6 +322,7 @@ enum V4 {
     }
     struct SearchResponse: Decodable {
         let communities: [CommunityView]?
+        let posts: [PostView]?
     }
     struct UploadImageResponse: Decodable {
         let image_url: String

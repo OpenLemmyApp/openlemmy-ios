@@ -1,135 +1,124 @@
 import SwiftUI
 import OpenLemmyKit
 
-struct FeedView: View {
+/// Posts with paging, pull to refresh, voting and saving. Used by Home and community feeds.
+/// Must sit in a NavigationStack that handles `HomeRoute`.
+struct PostListView<Header: View>: View {
+    let feed: FeedModel
+    @ViewBuilder let header: () -> Header
+
     @Environment(AppModel.self) private var app
-    @State private var feed = FeedModel()
-    @State private var path: [Post] = []
-    @State private var isComposing = false
 
     var body: some View {
-        NavigationStack(path: $path) {
-            List {
-                ForEach(feed.posts) { post in
-                    ZStack {
-                        NavigationLink(value: post) { EmptyView() }.opacity(0)
-                        PostCard(
-                            post: post,
-                            blurNSFW: app.blurNSFW,
-                            onVote: { vote in
-                                if app.requireSignIn() { Task { await feed.vote(post, vote, using: app.client) } }
-                            },
-                            onSave: {
-                                if app.requireSignIn() { Task { await feed.toggleSave(post, using: app.client) } }
-                            }
-                        )
-                    }
-                    .listRowInsets(EdgeInsets())
+        List {
+            header()
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+
+            ForEach(feed.posts) { post in
+                ZStack {
+                    NavigationLink(value: HomeRoute.post(post)) { EmptyView() }.opacity(0)
+                    PostCard(
+                        post: post,
+                        blurNSFW: app.blurNSFW,
+                        onVote: { vote in
+                            if app.requireSignIn() { Task { await feed.vote(post, vote, using: app.client) } }
+                        },
+                        onSave: {
+                            if app.requireSignIn() { Task { await feed.toggleSave(post, using: app.client) } }
+                        }
+                    )
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+                .task { await feed.loadMoreIfNeeded(current: post, using: app.client) }
+            }
+
+            if feed.isLoading {
+                HStack { Spacer(); ProgressView(); Spacer() }
                     .listRowSeparator(.hidden)
-                    .task { await feed.loadMoreIfNeeded(current: post, using: app.client) }
+                    .padding()
+            } else if feed.posts.isEmpty, let error = feed.error {
+                ContentUnavailableView {
+                    Label("Couldn't load posts", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(error)
+                } actions: {
+                    Button("Try again") { Task { await feed.reload(using: app.client) } }
                 }
-
-                if feed.isLoading {
-                    HStack { Spacer(); ProgressView(); Spacer() }
-                        .listRowSeparator(.hidden)
-                        .padding()
-                } else if feed.posts.isEmpty, let error = feed.error {
-                    ContentUnavailableView {
-                        Label("Couldn't load posts", systemImage: "exclamationmark.triangle")
-                    } description: {
-                        Text(error)
-                    } actions: {
-                        Button("Try again") { Task { await feed.reload(using: app.client) } }
-                    }
+                .listRowSeparator(.hidden)
+            } else if feed.posts.isEmpty, feed.reachedEnd {
+                ContentUnavailableView("No posts yet", systemImage: "text.page")
                     .listRowSeparator(.hidden)
-                }
             }
-            .listStyle(.plain)
-            .refreshable { await feed.reload(using: app.client) }
-            .navigationTitle(feed.listing.title)
-            .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(for: Post.self) { post in
-                PostDetailView(post: post, onChange: feed.replace)
-            }
-            .toolbar {
-                ToolbarItem(placement: .principal) { listingMenu }
-                ToolbarItem(placement: .topBarTrailing) { sortMenu }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        if app.requireSignIn() { isComposing = true }
-                    } label: {
-                        Label("New post", systemImage: "square.and.pencil")
+        }
+        .listStyle(.plain)
+        .refreshable { await feed.reload(using: app.client) }
+        .alert(
+            "Something went wrong",
+            isPresented: Binding(
+                get: { feed.error != nil && !feed.posts.isEmpty },
+                set: { if !$0 { feed.clearError() } }
+            ),
+            actions: { Button("OK") { feed.clearError() } },
+            message: { Text(feed.error ?? "") }
+        )
+    }
+}
+
+/// The "All ▾  Hot ▾" chips above a feed.
+struct FeedControls: View {
+    let feed: FeedModel
+    /// Leave empty to hide the listing menu (community feeds).
+    var listings: [ListingType] = []
+
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if !listings.isEmpty {
+                Menu {
+                    Picker("Feed", selection: Binding(
+                        get: { feed.listing },
+                        set: { feed.listing = $0; Task { await feed.reload(using: app.client) } }
+                    )) {
+                        ForEach(listings, id: \.self) { listing in
+                            Label(listing.title, systemImage: listing.systemImage).tag(listing)
+                        }
                     }
+                } label: {
+                    chip(feed.listing.title, systemImage: feed.listing.systemImage)
                 }
             }
-            .sheet(isPresented: $isComposing) {
-                PostComposer { post in path.append(post) }
-            }
-            .alert(
-                "Something went wrong",
-                isPresented: Binding(
-                    get: { feed.error != nil && !feed.posts.isEmpty },
-                    set: { if !$0 { feed.clearError() } }
-                ),
-                actions: { Button("OK") { feed.clearError() } },
-                message: { Text(feed.error ?? "") }
-            )
-        }
-        #if DEBUG
-        // Lets the composer be checked in the simulator without an account. Never in release builds.
-        .onAppear {
-            if ProcessInfo.processInfo.arguments.contains("-OpenLemmyDebugComposer") { isComposing = true }
-        }
-        #endif
-        .task(id: app.sessionID) {
-            path = []
-            if app.activeAccount?.isGuest == false {
-                feed.listing = .subscribed
-            } else if feed.listing == .subscribed {
-                feed.listing = .all
-            }
-            await feed.reload(using: app.client)
-        }
-    }
 
-    private var listingMenu: some View {
-        Menu {
-            Picker("Feed", selection: Binding(
-                get: { feed.listing },
-                set: { feed.listing = $0; Task { await feed.reload(using: app.client) } }
-            )) {
-                ForEach(availableListings, id: \.self) { listing in
-                    Label(listing.title, systemImage: listing.systemImage).tag(listing)
-                }
-            }
-        } label: {
-            HStack(spacing: 4) {
-                Text(feed.listing.title).font(.headline)
-                Image(systemName: "chevron.down").font(.caption.bold())
-            }
-            .foregroundStyle(.primary)
-        }
-    }
-
-    private var availableListings: [ListingType] {
-        app.activeAccount?.isGuest == false ? ListingType.allCases : [.local, .all]
-    }
-
-    private var sortMenu: some View {
-        Menu {
-            ForEach(PostSort.simpleCases, id: \.self) { sort in
-                sortButton(sort)
-            }
             Menu {
-                ForEach(TopWindow.allCases, id: \.self) { window in
-                    sortButton(.top(window))
+                ForEach(PostSort.simpleCases, id: \.self) { sortButton($0) }
+                Menu {
+                    ForEach(TopWindow.allCases, id: \.self) { sortButton(.top($0)) }
+                } label: {
+                    Label("Top", systemImage: "chart.bar")
                 }
             } label: {
-                Label("Top", systemImage: "chart.bar")
+                chip(feed.sort.title, systemImage: feed.sort.systemImage)
             }
-        } label: {
-            Label("Sort", systemImage: feed.sort.systemImage)
+            Spacer()
         }
+        .tint(.primary)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+    }
+
+    private func chip(_ title: String, systemImage: String) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: systemImage)
+            Text(title)
+            Image(systemName: "chevron.down").font(.caption2.bold())
+        }
+        .font(.subheadline.weight(.medium))
+        .foregroundStyle(.primary)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .background(Color(.secondarySystemBackground), in: Capsule())
     }
 
     private func sortButton(_ sort: PostSort) -> some View {

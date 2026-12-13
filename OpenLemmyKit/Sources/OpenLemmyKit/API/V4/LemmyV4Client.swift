@@ -211,6 +211,16 @@ public struct LemmyV4Client: LemmyClient {
         return (response.communities ?? []).map(\.community.model)
     }
 
+    public func searchPosts(_ term: String, limit: Int) async throws -> [Post] {
+        var items: [URLQueryItem] = []
+        items.add("search_term", term)
+        items.add("type_", "posts")
+        items.add("listing_type", "all")
+        items.add("limit", limit)
+        let response: V4.SearchResponse = try await http.get("search", query: items)
+        return (response.posts ?? []).map(\.model)
+    }
+
     // MARK: Safety
 
     public func block(personID: Int, _ block: Bool) async throws {

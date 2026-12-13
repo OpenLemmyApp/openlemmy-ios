@@ -37,6 +37,9 @@ struct LiveTests {
         let found = try await client.searchCommunities("linux", limit: 5)
         #expect(!found.isEmpty)
         #expect(found.allSatisfy { !$0.name.isEmpty && $0.actorID != nil })
+
+        let posts = try await client.searchPosts("linux", limit: 5)
+        #expect(!posts.isEmpty)
     }
 
     @Test func badLoginGivesReadableError() async throws {

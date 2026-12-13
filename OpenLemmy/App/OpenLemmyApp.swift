@@ -38,23 +38,52 @@ struct RootView: View {
 
 struct MainTabView: View {
     @Environment(AppModel.self) private var app
+    @State private var home = HomeModel()
+    @State private var menuDrag: CGFloat = 0
+
+    private let menuWidth: CGFloat = 300
 
     var body: some View {
         @Bindable var app = app
-        TabView {
-            Tab("Home", systemImage: "house") {
-                FeedView()
+        ZStack(alignment: .leading) {
+            TabView(selection: $home.selectedTab) {
+                Tab("Home", systemImage: "house", value: HomeModel.AppTab.home) {
+                    HomeView()
+                }
+                Tab("Inbox", systemImage: "tray", value: HomeModel.AppTab.inbox) {
+                    ComingSoonView(title: "Inbox", systemImage: "tray")
+                }
+                Tab("You", systemImage: "person.crop.circle", value: HomeModel.AppTab.you) {
+                    AccountView()
+                }
             }
-            Tab("Inbox", systemImage: "tray") {
-                ComingSoonView(title: "Inbox", systemImage: "tray")
-            }
-            Tab("Account", systemImage: "person.crop.circle") {
-                AccountView()
-            }
-            Tab("Search", systemImage: "magnifyingglass", role: .search) {
-                ComingSoonView(title: "Search", systemImage: "magnifyingglass")
+
+            if home.isMenuOpen {
+                Color.black.opacity(0.35)
+                    .ignoresSafeArea()
+                    .onTapGesture { home.isMenuOpen = false }
+                    .transition(.opacity)
+                    .accessibilityLabel("Close menu")
+                    .accessibilityAddTraits(.isButton)
+
+                SideMenu()
+                    .frame(width: menuWidth)
+                    .frame(maxHeight: .infinity)
+                    .background(Color(.systemBackground).ignoresSafeArea())
+                    .offset(x: min(menuDrag, 0))
+                    .gesture(
+                        DragGesture()
+                            .onChanged { menuDrag = $0.translation.width }
+                            .onEnded { value in
+                                if value.translation.width < -menuWidth / 3 { home.isMenuOpen = false }
+                                menuDrag = 0
+                            }
+                    )
+                    .transition(.move(edge: .leading))
             }
         }
+        .animation(.snappy(duration: 0.28), value: home.isMenuOpen)
+        .environment(home)
         .alert("Sign in to join in", isPresented: $app.isSignInPromptShown) {
             Button("Sign in") { app.isSignInSheetShown = true }
             Button("Not now", role: .cancel) {}

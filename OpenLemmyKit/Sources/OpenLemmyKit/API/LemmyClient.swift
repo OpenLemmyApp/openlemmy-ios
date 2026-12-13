@@ -43,6 +43,7 @@ public protocol LemmyClient: Sendable {
     /// Removes an upload that was never used, so it does not stay on the server.
     func deleteImage(_ image: UploadedImage) async throws
     func searchCommunities(_ term: String, limit: Int) async throws -> [Community]
+    func searchPosts(_ term: String, limit: Int) async throws -> [Post]
 
     // Safety: required by App Store guideline 1.2 for apps with user content
     func block(personID: Int, _ block: Bool) async throws

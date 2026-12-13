@@ -19,6 +19,8 @@ Early development (v0.1). Working today:
 - Writing: comments and replies, new posts (link, image or text) with a community picker, Markdown preview, editing and deleting your own posts and comments
 - Image upload to your own instance, with location and camera metadata removed first
 - Account deletion (App Store requirement)
+- Home / Inbox / You tabs; menu, search bar and "+" on top; a side menu with feeds and your communities
+- Search for posts and communities
 
 ## Building
 
@@ -73,10 +75,11 @@ The UI only sees the `LemmyClient` protocol. Each API version has its own wire t
 
 ## Roadmap
 
-1. Communities, profiles, search, inbox and notifications
-2. Reporting and blocking in the UI, in-app sign-up
-3. Reddit-style swipe gestures, themes, settings
-4. Optional privacy mode: connect through an embedded Tor client
+1. Community page: banner, icon and description, with Liquid Glass buttons over the banner (back; search in the community, post, share, and a menu for block, contact moderators, about)
+2. Profiles, inbox and notifications
+3. Reporting and blocking in the UI, in-app sign-up
+4. Reddit-style swipe gestures, themes, settings
+5. Optional privacy mode: connect through an embedded Tor client
 
 ## License
 

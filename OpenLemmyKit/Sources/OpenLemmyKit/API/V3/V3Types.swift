@@ -313,6 +313,7 @@ enum V3 {
     }
     struct SearchResponse: Decodable {
         let communities: [CommunityView]?
+        let posts: [PostView]?
     }
     /// pict-rs answers uploads with `{"msg": "ok", "files": [{"file": "...", "delete_token": "..."}]}`.
     struct PictrsResponse: Decodable {

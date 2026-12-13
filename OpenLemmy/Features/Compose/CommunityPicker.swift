@@ -59,25 +59,7 @@ struct CommunityPicker: View {
             onPick(community)
             dismiss()
         } label: {
-            HStack(spacing: 12) {
-                AvatarView(url: community.iconURL, name: community.name, size: 32)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(community.title).foregroundStyle(.primary).lineLimit(1)
-                    HStack(spacing: 4) {
-                        Text(community.fullName)
-                        if let subscribers = community.subscribers {
-                            Text("· \(subscribers.compact) members")
-                        }
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                }
-                if community.isNSFW {
-                    Spacer()
-                    Text("NSFW").font(.caption2.bold()).foregroundStyle(.red)
-                }
-            }
+            CommunityRow(community: community)
         }
         .tint(.primary)
     }
