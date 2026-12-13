@@ -45,6 +45,17 @@ public protocol LemmyClient: Sendable {
     func searchCommunities(_ term: String, limit: Int) async throws -> [Community]
     func searchPosts(_ term: String, limit: Int) async throws -> [Post]
 
+    // Profiles
+    func personProfile(id: Int) async throws -> PersonProfile
+    func personPosts(id: Int, cursor: String?) async throws -> Page<Post>
+    func personComments(id: Int, cursor: String?) async throws -> Page<Comment>
+    func savedPosts(cursor: String?) async throws -> Page<Post>
+    func savedComments(cursor: String?) async throws -> Page<Comment>
+    /// Changes the signed-in user's display name and bio. An empty string clears the field.
+    func saveProfile(displayName: String, bio: String) async throws
+    func setProfileImage(_ kind: ProfileImageKind, data: Data, filename: String, mimeType: String) async throws
+    func removeProfileImage(_ kind: ProfileImageKind) async throws
+
     // Safety: required by App Store guideline 1.2 for apps with user content
     func block(personID: Int, _ block: Bool) async throws
     func block(communityID: Int, _ block: Bool) async throws

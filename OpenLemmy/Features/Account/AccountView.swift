@@ -1,110 +1,52 @@
 import SwiftUI
 import OpenLemmyKit
 
-struct AccountView: View {
+/// Account settings: which instance you're on, signing out and deleting the account.
+/// Profile details live on the You tab; switching accounts is the button at its top left.
+struct AccountSettingsView: View {
     @Environment(AppModel.self) private var app
-    @State private var addingAccount = false
     @State private var confirmingSignOut = false
     @State private var deletingAccount = false
 
     var body: some View {
-        NavigationStack {
-            List {
-                if let account = app.activeAccount {
-                    Section {
-                        HStack(spacing: 14) {
-                            AvatarView(url: account.avatarURL, name: account.username ?? account.host, size: 56)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(account.displayName ?? account.username ?? String(localized: "Guest"))
-                                    .font(.title3.bold())
-                                Text(account.title)
-                                    .foregroundStyle(.secondary)
-                                if let instance = app.instance {
-                                    Text("Lemmy \(instance.version) · API \(instance.apiVersion.rawValue)")
-                                        .font(.caption)
-                                        .foregroundStyle(.tertiary)
-                                }
-                            }
-                        }
-                        .padding(.vertical, 4)
-                    }
-                }
-
-                Section("Accounts") {
-                    ForEach(app.accounts.accounts) { account in
-                        Button {
-                            Task { await app.activate(account) }
-                        } label: {
-                            HStack {
-                                AvatarView(url: account.avatarURL, name: account.username ?? account.host, size: 32)
-                                VStack(alignment: .leading, spacing: 1) {
-                                    Text(account.username ?? String(localized: "Guest"))
-                                        .foregroundStyle(.primary)
-                                    Text(account.host)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                if account.id == app.activeAccount?.id {
-                                    Image(systemName: "checkmark").foregroundStyle(.tint)
-                                }
-                            }
-                        }
-                        .tint(.primary)
-                        .swipeActions {
-                            Button("Remove", role: .destructive) {
-                                Task { await app.signOut(account) }
-                            }
-                        }
-                    }
-                    Button {
-                        addingAccount = true
-                    } label: {
-                        Label("Add account", systemImage: "plus")
+        List {
+            if let account = app.activeAccount {
+                Section("Signed in") {
+                    LabeledContent("Account", value: account.title)
+                    if let instance = app.instance {
+                        LabeledContent("Instance", value: instance.host)
+                        LabeledContent("Lemmy version", value: "\(instance.version) (API \(instance.apiVersion.rawValue))")
                     }
                 }
 
                 Section {
-                    NavigationLink {
-                        AboutView()
-                    } label: {
-                        Label("About OpenLemmy", systemImage: "info.circle")
+                    Button(account.isGuest ? "Leave this instance" : "Sign out", role: .destructive) {
+                        confirmingSignOut = true
+                    }
+                    if !account.isGuest {
+                        Button("Delete account…", role: .destructive) {
+                            deletingAccount = true
+                        }
+                    }
+                } footer: {
+                    if !account.isGuest {
+                        Text("Deleting removes your account from \(account.host) permanently. Signing out only removes it from this device.")
                     }
                 }
-
-                if let account = app.activeAccount {
-                    Section {
-                        Button(account.isGuest ? "Leave this instance" : "Sign out", role: .destructive) {
-                            confirmingSignOut = true
-                        }
-                        if !account.isGuest {
-                            Button("Delete account…", role: .destructive) {
-                                deletingAccount = true
-                            }
-                        }
-                    } footer: {
-                        if !account.isGuest {
-                            Text("Deleting removes your account from \(account.host) permanently. Signing out only removes it from this device.")
-                        }
-                    }
-                    .confirmationDialog(
-                        "Remove \(account.title) from this device?",
-                        isPresented: $confirmingSignOut,
-                        titleVisibility: .visible
-                    ) {
-                        Button(account.isGuest ? "Leave" : "Sign out", role: .destructive) {
-                            Task { await app.signOut(account) }
-                        }
+                .confirmationDialog(
+                    "Remove \(account.title) from this device?",
+                    isPresented: $confirmingSignOut,
+                    titleVisibility: .visible
+                ) {
+                    Button(account.isGuest ? "Leave" : "Sign out", role: .destructive) {
+                        Task { await app.signOut(account) }
                     }
                 }
             }
-            .navigationTitle("Account")
-            .sheet(isPresented: $addingAccount) {
-                OnboardingFlow(onFinish: { addingAccount = false })
-            }
-            .sheet(isPresented: $deletingAccount) {
-                DeleteAccountView()
-            }
+        }
+        .navigationTitle("Account settings")
+        .sheet(isPresented: $deletingAccount) {
+            DeleteAccountView()
         }
     }
 }

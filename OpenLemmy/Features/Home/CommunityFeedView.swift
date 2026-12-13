@@ -36,7 +36,8 @@ struct CommunityFeedView: View {
             }
         }
         .sheet(isPresented: $isComposing) {
-            PostComposer(community: community) { post in home.path.append(.post(post)) }
+            // The new post shows up at the top once the feed is sorted by New; reload either way.
+            PostComposer(community: community) { _ in Task { await feed.reload(using: app.client) } }
         }
         .task { if feed.posts.isEmpty { await feed.reload(using: app.client) } }
         .onChange(of: home.updatedPost) { _, post in if let post { feed.replace(post) } }

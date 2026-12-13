@@ -15,17 +15,9 @@ struct HomeView: View {
             .toolbar(.hidden, for: .navigationBar)
             .topBar { header }
             .overlay(alignment: .leading) { edgeSwipeArea }
-            .navigationDestination(for: HomeRoute.self) { route in
-                switch route {
-                case let .post(post):
-                    PostDetailView(post: post, onChange: home.postChanged)
-                case let .community(community):
-                    CommunityFeedView(community: community)
-                case .search:
-                    SearchView()
-                }
-            }
+            .homeRouteDestinations()
         }
+        .routes(into: $home.path)
         .sheet(isPresented: $home.isComposing) {
             PostComposer { post in home.path.append(.post(post)) }
         }
@@ -33,6 +25,13 @@ struct HomeView: View {
         // Lets the composer be checked in the simulator without an account. Never in release builds.
         .onAppear {
             if ProcessInfo.processInfo.arguments.contains("-OpenLemmyDebugComposer") { home.isComposing = true }
+        }
+        .task {
+            // -OpenLemmyDebugProfile <person id> opens that profile once the feed has settled.
+            let id = UserDefaults.standard.integer(forKey: "OpenLemmyDebugProfile")
+            guard id > 0 else { return }
+            try? await Task.sleep(for: .seconds(2))
+            home.path.append(.person(Person(id: id, name: "")))
         }
         #endif
         .task(id: app.sessionID) {

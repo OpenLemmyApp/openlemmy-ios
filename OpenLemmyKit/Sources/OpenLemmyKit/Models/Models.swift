@@ -248,6 +248,8 @@ public struct Comment: Identifiable, Hashable, Sendable {
 
     public var myVote: Vote
     public var isSaved: Bool
+    /// The post this comment belongs to, when the comment is shown on its own.
+    public var context: CommentContext?
 
     public init(
         id: Int, postID: Int, content: String, path: [Int], published: Date,

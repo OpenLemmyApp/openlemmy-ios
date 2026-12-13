@@ -48,6 +48,7 @@ struct PostCard: View {
 }
 
 struct PostHeader: View {
+    @Environment(\.openRoute) private var openRoute
     let post: Post
 
     var body: some View {
@@ -58,7 +59,10 @@ struct PostHeader: View {
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
                 HStack(spacing: 4) {
-                    Text(post.creator.shownName)
+                    Button(post.creator.shownName) { openRoute(.person(post.creator)) }
+                        .buttonStyle(.borderless)
+                        .tint(.secondary)
+                        .accessibilityHint("Opens the profile")
                     if post.creator.isModerator {
                         Image(systemName: "shield.fill").foregroundStyle(.green)
                     }

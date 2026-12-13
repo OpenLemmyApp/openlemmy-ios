@@ -42,6 +42,23 @@ struct LiveTests {
         #expect(!posts.isEmpty)
     }
 
+    @Test(arguments: ["lemmy.world", "voyager.lemmy.ml"])
+    func profileOfAPostAuthor(host: String) async throws {
+        let (client, _) = try await LemmyConnector().connect(to: host)
+        let post = try #require(try await client.posts(PostQuery(listing: .local, sort: .top(.month), limit: 1)).items.first)
+
+        let profile = try await client.personProfile(id: post.creator.id)
+        #expect(profile.person.id == post.creator.id)
+        #expect(profile.postCount > 0)
+
+        let posts = try await client.personPosts(id: post.creator.id, cursor: nil)
+        #expect(!posts.items.isEmpty)
+        #expect(posts.items.allSatisfy { $0.creator.id == post.creator.id })
+
+        let comments = try await client.personComments(id: post.creator.id, cursor: nil)
+        #expect(comments.items.allSatisfy { $0.creator.id == post.creator.id && $0.context != nil })
+    }
+
     @Test func badLoginGivesReadableError() async throws {
         let (client, _) = try await LemmyConnector().connect(to: "voyager.lemmy.ml")
         do {

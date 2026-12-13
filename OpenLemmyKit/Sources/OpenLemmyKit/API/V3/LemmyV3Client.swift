@@ -227,6 +227,97 @@ public struct LemmyV3Client: LemmyClient {
         return (response.posts ?? []).map(\.model)
     }
 
+    // MARK: Profiles
+
+    public func personProfile(id: Int) async throws -> PersonProfile {
+        var items: [URLQueryItem] = []
+        items.add("person_id", id)
+        items.add("limit", 1)
+        let response: V3.PersonDetailsResponse = try await http.get("user", query: items)
+        return response.profile
+    }
+
+    private func personDetails(id: Int, cursor: String?) async throws -> (V3.PersonDetailsResponse, Int) {
+        let page = PageNumber.current(cursor)
+        var items: [URLQueryItem] = []
+        items.add("person_id", id)
+        items.add("sort", "New")
+        items.add("page", page)
+        items.add("limit", PageNumber.size)
+        return (try await http.get("user", query: items), page)
+    }
+
+    public func personPosts(id: Int, cursor: String?) async throws -> Page<Post> {
+        let (response, page) = try await personDetails(id: id, cursor: cursor)
+        let posts = (response.posts ?? []).map(\.model)
+        return Page(items: posts, nextCursor: PageNumber.next(after: page, received: posts.count))
+    }
+
+    public func personComments(id: Int, cursor: String?) async throws -> Page<Comment> {
+        let (response, page) = try await personDetails(id: id, cursor: cursor)
+        let comments = (response.comments ?? []).map(\.model)
+        return Page(items: comments, nextCursor: PageNumber.next(after: page, received: comments.count))
+    }
+
+    public func savedPosts(cursor: String?) async throws -> Page<Post> {
+        try requireAuth()
+        let page = PageNumber.current(cursor)
+        var items: [URLQueryItem] = []
+        items.add("saved_only", "true")
+        items.add("type_", "All")
+        items.add("sort", "New")
+        items.add("page", page)
+        items.add("limit", PageNumber.size)
+        let response: V3.GetPostsResponse = try await http.get("post/list", query: items)
+        let posts = response.posts.map(\.model)
+        return Page(items: posts, nextCursor: PageNumber.next(after: page, received: posts.count))
+    }
+
+    public func savedComments(cursor: String?) async throws -> Page<Comment> {
+        try requireAuth()
+        let page = PageNumber.current(cursor)
+        var items: [URLQueryItem] = []
+        items.add("saved_only", "true")
+        items.add("type_", "All")
+        items.add("sort", "New")
+        items.add("page", page)
+        items.add("limit", PageNumber.size)
+        let response: V3.GetCommentsResponse = try await http.get("comment/list", query: items)
+        let comments = response.comments.map(\.model)
+        return Page(items: comments, nextCursor: PageNumber.next(after: page, received: comments.count))
+    }
+
+    public func saveProfile(displayName: String, bio: String) async throws {
+        try requireAuth()
+        let body = V3.SaveUserSettingsBody(display_name: displayName, bio: bio)
+        let _: IgnoredResponse = try await http.send(.put, "user/save_user_settings", body: body)
+    }
+
+    public func setProfileImage(_ kind: ProfileImageKind, data: Data, filename: String, mimeType: String) async throws {
+        // Lemmy 0.19 has no profile image endpoint: upload, then point the setting at it.
+        let image = try await uploadImage(data, filename: filename, mimeType: mimeType)
+        do {
+            try await saveProfileImageURL(kind, image.url.absoluteString)
+        } catch {
+            try? await deleteImage(image)
+            throw error
+        }
+    }
+
+    public func removeProfileImage(_ kind: ProfileImageKind) async throws {
+        try await saveProfileImageURL(kind, "")
+    }
+
+    private func saveProfileImageURL(_ kind: ProfileImageKind, _ url: String) async throws {
+        try requireAuth()
+        var body = V3.SaveUserSettingsBody()
+        switch kind {
+        case .avatar: body.avatar = url
+        case .banner: body.banner = url
+        }
+        let _: IgnoredResponse = try await http.send(.put, "user/save_user_settings", body: body)
+    }
+
     // MARK: Safety
 
     public func block(personID: Int, _ block: Bool) async throws {

@@ -5,7 +5,10 @@ import OpenLemmyKit
 /// Where the Home tab can navigate to.
 enum HomeRoute: Hashable {
     case post(Post)
+    /// A post known only by id, for example from a comment on a profile.
+    case postID(Int)
     case community(Community)
+    case person(Person)
     case search
 }
 

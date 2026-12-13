@@ -12,6 +12,11 @@ enum V3 {
         let actor_id: String?
         let local: Bool?
         let bot_account: Bool?
+        let bio: String?
+        let banner: String?
+        let published: Date?
+        let matrix_user_id: String?
+        let banned: Bool?
 
         var model: OpenLemmyKit.Person {
             .init(
@@ -149,9 +154,16 @@ enum V3 {
         let child_count: Int?
     }
 
+    struct PostRef: Decodable {
+        let id: Int
+        let name: String
+    }
+
     struct CommentView: Decodable {
         let comment: Comment
         let creator: Person
+        let post: PostRef?
+        let community: Community?
         let counts: CommentCounts?
         let saved: Bool?
         let my_vote: Int?
@@ -171,8 +183,47 @@ enum V3 {
                 upvotes: counts?.upvotes ?? 0, downvotes: counts?.downvotes ?? 0,
                 childCount: counts?.child_count ?? 0, myVote: Vote(rawValue: my_vote ?? 0) ?? .none,
                 isSaved: saved ?? false
+            ).withContext(post: post?.name, community: community?.model())
+        }
+    }
+
+    struct PersonDetailsResponse: Decodable {
+        struct PersonView: Decodable {
+            struct Counts: Decodable {
+                let post_count: Int?
+                let comment_count: Int?
+            }
+            let person: Person
+            let counts: Counts?
+            let is_admin: Bool?
+        }
+        struct ModeratorView: Decodable { let community: Community }
+
+        let person_view: PersonView
+        let posts: [PostView]?
+        let comments: [CommentView]?
+        let moderates: [ModeratorView]?
+
+        var profile: PersonProfile {
+            let raw = person_view.person
+            var person = raw.model
+            person.isAdmin = person_view.is_admin ?? false
+            return PersonProfile(
+                person: person, bio: raw.bio.nilIfBlank, bannerURL: raw.banner.nonEmptyURL,
+                joined: raw.published, postCount: person_view.counts?.post_count ?? 0,
+                commentCount: person_view.counts?.comment_count ?? 0, isBanned: raw.banned ?? false,
+                matrixID: raw.matrix_user_id.nilIfBlank,
+                moderates: (moderates ?? []).map { $0.community.model() }
             )
         }
+    }
+
+    /// Only the fields set are sent; Lemmy leaves the rest unchanged.
+    struct SaveUserSettingsBody: Encodable {
+        var display_name: String?
+        var bio: String?
+        var avatar: String?
+        var banner: String?
     }
 
     struct GetCommentsResponse: Decodable {

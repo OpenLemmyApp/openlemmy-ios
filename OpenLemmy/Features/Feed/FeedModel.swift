@@ -14,6 +14,9 @@ final class FeedModel {
     var sort: PostSort = .hot
     /// Set for a single community's feed.
     let community: PostQuery.CommunityRef?
+    /// Replaces the normal post listing, for example with a person's posts or saved posts.
+    typealias Loader = @MainActor (any LemmyClient, String?) async throws -> Page<Post>
+    private let loader: Loader?
 
     private var cursor: String?
     private var generation = 0
@@ -21,6 +24,13 @@ final class FeedModel {
     init(listing: ListingType = .all, community: PostQuery.CommunityRef? = nil) {
         self.listing = listing
         self.community = community
+        self.loader = nil
+    }
+
+    init(loader: @escaping Loader) {
+        self.listing = .all
+        self.community = nil
+        self.loader = loader
     }
 
     func reload(using client: (any LemmyClient)?) async {
@@ -44,7 +54,11 @@ final class FeedModel {
         isLoading = true
         defer { if started == generation { isLoading = false } }
         do {
-            let page = try await client.posts(PostQuery(listing: listing, sort: sort, community: community, cursor: cursor))
+            let page = if let loader {
+                try await loader(client, cursor)
+            } else {
+                try await client.posts(PostQuery(listing: listing, sort: sort, community: community, cursor: cursor))
+            }
             guard started == generation else { return }
             if replacing {
                 posts = page.items

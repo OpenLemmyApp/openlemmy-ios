@@ -1,0 +1,92 @@
+import SwiftUI
+import OpenLemmyKit
+
+/// Pushes a route onto the surrounding NavigationStack. Used where a NavigationLink would
+/// add a list disclosure arrow, such as the author's name inside a feed row.
+@MainActor
+final class RouteOpener {
+    fileprivate var push: (HomeRoute) -> Void = { _ in }
+
+    nonisolated init() {}
+
+    func callAsFunction(_ route: HomeRoute) { push(route) }
+}
+
+extension EnvironmentValues {
+    @Entry var openRoute = RouteOpener()
+}
+
+private struct RoutesModifier: ViewModifier {
+    @Binding var path: [HomeRoute]
+    // Kept for the life of the stack so rows don't redraw when the path changes.
+    @State private var opener = RouteOpener()
+
+    func body(content: Content) -> some View {
+        let path = $path
+        opener.push = { path.wrappedValue.append($0) }
+        return content.environment(\.openRoute, opener)
+    }
+}
+
+extension View {
+    /// Lets any NavigationStack open posts, communities and search.
+    func homeRouteDestinations() -> some View {
+        navigationDestination(for: HomeRoute.self) { route in
+            HomeRouteView(route: route)
+        }
+    }
+
+    /// Lets views inside a NavigationStack push routes onto `path`.
+    func routes(into path: Binding<[HomeRoute]>) -> some View {
+        modifier(RoutesModifier(path: path))
+    }
+}
+
+private struct HomeRouteView: View {
+    let route: HomeRoute
+    @Environment(HomeModel.self) private var home
+
+    var body: some View {
+        switch route {
+        case let .post(post):
+            PostDetailView(post: post, onChange: home.postChanged)
+        case let .postID(id):
+            PostLoaderView(id: id)
+        case let .community(community):
+            CommunityFeedView(community: community)
+        case let .person(person):
+            PersonProfileView(person: person)
+        case .search:
+            SearchView()
+        }
+    }
+}
+
+/// Loads a post by id, then shows it.
+private struct PostLoaderView: View {
+    let id: Int
+    @Environment(AppModel.self) private var app
+    @Environment(HomeModel.self) private var home
+    @State private var post: Post?
+    @State private var error: String?
+
+    var body: some View {
+        Group {
+            if let post {
+                PostDetailView(post: post, onChange: home.postChanged)
+            } else if let error {
+                ContentUnavailableView("Couldn't open this post", systemImage: "exclamationmark.triangle", description: Text(error))
+            } else {
+                ProgressView()
+            }
+        }
+        .task {
+            guard post == nil, let client = app.client else { return }
+            do {
+                post = try await client.post(id: id)
+            } catch {
+                self.error = error.localizedDescription
+            }
+        }
+    }
+}

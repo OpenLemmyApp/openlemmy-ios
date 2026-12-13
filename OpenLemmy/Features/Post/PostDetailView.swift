@@ -310,6 +310,7 @@ struct PostDetailView: View {
 }
 
 struct CommentRow: View {
+    @Environment(\.openRoute) private var openRoute
     let node: CommentNode
     let isCollapsed: Bool
     let isLoadingReplies: Bool
@@ -335,9 +336,13 @@ struct CommentRow: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 4) {
-                    Text(comment.creator.shownName)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(comment.isDistinguished ? .green : .primary)
+                    Button { openRoute(.person(comment.creator)) } label: {
+                        Text(comment.creator.shownName)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(comment.isDistinguished ? .green : .primary)
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityHint("Opens the profile")
                     if comment.creator.isModerator {
                         Image(systemName: "shield.fill").font(.caption2).foregroundStyle(.green)
                     }

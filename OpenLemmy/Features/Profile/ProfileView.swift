@@ -1,0 +1,345 @@
+import SwiftUI
+import OpenLemmyKit
+
+/// A person's profile: banner, picture, name, bio, numbers, then their posts and comments.
+struct ProfileView<TopBar: View>: View {
+    let isMe: Bool
+    var reloadToken = 0
+    var onEdit: () -> Void = {}
+    @ViewBuilder var topBar: () -> TopBar
+
+    @Environment(AppModel.self) private var app
+    @State private var model: ProfileModel
+
+    init(
+        personID: Int, isMe: Bool, reloadToken: Int = 0, onEdit: @escaping () -> Void = {},
+        @ViewBuilder topBar: @escaping () -> TopBar
+    ) {
+        self.isMe = isMe
+        self.reloadToken = reloadToken
+        self.onEdit = onEdit
+        self.topBar = topBar
+        _model = State(initialValue: ProfileModel(personID: personID))
+    }
+
+    var body: some View {
+        List {
+            ProfileHeader(profile: model.profile, fallback: app.me?.person, isMe: isMe, onEdit: onEdit) { tab in
+                withAnimation(.snappy) { model.tab = tab }
+            }
+            .listRowInsets(EdgeInsets())
+            .listRowSeparator(.hidden)
+
+            ProfileTabBar(selection: $model.tab)
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+
+            switch model.tab {
+            case .posts: postsSection
+            case .comments: commentsSection
+            case .about: aboutSection
+            }
+        }
+        .listStyle(.plain)
+        .ignoresSafeArea(.container, edges: .top)
+        .overlay(alignment: .top) { topBar().padding(.horizontal, 16) }
+        .toolbar(.hidden, for: .navigationBar)
+        .refreshable { await model.load(using: app.client) }
+        .task(id: reloadToken) { await model.load(using: app.client) }
+        .task(id: model.tab) { await model.loadTabIfNeeded(using: app.client) }
+    }
+
+    // MARK: Tabs
+
+    @ViewBuilder
+    private var postsSection: some View {
+        let feed = model.posts
+        ForEach(feed.posts) { post in
+            ZStack {
+                NavigationLink(value: HomeRoute.post(post)) { EmptyView() }.opacity(0)
+                PostCard(
+                    post: post,
+                    blurNSFW: app.blurNSFW,
+                    onVote: { vote in if app.requireSignIn() { Task { await feed.vote(post, vote, using: app.client) } } },
+                    onSave: { if app.requireSignIn() { Task { await feed.toggleSave(post, using: app.client) } } }
+                )
+            }
+            .listRowInsets(EdgeInsets())
+            .listRowSeparator(.hidden)
+            .task { await feed.loadMoreIfNeeded(current: post, using: app.client) }
+        }
+        status(isLoading: feed.isLoading, isEmpty: feed.posts.isEmpty, error: feed.error, empty: isMe ? "You haven't posted yet" : "No posts yet")
+    }
+
+    @ViewBuilder
+    private var commentsSection: some View {
+        let page = model.comments
+        ForEach(page.comments) { comment in
+            NavigationLink(value: HomeRoute.postID(comment.postID)) {
+                ProfileCommentRow(comment: comment)
+            }
+            .task { await page.loadMoreIfNeeded(current: comment, using: app.client) }
+        }
+        status(isLoading: page.isLoading || !page.hasLoaded && page.error == nil, isEmpty: page.comments.isEmpty, error: page.error, empty: isMe ? "You haven't commented yet" : "No comments yet")
+    }
+
+    @ViewBuilder
+    private var aboutSection: some View {
+        if let profile = model.profile {
+            ProfileAbout(profile: profile)
+                .listRowSeparator(.hidden)
+        } else if let error = model.error {
+            Text(error).foregroundStyle(.secondary).listRowSeparator(.hidden)
+        }
+    }
+
+    @ViewBuilder
+    private func status(isLoading: Bool, isEmpty: Bool, error: String?, empty: LocalizedStringKey) -> some View {
+        if isLoading {
+            HStack { Spacer(); ProgressView(); Spacer() }
+                .padding()
+                .listRowSeparator(.hidden)
+        } else if isEmpty, let error {
+            Text(error).foregroundStyle(.secondary).padding().listRowSeparator(.hidden)
+        } else if isEmpty {
+            ContentUnavailableView(empty, systemImage: "text.page")
+                .listRowSeparator(.hidden)
+        }
+    }
+}
+
+// MARK: - Header
+
+struct ProfileHeader: View {
+    let profile: PersonProfile?
+    /// Shown while the profile loads, so the name and picture appear right away.
+    let fallback: Person?
+    let isMe: Bool
+    let onEdit: () -> Void
+    let onSelectTab: (ProfileModel.Tab) -> Void
+
+    private var person: Person? { profile?.person ?? fallback }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            banner
+            VStack(alignment: .leading, spacing: 12) {
+                AvatarView(url: person?.avatarURL, name: person?.name ?? "?", size: 88)
+                    .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 4))
+                    .padding(.top, -56)
+
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(person?.shownName ?? " ")
+                        .font(.title.bold())
+                        .lineLimit(2)
+                    if isMe {
+                        Button("Edit", action: onEdit)
+                            .font(.subheadline.weight(.semibold))
+                            .buttonStyle(.bordered)
+                            .buttonBorderShape(.capsule)
+                            .tint(.primary)
+                    }
+                }
+
+                if let person {
+                    HStack(spacing: 6) {
+                        Text(handle(person))
+                        if person.isAdmin {
+                            Label("Admin", systemImage: "checkmark.seal.fill").foregroundStyle(.red)
+                        }
+                        if person.isBot {
+                            Label("Bot", systemImage: "cpu")
+                        }
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .labelStyle(.titleAndIcon)
+                }
+
+                if let bio = profile?.bio {
+                    MarkdownView(bio, font: .subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                if let profile {
+                    stats(profile)
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+        .padding(.bottom, 8)
+    }
+
+    private func handle(_ person: Person) -> String {
+        if let host = person.actorID?.host() { "u/\(person.name)@\(host)" } else { "u/\(person.name)" }
+    }
+
+    private var banner: some View {
+        ZStack {
+            LinearGradient(
+                colors: [Color.accentColor.opacity(0.85), Color.indigo.opacity(0.55), Color(.systemBackground)],
+                startPoint: .top, endPoint: .bottom
+            )
+            if let url = profile?.bannerURL {
+                AsyncImage(url: url) { phase in
+                    if let image = phase.image { image.resizable().scaledToFill() }
+                }
+            }
+        }
+        .frame(height: 210)
+        .frame(maxWidth: .infinity)
+        .clipped()
+    }
+
+    private func stats(_ profile: PersonProfile) -> some View {
+        HStack(spacing: 0) {
+            stat(profile.postCount.compact, "Posts") { onSelectTab(.posts) }
+            Divider().frame(height: 36)
+            stat(profile.commentCount.compact, "Comments") { onSelectTab(.comments) }
+            Divider().frame(height: 36)
+            stat(profile.joined?.shortAge ?? "–", "Account age") { onSelectTab(.about) }
+            Divider().frame(height: 36)
+            stat("\(profile.moderates.count)", "Moderating") { onSelectTab(.about) }
+        }
+        .padding(.vertical, 6)
+        .overlay(alignment: .top) { HairLine() }
+    }
+
+    private func stat(_ value: String, _ label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(value).font(.title3.bold()).monospacedDigit()
+                Text(label).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, 10)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Tabs
+
+struct ProfileTabBar: View {
+    @Binding var selection: ProfileModel.Tab
+    @Namespace private var underline
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(ProfileModel.Tab.allCases, id: \.self) { tab in
+                Button {
+                    withAnimation(.snappy) { selection = tab }
+                } label: {
+                    VStack(spacing: 8) {
+                        Text(tab.title)
+                            .font(.headline)
+                            .foregroundStyle(selection == tab ? .primary : .secondary)
+                        ZStack {
+                            Capsule().fill(.clear).frame(height: 3)
+                            if selection == tab {
+                                Capsule().fill(Color.accentColor).frame(width: 56, height: 3)
+                                    .matchedGeometryEffect(id: "underline", in: underline)
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 8)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selection == tab ? .isSelected : [])
+            }
+        }
+        .overlay(alignment: .bottom) { HairLine() }
+    }
+}
+
+// MARK: - Rows
+
+/// A comment shown on its own, with the post it belongs to.
+struct ProfileCommentRow: View {
+    let comment: Comment
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let context = comment.context {
+                HStack(spacing: 4) {
+                    if let community = context.community {
+                        Text("c/\(community.name)").fontWeight(.semibold)
+                        Text("·")
+                    }
+                    Text(context.postTitle).lineLimit(1)
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            Group {
+                if comment.isRemoved {
+                    Text("Removed by a moderator").italic().foregroundStyle(.secondary)
+                } else if comment.isDeleted {
+                    Text("Deleted").italic().foregroundStyle(.secondary)
+                } else {
+                    MarkdownView(comment.content, font: .subheadline)
+                }
+            }
+            .lineLimit(8)
+            HStack(spacing: 12) {
+                Label(comment.score.compact, systemImage: "arrowshape.up")
+                Text(comment.published.shortAge)
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+struct ProfileAbout: View {
+    let profile: PersonProfile
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if let joined = profile.joined {
+                row("Joined", value: joined.formatted(date: .long, time: .omitted), systemImage: "calendar")
+            }
+            if let host = profile.person.actorID?.host() {
+                row("Instance", value: host, systemImage: "server.rack")
+            }
+            if let matrix = profile.matrixID {
+                row("Matrix", value: matrix, systemImage: "bubble.left.and.text.bubble.right")
+            }
+            if profile.isBanned {
+                Label("Banned on this instance", systemImage: "nosign").foregroundStyle(.red)
+            }
+            if !profile.moderates.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Moderator of").font(.headline)
+                    ForEach(profile.moderates) { community in
+                        NavigationLink(value: HomeRoute.community(community)) {
+                            CommunityRow(community: community, iconSize: 28)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 8)
+    }
+
+    private func row(_ title: LocalizedStringKey, value: String, systemImage: String) -> some View {
+        HStack {
+            Label(title, systemImage: systemImage).foregroundStyle(.secondary)
+            Spacer()
+            Text(value).multilineTextAlignment(.trailing)
+        }
+        .font(.subheadline)
+    }
+}
+
+/// A horizontal separator. `Divider` turns vertical inside an HStack's overlay.
+private struct HairLine: View {
+    var body: some View {
+        Rectangle().fill(Color(.separator)).frame(height: 1 / 3)
+    }
+}

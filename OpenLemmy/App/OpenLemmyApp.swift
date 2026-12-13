@@ -54,7 +54,7 @@ struct MainTabView: View {
                     ComingSoonView(title: "Inbox", systemImage: "tray")
                 }
                 Tab("You", systemImage: "person.crop.circle", value: HomeModel.AppTab.you) {
-                    AccountView()
+                    YouView()
                 }
             }
 

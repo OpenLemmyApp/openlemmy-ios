@@ -16,6 +16,12 @@ enum V4 {
         let ap_id: String?
         let local: Bool?
         let bot_account: Bool?
+        let bio: String?
+        let banner: String?
+        let published_at: Date?
+        let matrix_user_id: String?
+        let post_count: Int?
+        let comment_count: Int?
 
         var model: OpenLemmyKit.Person {
             .init(
@@ -165,9 +171,16 @@ enum V4 {
         let vote_is_upvote: Bool?
     }
 
+    struct PostRef: Decodable {
+        let id: Int
+        let name: String
+    }
+
     struct CommentView: Decodable {
         let comment: Comment
         let creator: Person
+        let post: PostRef?
+        let community: Community?
         let comment_actions: CommentActions?
         let creator_is_admin: Bool?
         let creator_is_moderator: Bool?
@@ -186,8 +199,38 @@ enum V4 {
                 childCount: comment.child_count ?? 0,
                 myVote: Vote(isUpvote: comment_actions?.vote_is_upvote),
                 isSaved: comment_actions?.saved_at != nil
+            ).withContext(post: post?.name, community: community?.model)
+        }
+    }
+
+    struct PersonDetailsResponse: Decodable {
+        struct PersonView: Decodable {
+            let person: Person
+            let is_admin: Bool?
+            let banned: Bool?
+        }
+        struct ModeratorView: Decodable { let community: Community }
+
+        let person_view: PersonView
+        let moderates: [ModeratorView]?
+
+        var profile: PersonProfile {
+            let raw = person_view.person
+            var person = raw.model
+            person.isAdmin = person_view.is_admin ?? false
+            return PersonProfile(
+                person: person, bio: raw.bio.nilIfBlank, bannerURL: raw.banner.nonEmptyURL,
+                joined: raw.published_at, postCount: raw.post_count ?? 0,
+                commentCount: raw.comment_count ?? 0, isBanned: person_view.banned ?? false,
+                matrixID: raw.matrix_user_id.nilIfBlank,
+                moderates: (moderates ?? []).map { $0.community.model }
             )
         }
+    }
+
+    struct SaveUserSettingsBody: Encodable {
+        var display_name: String?
+        var bio: String?
     }
 
     struct CommentResponse: Decodable {

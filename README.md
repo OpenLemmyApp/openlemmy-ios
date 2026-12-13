@@ -21,6 +21,8 @@ Early development (v0.1). Working today:
 - Account deletion (App Store requirement)
 - Home / Inbox / You tabs; menu, search bar and "+" on top; a side menu with feeds and your communities
 - Search for posts and communities
+- Profiles: banner, picture, name, bio, post and comment counts, account age, moderated communities; Posts / Comments / About tabs. Tap any author to open theirs
+- Your own profile on the You tab: account switcher, edit name, bio, picture and banner, saved posts and comments, account settings
 
 ## Building
 
@@ -76,9 +78,9 @@ The UI only sees the `LemmyClient` protocol. Each API version has its own wire t
 ## Roadmap
 
 1. Community page: banner, icon and description, with Liquid Glass buttons over the banner (back; search in the community, post, share, and a menu for block, contact moderators, about)
-2. Profiles, inbox and notifications
+2. Inbox and notifications
 3. Reporting and blocking in the UI, in-app sign-up
-4. Reddit-style swipe gestures, themes, settings
+4. Reddit-style swipe gestures; app settings (themes, defaults), drafts and reading history in the settings menu
 5. Optional privacy mode: connect through an embedded Tor client
 
 ## License

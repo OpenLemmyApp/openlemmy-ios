@@ -221,6 +221,72 @@ public struct LemmyV4Client: LemmyClient {
         return (response.posts ?? []).map(\.model)
     }
 
+    // MARK: Profiles
+
+    public func personProfile(id: Int) async throws -> PersonProfile {
+        let response: V4.PersonDetailsResponse = try await http.get(
+            "person", query: [URLQueryItem(name: "person_id", value: "\(id)")])
+        return response.profile
+    }
+
+    private func personContent<Item: Decodable>(
+        _ path: String, id: Int?, type: String, cursor: String?
+    ) async throws -> V4.Paged<Item> {
+        var items: [URLQueryItem] = []
+        items.add("person_id", id)
+        items.add("type_", type)
+        items.add("page_cursor", cursor)
+        items.add("limit", PageNumber.size)
+        return try await http.get(path, query: items)
+    }
+
+    public func personPosts(id: Int, cursor: String?) async throws -> Page<Post> {
+        let response: V4.Paged<V4.PostView> = try await personContent("person/content", id: id, type: "posts", cursor: cursor)
+        return Page(items: response.items.map(\.model), nextCursor: response.next_page)
+    }
+
+    public func personComments(id: Int, cursor: String?) async throws -> Page<Comment> {
+        let response: V4.Paged<V4.CommentView> = try await personContent("person/content", id: id, type: "comments", cursor: cursor)
+        return Page(items: response.items.map(\.model), nextCursor: response.next_page)
+    }
+
+    public func savedPosts(cursor: String?) async throws -> Page<Post> {
+        try requireAuth()
+        let response: V4.Paged<V4.PostView> = try await personContent("account/saved", id: nil, type: "posts", cursor: cursor)
+        return Page(items: response.items.map(\.model), nextCursor: response.next_page)
+    }
+
+    public func savedComments(cursor: String?) async throws -> Page<Comment> {
+        try requireAuth()
+        let response: V4.Paged<V4.CommentView> = try await personContent("account/saved", id: nil, type: "comments", cursor: cursor)
+        return Page(items: response.items.map(\.model), nextCursor: response.next_page)
+    }
+
+    public func saveProfile(displayName: String, bio: String) async throws {
+        try requireAuth()
+        let body = V4.SaveUserSettingsBody(display_name: displayName, bio: bio)
+        let _: IgnoredResponse = try await http.send(.put, "account/settings/save", body: body)
+    }
+
+    public func setProfileImage(_ kind: ProfileImageKind, data: Data, filename: String, mimeType: String) async throws {
+        try requireAuth()
+        let _: IgnoredResponse = try await http.upload(
+            to: http.apiBase.appending(path: Self.imagePath(kind)), field: "images[]",
+            filename: filename, mimeType: mimeType, data: data)
+    }
+
+    public func removeProfileImage(_ kind: ProfileImageKind) async throws {
+        try requireAuth()
+        try await http.callWithoutBody(.delete, url: http.apiBase.appending(path: Self.imagePath(kind)))
+    }
+
+    private static func imagePath(_ kind: ProfileImageKind) -> String {
+        switch kind {
+        case .avatar: "account/avatar"
+        case .banner: "account/banner"
+        }
+    }
+
     // MARK: Safety
 
     public func block(personID: Int, _ block: Bool) async throws {
