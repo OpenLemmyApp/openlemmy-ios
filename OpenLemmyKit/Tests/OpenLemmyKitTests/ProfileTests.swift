@@ -2,6 +2,15 @@ import Foundation
 import Testing
 @testable import OpenLemmyKit
 
+@Suite("Session")
+struct SessionTests {
+    @Test func apiSessionDoesNotCache() {
+        let session = NetworkConfiguration.direct.makeSession()
+        #expect(session.configuration.urlCache == nil)
+        #expect(session.configuration.requestCachePolicy == .reloadIgnoringLocalCacheData)
+    }
+}
+
 @Suite("Profiles")
 struct ProfileTests {
     private let v3Person = #"""

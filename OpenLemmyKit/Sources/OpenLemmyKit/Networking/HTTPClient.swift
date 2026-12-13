@@ -29,7 +29,11 @@ public struct NetworkConfiguration: Sendable, Hashable {
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = timeout
         config.httpAdditionalHeaders = ["User-Agent": Self.userAgent]
-        config.requestCachePolicy = .useProtocolCachePolicy
+        // No HTTP cache for API calls. Instances mark responses such as /site as public for a
+        // minute without varying on the login token, so a cached guest response would be served
+        // right after signing in, and one account's data could show up in another.
+        config.requestCachePolicy = .reloadIgnoringLocalCacheData
+        config.urlCache = nil
         if let socksProxy {
             config.connectionProxyDictionary = [
                 "SOCKSEnable": 1,
