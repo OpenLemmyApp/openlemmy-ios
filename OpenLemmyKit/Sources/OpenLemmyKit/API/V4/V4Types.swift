@@ -325,7 +325,9 @@ enum V4 {
     }
     struct UploadImageResponse: Decodable {
         let image_url: String
+        let filename: String
     }
+    struct DeleteMediaBody: Encodable { let filename: String }
 
     struct DeleteAccountBody: Encodable { let password: String; let delete_content: Bool }
     struct EmptyBody: Encodable {}

@@ -18,7 +18,9 @@ struct PostComposer: View {
     @State private var altText: String
 
     @State private var photo: PhotosPickerItem?
-    @State private var uploadedImage: URL?
+    @State private var uploaded: UploadedImage?
+    @State private var uploadTask: Task<Void, Never>?
+    @State private var didPost = false
     @State private var isUploading = false
     @State private var isSending = false
     @State private var error: String?
@@ -111,8 +113,13 @@ struct PostComposer: View {
             )
             .onChange(of: photo) { _, item in
                 guard let item else { return }
-                Task { await upload(item) }
+                uploadTask = Task { await upload(item) }
             }
+        }
+        // On the sheet's root, not the form: pushing the community picker must not count.
+        .onDisappear {
+            uploadTask?.cancel()
+            if !didPost, let uploaded { Self.discard(uploaded, using: app.client) }
         }
     }
 
@@ -174,8 +181,8 @@ struct PostComposer: View {
 
     private var linkSection: some View {
         Section {
-            if let uploadedImage {
-                AsyncImage(url: uploadedImage) { phase in
+            if let uploaded {
+                AsyncImage(url: uploaded.url) { phase in
                     if let image = phase.image {
                         image.resizable().scaledToFit()
                     } else {
@@ -190,8 +197,9 @@ struct PostComposer: View {
                     .lineLimit(1...3)
 
                 Button("Remove image", systemImage: "xmark.circle", role: .destructive) {
-                    self.uploadedImage = nil
-                    if trimmedLink == uploadedImage.absoluteString { link = "" }
+                    Self.discard(uploaded, using: app.client)
+                    self.uploaded = nil
+                    if trimmedLink == uploaded.url.absoluteString { link = "" }
                     altText = ""
                     photo = nil
                 }
@@ -218,7 +226,7 @@ struct PostComposer: View {
         } footer: {
             if linkIsInvalid {
                 Text("Enter a web address starting with https://").foregroundStyle(.red)
-            } else if uploadedImage == nil {
+            } else if uploaded == nil {
                 Text("Images are uploaded to your instance. Location and camera details are removed first.")
             }
         }
@@ -239,9 +247,14 @@ struct PostComposer: View {
             let prepared = try await Task.detached(priority: .userInitiated) {
                 try ImagePreparation.prepare(original)
             }.value
-            let url = try await client.uploadImage(prepared.data, filename: prepared.filename, mimeType: prepared.mimeType)
-            uploadedImage = url
-            link = url.absoluteString
+            let image = try await client.uploadImage(prepared.data, filename: prepared.filename, mimeType: prepared.mimeType)
+            guard !Task.isCancelled else {
+                // The composer closed while the upload was running.
+                Self.discard(image, using: client)
+                return
+            }
+            uploaded = image
+            link = image.url.absoluteString
         } catch is ImagePreparation.Failure {
             error = String(localized: "This image could not be read. Try another one.")
             photo = nil
@@ -249,6 +262,13 @@ struct PostComposer: View {
             self.error = error.localizedDescription
             photo = nil
         }
+    }
+
+    /// Deletes an upload that will not be posted. Best effort: if it fails, the image stays
+    /// on the instance, as it would with Lemmy's own web interface.
+    private static func discard(_ image: UploadedImage, using client: (any LemmyClient)?) {
+        guard let client else { return }
+        Task { try? await client.deleteImage(image) }
     }
 
     private func send() async {
@@ -261,6 +281,7 @@ struct PostComposer: View {
             } else {
                 try await client.createPost(draft)
             }
+            didPost = true
             onDone(saved)
             dismiss()
         } catch {

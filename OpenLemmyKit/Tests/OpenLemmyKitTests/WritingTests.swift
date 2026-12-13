@@ -161,9 +161,11 @@ struct WritingRequestTests {
         FakeServer.respond(on: host, json: Data(#"{"msg":"ok","files":[{"file":"abc.jpg","delete_token":"d"}]}"#.utf8))
         let client = LemmyV3Client(host: host, token: "secret", session: FakeServer.session)
 
-        let url = try await client.uploadImage(Data([1, 2, 3]), filename: "image.jpg", mimeType: "image/jpeg")
+        let uploaded = try await client.uploadImage(Data([1, 2, 3]), filename: "image.jpg", mimeType: "image/jpeg")
 
-        #expect(url.absoluteString == "https://\(host)/pictrs/image/abc.jpg")
+        #expect(uploaded.url.absoluteString == "https://\(host)/pictrs/image/abc.jpg")
+        #expect(uploaded.filename == "abc.jpg")
+        #expect(uploaded.deleteToken == "d")
         let request = try #require(FakeServer.requests(on: host).first)
         #expect(request.method == "POST")
         #expect(request.url.path() == "/pictrs/image")
@@ -179,10 +181,56 @@ struct WritingRequestTests {
         FakeServer.respond(on: host, json: Data(#"{"image_url":"https://upload.v4.test/api/v4/image/x.png","filename":"x.png"}"#.utf8))
         let client = LemmyV4Client(host: host, token: "t", session: FakeServer.session)
 
-        let url = try await client.uploadImage(Data([1]), filename: "image.png", mimeType: "image/png")
+        let uploaded = try await client.uploadImage(Data([1]), filename: "image.png", mimeType: "image/png")
 
-        #expect(url.absoluteString == "https://upload.v4.test/api/v4/image/x.png")
+        #expect(uploaded.url.absoluteString == "https://upload.v4.test/api/v4/image/x.png")
+        #expect(uploaded.filename == "x.png")
         #expect(FakeServer.requests(on: host).first?.url.path() == "/api/v4/image")
+    }
+
+    @Test func v3DeleteUsesThePictrsToken() async throws {
+        let host = "delete-image.v3.test"
+        FakeServer.respond(on: host, status: 204, json: Data())
+        let client = LemmyV3Client(host: host, token: "t", session: FakeServer.session)
+
+        try await client.deleteImage(UploadedImage(
+            url: URL(string: "https://\(host)/pictrs/image/abc.jpg")!, filename: "abc.jpg", deleteToken: "tok-1"))
+
+        let request = try #require(FakeServer.requests(on: host).first)
+        #expect(request.method == "GET")
+        #expect(request.url.path() == "/pictrs/image/delete/tok-1/abc.jpg")
+    }
+
+    @Test func v4DeleteUsesAccountMedia() async throws {
+        let host = "delete-image.v4.test"
+        FakeServer.respond(on: host, json: Data(#"{"success":true}"#.utf8))
+        let client = LemmyV4Client(host: host, token: "t", session: FakeServer.session)
+
+        try await client.deleteImage(UploadedImage(url: URL(string: "https://\(host)/x")!, filename: "x.png"))
+
+        let request = try #require(FakeServer.requests(on: host).first)
+        #expect(request.method == "DELETE")
+        #expect(request.url.path() == "/api/v4/account/media")
+        #expect(try jsonBody(request)["filename"] as? String == "x.png")
+    }
+
+    @Test func unsafeFileNamesFromTheServerAreRejected() async throws {
+        let host = "evil-upload.v3.test"
+        FakeServer.respond(on: host, json: Data(#"{"msg":"ok","files":[{"file":"../../api/v3/user/delete_account","delete_token":"d"}]}"#.utf8))
+        let client = LemmyV3Client(host: host, token: "t", session: FakeServer.session)
+
+        await #expect(throws: LemmyError.self) {
+            try await client.uploadImage(Data([1]), filename: "image.jpg", mimeType: "image/jpeg")
+        }
+        await #expect(throws: LemmyError.self) {
+            try await client.deleteImage(UploadedImage(url: URL(string: "https://\(host)/x")!, filename: "a/b", deleteToken: "t"))
+        }
+        #expect(FakeServer.requests(on: host).count == 1, "the bad delete never reaches the network")
+    }
+
+    @Test(arguments: [("abc.jpg", true), ("A-b_9.webp", true), ("..", false), ("a/b", false), ("a?b", false), ("", false), ("ç.jpg", false)])
+    func safePathParts(_ text: String, _ safe: Bool) {
+        #expect(UploadedImage.isSafePathPart(text) == safe)
     }
 
     @Test func tooLargeUploadExplainsItself() async throws {

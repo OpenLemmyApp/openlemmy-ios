@@ -184,7 +184,7 @@ public struct LemmyV4Client: LemmyClient {
         return response.comment_view.model
     }
 
-    public func uploadImage(_ data: Data, filename: String, mimeType: String) async throws -> URL {
+    public func uploadImage(_ data: Data, filename: String, mimeType: String) async throws -> UploadedImage {
         try requireAuth()
         let response: V4.UploadImageResponse = try await http.upload(
             to: http.apiBase.appending(path: "image"), field: "images[]",
@@ -192,7 +192,13 @@ public struct LemmyV4Client: LemmyClient {
         guard let url = URL(string: response.image_url), SafeLinks.isWebURL(url) else {
             throw LemmyError.decoding("Upload returned no usable URL")
         }
-        return url
+        return UploadedImage(url: url, filename: response.filename)
+    }
+
+    public func deleteImage(_ image: UploadedImage) async throws {
+        try requireAuth()
+        let _: IgnoredResponse = try await http.send(
+            .delete, "account/media", body: V4.DeleteMediaBody(filename: image.filename))
     }
 
     public func searchCommunities(_ term: String, limit: Int) async throws -> [Community] {

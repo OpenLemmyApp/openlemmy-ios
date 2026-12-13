@@ -1,5 +1,28 @@
 import Foundation
 
+/// An image the user uploaded, with what is needed to delete it again.
+public struct UploadedImage: Sendable, Hashable {
+    public let url: URL
+    /// pict-rs file name (Lemmy 0.19) or media file name (Lemmy 1.0).
+    public let filename: String
+    /// Lemmy 0.19 deletes uploads with a per-file token; Lemmy 1.0 uses the login instead.
+    public let deleteToken: String?
+
+    public init(url: URL, filename: String, deleteToken: String? = nil) {
+        self.url = url
+        self.filename = filename
+        self.deleteToken = deleteToken
+    }
+
+    /// File names and tokens come from the server and end up in a URL path, so only
+    /// plain characters are accepted. This rules out `/`, `..` and query tricks.
+    static func isSafePathPart(_ text: String) -> Bool {
+        !text.isEmpty && text != "." && text != ".." && text.unicodeScalars.allSatisfy {
+            CharacterSet.alphanumerics.contains($0) && $0.isASCII || "-_.".unicodeScalars.contains($0)
+        }
+    }
+}
+
 /// What the user wrote in the post composer, before it is sent.
 public struct PostDraft: Sendable, Hashable {
     public var communityID: Int

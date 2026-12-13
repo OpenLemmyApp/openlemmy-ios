@@ -68,7 +68,7 @@ The UI only sees the `LemmyClient` protocol. Each API version has its own wire t
 - Links in posts and comments open only if they are web or email links, so content cannot trigger calls, other apps' deep links or local files.
 - No analytics, no tracking, no servers of our own. The privacy manifest declares no collected data.
 - Photos are redrawn before upload, so GPS position, camera model and other metadata never leave the device. Large photos are scaled to 2560 px.
-- Uploads only go to the account's own instance.
+- Uploads only go to the account's own instance. An image you remove, or leave behind by closing the composer, is deleted from the instance again.
 - Images in posts are loaded from wherever the post points, which shows your IP address to that host. A setting to limit this is planned.
 
 ## Roadmap

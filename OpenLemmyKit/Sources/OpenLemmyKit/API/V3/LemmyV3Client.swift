@@ -180,17 +180,29 @@ public struct LemmyV3Client: LemmyClient {
         return response.comment_view.model
     }
 
-    public func uploadImage(_ data: Data, filename: String, mimeType: String) async throws -> URL {
+    public func uploadImage(_ data: Data, filename: String, mimeType: String) async throws -> UploadedImage {
         try requireAuth()
         // Lemmy 0.19 proxies pict-rs at /pictrs/image, outside /api/v3.
         let endpoint = URL(string: "https://\(host)/pictrs/image")!
         let response: V3.PictrsResponse = try await http.upload(
             to: endpoint, field: "images[]", filename: filename, mimeType: mimeType, data: data)
-        guard response.msg == "ok", let file = response.files?.first?.file,
-              let url = URL(string: "https://\(host)/pictrs/image/\(file)") else {
+        guard response.msg == "ok", let uploaded = response.files?.first,
+              UploadedImage.isSafePathPart(uploaded.file),
+              let url = URL(string: "https://\(host)/pictrs/image/\(uploaded.file)") else {
             throw LemmyError.server(code: response.msg ?? "upload_failed", message: nil, status: 200)
         }
-        return url
+        let token = uploaded.delete_token.flatMap { UploadedImage.isSafePathPart($0) ? $0 : nil }
+        return UploadedImage(url: url, filename: uploaded.file, deleteToken: token)
+    }
+
+    public func deleteImage(_ image: UploadedImage) async throws {
+        try requireAuth()
+        guard let token = image.deleteToken, UploadedImage.isSafePathPart(token),
+              UploadedImage.isSafePathPart(image.filename),
+              let url = URL(string: "https://\(host)/pictrs/image/delete/\(token)/\(image.filename)") else {
+            throw LemmyError.decoding("This upload cannot be deleted")
+        }
+        try await http.callWithoutBody(.get, url: url)
     }
 
     public func searchCommunities(_ term: String, limit: Int) async throws -> [Community] {

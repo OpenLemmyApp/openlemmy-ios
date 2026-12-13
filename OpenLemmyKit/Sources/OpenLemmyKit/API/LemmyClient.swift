@@ -38,8 +38,10 @@ public protocol LemmyClient: Sendable {
     func deletePost(id: Int, _ deleted: Bool) async throws -> Post
     func editComment(id: Int, content: String) async throws -> Comment
     func deleteComment(id: Int, _ deleted: Bool) async throws -> Comment
-    /// Uploads an image to the instance and returns its public URL.
-    func uploadImage(_ data: Data, filename: String, mimeType: String) async throws -> URL
+    /// Uploads an image to the instance.
+    func uploadImage(_ data: Data, filename: String, mimeType: String) async throws -> UploadedImage
+    /// Removes an upload that was never used, so it does not stay on the server.
+    func deleteImage(_ image: UploadedImage) async throws
     func searchCommunities(_ term: String, limit: Int) async throws -> [Community]
 
     // Safety: required by App Store guideline 1.2 for apps with user content

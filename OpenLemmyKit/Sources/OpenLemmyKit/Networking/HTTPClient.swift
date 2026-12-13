@@ -120,6 +120,28 @@ public struct HTTPClient: Sendable {
         return try await perform(request)
     }
 
+    /// A request whose answer has no body worth reading (pict-rs answers deletes with 204).
+    /// Same rule as uploads: only to this client's own host.
+    func callWithoutBody(_ method: Method, url: URL) async throws {
+        guard url.scheme?.lowercased() == "https",
+              url.host()?.lowercased() == apiBase.host()?.lowercased() else {
+            throw LemmyError.invalidInstance(url.host() ?? url.absoluteString)
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = method.rawValue
+        if let token {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        let response: URLResponse
+        do {
+            (_, response) = try await session.data(for: request, delegate: RedirectGuard.shared)
+        } catch {
+            throw LemmyError.transport(error.localizedDescription)
+        }
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(status) else { throw LemmyError.http(status: status) }
+    }
+
     private func makeRequest(
         _ method: Method,
         _ path: String,
