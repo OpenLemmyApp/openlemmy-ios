@@ -15,7 +15,9 @@ Early development (v0.1). Working today:
 - Card-style posts, image previews, link cards, NSFW blur, voting and saving
 - Post view with a collapsible comment tree and on-demand loading of deep replies
 - Lemmy Markdown: quotes, lists, code, spoilers, inline images
-- Guests are asked to sign in when they try to vote or save
+- Guests are asked to sign in when they try to vote, post or comment
+- Writing: comments and replies, new posts (link, image or text) with a community picker, Markdown preview, editing and deleting your own posts and comments
+- Image upload to your own instance, with location and camera metadata removed first
 - Account deletion (App Store requirement)
 
 ## Building
@@ -65,15 +67,16 @@ The UI only sees the `LemmyClient` protocol. Each API version has its own wire t
 - Login tokens live in the Keychain (this device only, never synced) and are only sent to the instance they belong to; redirects to another host or to plain HTTP are refused.
 - Links in posts and comments open only if they are web or email links, so content cannot trigger calls, other apps' deep links or local files.
 - No analytics, no tracking, no servers of our own. The privacy manifest declares no collected data.
+- Photos are redrawn before upload, so GPS position, camera model and other metadata never leave the device. Large photos are scaled to 2560 px.
+- Uploads only go to the account's own instance.
 - Images in posts are loaded from wherever the post points, which shows your IP address to that host. A setting to limit this is planned.
 
 ## Roadmap
 
-1. Comment and post composer, image upload
-2. Communities, profiles, search, inbox and notifications
-3. Reporting and blocking in the UI, in-app sign-up
-4. Reddit-style swipe gestures, themes, settings
-5. Optional privacy mode: connect through an embedded Tor client
+1. Communities, profiles, search, inbox and notifications
+2. Reporting and blocking in the UI, in-app sign-up
+3. Reddit-style swipe gestures, themes, settings
+4. Optional privacy mode: connect through an embedded Tor client
 
 ## License
 

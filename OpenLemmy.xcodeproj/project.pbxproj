@@ -15,19 +15,24 @@
 		42CC6DEB1F82C1D87FEE58F8 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBCC8CA042CDA9FFAB99BADD /* AppModel.swift */; };
 		53B74DEC46DC4B58E4717DF3 /* InstanceDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C38F92CC76D11D99A5CDB88 /* InstanceDetailView.swift */; };
 		5654633EA43B742697936E47 /* OpenLemmyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5548F3ED6F8E509F934EFDFB /* OpenLemmyApp.swift */; };
+		5BEC6178A0897E5D747D8353 /* MarkdownEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F752AD2976ED2A6B93E70A17 /* MarkdownEditor.swift */; };
 		5D9ED57EB7F54588136A3BD1 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5213B3BAB925D1605180FA4 /* AccountView.swift */; };
 		743468F07E9884917554045C /* PostCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F190ACC0F16F108F3F622365 /* PostCard.swift */; };
 		7488F05342D1B23994D28736 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BDB2FD0897550265BDE4D4B /* LoginView.swift */; };
+		7E31B98BF3F21C76DFFB35C4 /* CommentComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FCE397FD8CEC50DCE2ABF38 /* CommentComposer.swift */; };
 		8A249DC60C2B2CC3786E1070 /* InstancePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D9A33547E6D08D5352E15C0 /* InstancePickerView.swift */; };
 		AE5F4C0DF33B1A02A1C77EB0 /* OnboardingFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26BD6FBEBD0F6CF6B982A677 /* OnboardingFlow.swift */; };
 		B0B228B1493262FD1C56E752 /* MarkdownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11E6B599108E1EC3204FF4A1 /* MarkdownView.swift */; };
 		C2C8112D66A4D5A1C823AB9A /* PostDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D9D70471092BAA1587FFB02 /* PostDetailView.swift */; };
 		C38E5E06DE88DB3059DACAD3 /* FeedModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48340B612F46A8C07CCA8BAE /* FeedModel.swift */; };
+		C9C4AEFB151413D88C0F294B /* CommunityPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 902E0418D652AF1F43B77B93 /* CommunityPicker.swift */; };
 		E8FCCC1BA9E4D4E4FF350C02 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D2A920DDF82E441E35798A6F /* Assets.xcassets */; };
+		F44005B16D22A329714FAE02 /* PostComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB018792649A24FCE46523D4 /* PostComposer.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		0D9D70471092BAA1587FFB02 /* PostDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostDetailView.swift; sourceTree = "<group>"; };
+		0FCE397FD8CEC50DCE2ABF38 /* CommentComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommentComposer.swift; sourceTree = "<group>"; };
 		11E6B599108E1EC3204FF4A1 /* MarkdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownView.swift; sourceTree = "<group>"; };
 		1C38F92CC76D11D99A5CDB88 /* InstanceDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstanceDetailView.swift; sourceTree = "<group>"; };
 		26BD6FBEBD0F6CF6B982A677 /* OnboardingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlow.swift; sourceTree = "<group>"; };
@@ -39,12 +44,15 @@
 		65590BB9AF0FDE07578DD7C8 /* OpenLemmyKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = OpenLemmyKit; path = OpenLemmyKit; sourceTree = SOURCE_ROOT; };
 		7B0FE61E26F74184C2E6E075 /* AvatarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarView.swift; sourceTree = "<group>"; };
 		8D9A33547E6D08D5352E15C0 /* InstancePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstancePickerView.swift; sourceTree = "<group>"; };
+		902E0418D652AF1F43B77B93 /* CommunityPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPicker.swift; sourceTree = "<group>"; };
 		A5213B3BAB925D1605180FA4 /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
 		B67C775761F2B949D68B0039 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		C9B08C4E7E47764D7190FCCB /* FeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedView.swift; sourceTree = "<group>"; };
 		CBCC8CA042CDA9FFAB99BADD /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		D2A920DDF82E441E35798A6F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		DB018792649A24FCE46523D4 /* PostComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostComposer.swift; sourceTree = "<group>"; };
 		F190ACC0F16F108F3F622365 /* PostCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostCard.swift; sourceTree = "<group>"; };
+		F752AD2976ED2A6B93E70A17 /* MarkdownEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownEditor.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -89,6 +97,7 @@
 			isa = PBXGroup;
 			children = (
 				DA91BD425B7A34FC811D017A /* Account */,
+				E4A11504ED074C11575D13AC /* Compose */,
 				370C14BC61EFBF8D609AFE20 /* Feed */,
 				7A2248A4B8CDA8975DE3D373 /* Onboarding */,
 				204E5E5B16FF58407C168AC4 /* Post */,
@@ -160,6 +169,17 @@
 				A5213B3BAB925D1605180FA4 /* AccountView.swift */,
 			);
 			path = Account;
+			sourceTree = "<group>";
+		};
+		E4A11504ED074C11575D13AC /* Compose */ = {
+			isa = PBXGroup;
+			children = (
+				0FCE397FD8CEC50DCE2ABF38 /* CommentComposer.swift */,
+				902E0418D652AF1F43B77B93 /* CommunityPicker.swift */,
+				F752AD2976ED2A6B93E70A17 /* MarkdownEditor.swift */,
+				DB018792649A24FCE46523D4 /* PostComposer.swift */,
+			);
+			path = Compose;
 			sourceTree = "<group>";
 		};
 		FF9375A17BA2D736F746B16F /* Resources */ = {
@@ -250,16 +270,20 @@
 				5D9ED57EB7F54588136A3BD1 /* AccountView.swift in Sources */,
 				42CC6DEB1F82C1D87FEE58F8 /* AppModel.swift in Sources */,
 				175DE31545DE650DF6BD0BD4 /* AvatarView.swift in Sources */,
+				7E31B98BF3F21C76DFFB35C4 /* CommentComposer.swift in Sources */,
+				C9C4AEFB151413D88C0F294B /* CommunityPicker.swift in Sources */,
 				C38E5E06DE88DB3059DACAD3 /* FeedModel.swift in Sources */,
 				39D15635A223E08D041A704A /* FeedView.swift in Sources */,
 				41A889D613C75BE3ED26DF7C /* Formatting.swift in Sources */,
 				53B74DEC46DC4B58E4717DF3 /* InstanceDetailView.swift in Sources */,
 				8A249DC60C2B2CC3786E1070 /* InstancePickerView.swift in Sources */,
 				7488F05342D1B23994D28736 /* LoginView.swift in Sources */,
+				5BEC6178A0897E5D747D8353 /* MarkdownEditor.swift in Sources */,
 				B0B228B1493262FD1C56E752 /* MarkdownView.swift in Sources */,
 				AE5F4C0DF33B1A02A1C77EB0 /* OnboardingFlow.swift in Sources */,
 				5654633EA43B742697936E47 /* OpenLemmyApp.swift in Sources */,
 				743468F07E9884917554045C /* PostCard.swift in Sources */,
+				F44005B16D22A329714FAE02 /* PostComposer.swift in Sources */,
 				C2C8112D66A4D5A1C823AB9A /* PostDetailView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -59,7 +59,7 @@ struct MainTabView: View {
             Button("Sign in") { app.isSignInSheetShown = true }
             Button("Not now", role: .cancel) {}
         } message: {
-            Text("Voting, saving and commenting need an account on \(app.activeAccount?.host ?? "an instance").")
+            Text("Voting, posting and commenting need an account on \(app.activeAccount?.host ?? "an instance").")
         }
         .sheet(isPresented: $app.isSignInSheetShown) {
             NavigationStack {

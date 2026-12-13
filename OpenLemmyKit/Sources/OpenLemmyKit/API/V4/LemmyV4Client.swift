@@ -137,6 +137,74 @@ public struct LemmyV4Client: LemmyClient {
             .post, "community/follow", body: V4.FollowBody(community_id: communityID, follow: follow))
     }
 
+    // MARK: Writing
+
+    public func createPost(_ draft: PostDraft) async throws -> Post {
+        try requireAuth()
+        let body = V4.CreatePostBody(
+            name: draft.title.trimmingCharacters(in: .whitespacesAndNewlines), community_id: draft.communityID,
+            url: draft.url?.absoluteString, body: draft.body.nilIfBlank, nsfw: draft.isNSFW,
+            alt_text: draft.altText.nilIfBlank
+        )
+        let response: V4.PostResponse = try await http.send(.post, "post", body: body)
+        return response.post_view.model
+    }
+
+    public func editPost(id: Int, _ draft: PostDraft) async throws -> Post {
+        try requireAuth()
+        // When editing, a missing field means "keep it", so cleared fields are sent as ""
+        // which Lemmy reads as "remove it".
+        let body = V4.EditPostBody(
+            post_id: id, name: draft.title.trimmingCharacters(in: .whitespacesAndNewlines),
+            url: draft.url?.absoluteString ?? "", body: draft.body.nilIfBlank ?? "", nsfw: draft.isNSFW,
+            alt_text: draft.altText.nilIfBlank ?? ""
+        )
+        let response: V4.PostResponse = try await http.send(.put, "post", body: body)
+        return response.post_view.model
+    }
+
+    public func deletePost(id: Int, _ deleted: Bool) async throws -> Post {
+        try requireAuth()
+        let response: V4.PostResponse = try await http.send(
+            .delete, "post", body: V4.DeletePostBody(post_id: id, deleted: deleted))
+        return response.post_view.model
+    }
+
+    public func editComment(id: Int, content: String) async throws -> Comment {
+        try requireAuth()
+        let response: V4.CommentResponse = try await http.send(
+            .put, "comment", body: V4.EditCommentBody(comment_id: id, content: content))
+        return response.comment_view.model
+    }
+
+    public func deleteComment(id: Int, _ deleted: Bool) async throws -> Comment {
+        try requireAuth()
+        let response: V4.CommentResponse = try await http.send(
+            .delete, "comment", body: V4.DeleteCommentBody(comment_id: id, deleted: deleted))
+        return response.comment_view.model
+    }
+
+    public func uploadImage(_ data: Data, filename: String, mimeType: String) async throws -> URL {
+        try requireAuth()
+        let response: V4.UploadImageResponse = try await http.upload(
+            to: http.apiBase.appending(path: "image"), field: "images[]",
+            filename: filename, mimeType: mimeType, data: data)
+        guard let url = URL(string: response.image_url), SafeLinks.isWebURL(url) else {
+            throw LemmyError.decoding("Upload returned no usable URL")
+        }
+        return url
+    }
+
+    public func searchCommunities(_ term: String, limit: Int) async throws -> [Community] {
+        var items: [URLQueryItem] = []
+        items.add("search_term", term)
+        items.add("type_", "communities")
+        items.add("listing_type", "all")
+        items.add("limit", limit)
+        let response: V4.SearchResponse = try await http.get("search", query: items)
+        return (response.communities ?? []).map(\.community.model)
+    }
+
     // MARK: Safety
 
     public func block(personID: Int, _ block: Bool) async throws {

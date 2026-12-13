@@ -32,6 +32,16 @@ public protocol LemmyClient: Sendable {
     func createComment(postID: Int, parentID: Int?, content: String) async throws -> Comment
     func follow(communityID: Int, _ follow: Bool) async throws
 
+    // Writing
+    func createPost(_ draft: PostDraft) async throws -> Post
+    func editPost(id: Int, _ draft: PostDraft) async throws -> Post
+    func deletePost(id: Int, _ deleted: Bool) async throws -> Post
+    func editComment(id: Int, content: String) async throws -> Comment
+    func deleteComment(id: Int, _ deleted: Bool) async throws -> Comment
+    /// Uploads an image to the instance and returns its public URL.
+    func uploadImage(_ data: Data, filename: String, mimeType: String) async throws -> URL
+    func searchCommunities(_ term: String, limit: Int) async throws -> [Community]
+
     // Safety: required by App Store guideline 1.2 for apps with user content
     func block(personID: Int, _ block: Bool) async throws
     func block(communityID: Int, _ block: Bool) async throws

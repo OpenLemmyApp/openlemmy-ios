@@ -31,6 +31,14 @@ struct LiveTests {
         }
     }
 
+    @Test(arguments: ["lemmy.world", "voyager.lemmy.ml"])
+    func communitySearch(host: String) async throws {
+        let (client, _) = try await LemmyConnector().connect(to: host)
+        let found = try await client.searchCommunities("linux", limit: 5)
+        #expect(!found.isEmpty)
+        #expect(found.allSatisfy { !$0.name.isEmpty && $0.actorID != nil })
+    }
+
     @Test func badLoginGivesReadableError() async throws {
         let (client, _) = try await LemmyConnector().connect(to: "voyager.lemmy.ml")
         do {

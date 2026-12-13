@@ -108,9 +108,38 @@ final class PostDetailModel {
         }
     }
 
-    private func update(_ comment: Comment) {
+    func update(_ comment: Comment) {
         collection.replace(comment)
         tree = collection.tree
+    }
+
+    /// Shows a comment the user just posted, with its parent thread expanded.
+    func add(_ comment: Comment) {
+        collection.insertNew(comment)
+        comment.path.dropLast().forEach { collapsed.remove($0) }
+        post.commentCount += 1
+        tree = collection.tree
+    }
+
+    func delete(_ comment: Comment, using client: (any LemmyClient)?) async {
+        guard let client, client.isAuthenticated else { return }
+        do {
+            update(try await client.deleteComment(id: comment.id, true))
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
+    /// Returns true when the post was deleted.
+    func deletePost(using client: (any LemmyClient)?) async -> Bool {
+        guard let client, client.isAuthenticated else { return false }
+        do {
+            post = try await client.deletePost(id: post.id, true)
+            return true
+        } catch {
+            self.error = error.localizedDescription
+            return false
+        }
     }
 
     func clearError() { error = nil }
@@ -120,7 +149,12 @@ struct PostDetailView: View {
     let onChange: (Post) -> Void
 
     @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
     @State private var model: PostDetailModel
+    @State private var composer: CommentComposerTarget?
+    @State private var editingPost: Post?
+    @State private var commentToDelete: Comment?
+    @State private var isConfirmingPostDelete = false
 
     init(post: Post, onChange: @escaping (Post) -> Void) {
         self.onChange = onChange
@@ -157,6 +191,11 @@ struct PostDetailView: View {
                     isCollapsed: model.collapsed.contains(node.id),
                     isLoadingReplies: model.loadingReplies.contains(node.id),
                     canLoadReplies: !model.exhausted.contains(node.id),
+                    isMine: isMine(node.comment.creator),
+                    canReply: !model.post.isLocked,
+                    onReply: { if app.requireSignIn() { composer = .replyToComment(node.comment) } },
+                    onEdit: { composer = .edit(node.comment) },
+                    onDelete: { commentToDelete = node.comment },
                     onVote: { vote in
                         if app.requireSignIn() {
                             Task { await model.vote(comment: node.comment, vote, using: app.client) }
@@ -170,9 +209,45 @@ struct PostDetailView: View {
             }
         }
         .listStyle(.plain)
+        .safeAreaInset(edge: .bottom) { commentBar }
+        .sheet(item: $composer) { target in
+            CommentComposer(target: target) { saved in
+                if case .edit = target { model.update(saved) } else { model.add(saved) }
+            }
+        }
+        .sheet(item: $editingPost) { post in
+            PostComposer(editing: post) { saved in model.post = saved }
+        }
+        .confirmationDialog(
+            "Delete this comment?",
+            isPresented: Binding(get: { commentToDelete != nil }, set: { if !$0 { commentToDelete = nil } }),
+            titleVisibility: .visible,
+            presenting: commentToDelete
+        ) { comment in
+            Button("Delete", role: .destructive) { Task { await model.delete(comment, using: app.client) } }
+        } message: { _ in
+            Text("Other instances may keep a copy for a while.")
+        }
+        .confirmationDialog("Delete this post?", isPresented: $isConfirmingPostDelete, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) {
+                Task { if await model.deletePost(using: app.client) { dismiss() } }
+            }
+        } message: {
+            Text("Other instances may keep a copy for a while.")
+        }
         .navigationTitle("c/\(model.post.community.name)")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if isMine(model.post.creator) && !model.post.isDeleted {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button("Edit post", systemImage: "pencil") { editingPost = model.post }
+                        Button("Delete post", systemImage: "trash", role: .destructive) { isConfirmingPostDelete = true }
+                    } label: {
+                        Label("More", systemImage: "ellipsis")
+                    }
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Picker("Sort comments", selection: $model.sort) {
@@ -195,6 +270,43 @@ struct PostDetailView: View {
             message: { Text(model.error ?? "") }
         )
     }
+
+    private func isMine(_ person: Person) -> Bool {
+        guard let me = app.me else { return false }
+        return person.id == me.person.id
+    }
+
+    @ViewBuilder
+    private var commentBar: some View {
+        Group {
+            if model.post.isLocked {
+                Label("Comments are locked", systemImage: "lock.fill")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+            } else {
+                Button {
+                    if app.requireSignIn() { composer = .replyToPost(model.post) }
+                } label: {
+                    HStack {
+                        Text("Add a comment")
+                        Spacer()
+                        Image(systemName: "square.and.pencil")
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .background(Color(.secondarySystemBackground), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+            }
+        }
+        .background(.bar)
+    }
 }
 
 struct CommentRow: View {
@@ -202,6 +314,11 @@ struct CommentRow: View {
     let isCollapsed: Bool
     let isLoadingReplies: Bool
     let canLoadReplies: Bool
+    let isMine: Bool
+    let canReply: Bool
+    let onReply: () -> Void
+    let onEdit: () -> Void
+    let onDelete: () -> Void
     let onVote: (Vote) -> Void
     let onLoadReplies: () -> Void
 
@@ -266,6 +383,13 @@ struct CommentRow: View {
                                 .foregroundStyle(comment.myVote == .down ? Color.downvote : .secondary)
                         }
                         .accessibilityLabel("Downvote")
+                        if canReply && !comment.isDeleted && !comment.isRemoved {
+                            Button(action: onReply) {
+                                Image(systemName: "arrowshape.turn.up.left")
+                                    .foregroundStyle(.secondary)
+                            }
+                            .accessibilityLabel("Reply")
+                        }
                         if canLoadReplies, node.ownHiddenReplyCount > 0 {
                             Button(action: onLoadReplies) {
                                 HStack(spacing: 4) {
@@ -279,6 +403,22 @@ struct CommentRow: View {
                     }
                     .font(.footnote)
                     .buttonStyle(.borderless)
+                }
+            }
+            .contextMenu {
+                if canReply && !comment.isDeleted && !comment.isRemoved {
+                    Button("Reply", systemImage: "arrowshape.turn.up.left", action: onReply)
+                }
+                if !comment.isDeleted && !comment.isRemoved {
+                    Button("Copy text", systemImage: "doc.on.doc") { UIPasteboard.general.string = comment.content }
+                }
+                if let link = comment.apID {
+                    ShareLink(item: link) { Label("Share", systemImage: "square.and.arrow.up") }
+                }
+                if isMine && !comment.isDeleted {
+                    Divider()
+                    Button("Edit", systemImage: "pencil", action: onEdit)
+                    Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
                 }
             }
             .padding(.leading, 12)

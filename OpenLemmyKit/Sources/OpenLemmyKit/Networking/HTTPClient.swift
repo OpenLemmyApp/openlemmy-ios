@@ -86,6 +86,40 @@ public struct HTTPClient: Sendable {
         return try await perform(request)
     }
 
+    /// Sends a file as `multipart/form-data`, the way Lemmy's image endpoints expect it.
+    /// The URL must be on this client's own host, since the login token goes with it.
+    func upload<Response: Decodable>(
+        to url: URL,
+        field: String,
+        filename: String,
+        mimeType: String,
+        data: Data,
+        as type: Response.Type = Response.self
+    ) async throws -> Response {
+        guard url.scheme?.lowercased() == "https",
+              url.host()?.lowercased() == apiBase.host()?.lowercased() else {
+            throw LemmyError.invalidInstance(url.host() ?? url.absoluteString)
+        }
+        let boundary = "OpenLemmy-\(UUID().uuidString)"
+        var body = Data()
+        body.append(Data("--\(boundary)\r\n".utf8))
+        body.append(Data("Content-Disposition: form-data; name=\"\(field)\"; filename=\"\(filename)\"\r\n".utf8))
+        body.append(Data("Content-Type: \(mimeType)\r\n\r\n".utf8))
+        body.append(data)
+        body.append(Data("\r\n--\(boundary)--\r\n".utf8))
+
+        var request = URLRequest(url: url)
+        request.httpMethod = Method.post.rawValue
+        request.httpBody = body
+        request.timeoutInterval = 120
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        if let token {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        return try await perform(request)
+    }
+
     private func makeRequest(
         _ method: Method,
         _ path: String,

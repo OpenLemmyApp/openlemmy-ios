@@ -286,6 +286,41 @@ enum V3 {
     struct BlockCommunityBody: Encodable { let community_id: Int; let block: Bool }
     struct PostReportBody: Encodable { let post_id: Int; let reason: String }
     struct CommentReportBody: Encodable { let comment_id: Int; let reason: String }
+    struct CreatePostBody: Encodable {
+        let name: String
+        let community_id: Int
+        let url: String?
+        let body: String?
+        let nsfw: Bool
+        let alt_text: String?
+    }
+    struct EditPostBody: Encodable {
+        let post_id: Int
+        let name: String
+        let url: String?
+        let body: String?
+        let nsfw: Bool
+        let alt_text: String?
+    }
+    struct DeletePostBody: Encodable { let post_id: Int; let deleted: Bool }
+    struct EditCommentBody: Encodable { let comment_id: Int; let content: String }
+    struct DeleteCommentBody: Encodable { let comment_id: Int; let deleted: Bool }
+
+    struct CommunityView: Decodable {
+        struct Counts: Decodable { let subscribers: Int? }
+        let community: Community
+        let counts: Counts?
+    }
+    struct SearchResponse: Decodable {
+        let communities: [CommunityView]?
+    }
+    /// pict-rs answers uploads with `{"msg": "ok", "files": [{"file": "...", "delete_token": "..."}]}`.
+    struct PictrsResponse: Decodable {
+        struct File: Decodable { let file: String; let delete_token: String? }
+        let msg: String?
+        let files: [File]?
+    }
+
     struct DeleteAccountBody: Encodable { let password: String; let delete_content: Bool }
     struct EmptyBody: Encodable {}
 }

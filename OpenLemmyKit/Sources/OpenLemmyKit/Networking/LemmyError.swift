@@ -34,6 +34,8 @@ extension LemmyError: LocalizedError {
             return String(localized: "“\(host)” is not a valid instance address.")
         case let .server(code, message, _):
             return Self.describe(code: code) ?? message ?? code.replacingOccurrences(of: "_", with: " ")
+        case .http(status: 413):
+            return String(localized: "That file is too large for this instance.")
         case let .http(status):
             return String(localized: "The server answered with HTTP \(status).")
         case .decoding:
@@ -59,6 +61,20 @@ extension LemmyError: LocalizedError {
             String(localized: "Your sign-up application is still waiting for approval.")
         case "site_ban", "person_is_banned_from_site", "site_banned":
             String(localized: "This account is banned on this instance.")
+        case "couldnt_create_post", "couldnt_create_comment":
+            String(localized: "The instance could not save this. Try again.")
+        case "no_post_edit_allowed", "no_comment_edit_allowed":
+            String(localized: "You can only change your own posts and comments.")
+        case "locked":
+            String(localized: "This post is locked. New comments are not allowed.")
+        case "invalid_post_title":
+            String(localized: "The title must be 3 to 200 characters, on one line.")
+        case "invalid_url":
+            String(localized: "That link is not a valid web address.")
+        case "only_mods_can_post_in_community":
+            String(localized: "Only moderators can post in this community.")
+        case "banned_from_community", "person_is_banned_from_community":
+            String(localized: "You are banned from this community.")
         case "rate_limit_error":
             String(localized: "Too many requests. Wait a moment and try again.")
         case "not_logged_in", "incorrect_login_token":

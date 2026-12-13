@@ -133,6 +133,77 @@ public struct LemmyV3Client: LemmyClient {
             .post, "community/follow", body: V3.FollowBody(community_id: communityID, follow: follow))
     }
 
+    // MARK: Writing
+
+    public func createPost(_ draft: PostDraft) async throws -> Post {
+        try requireAuth()
+        let body = V3.CreatePostBody(
+            name: draft.title.trimmingCharacters(in: .whitespacesAndNewlines), community_id: draft.communityID,
+            url: draft.url?.absoluteString, body: draft.body.nilIfBlank, nsfw: draft.isNSFW,
+            alt_text: draft.altText.nilIfBlank
+        )
+        let response: V3.PostResponse = try await http.send(.post, "post", body: body)
+        return response.post_view.model
+    }
+
+    public func editPost(id: Int, _ draft: PostDraft) async throws -> Post {
+        try requireAuth()
+        // When editing, a missing field means "keep it", so cleared fields are sent as ""
+        // which Lemmy reads as "remove it".
+        let body = V3.EditPostBody(
+            post_id: id, name: draft.title.trimmingCharacters(in: .whitespacesAndNewlines),
+            url: draft.url?.absoluteString ?? "", body: draft.body.nilIfBlank ?? "", nsfw: draft.isNSFW,
+            alt_text: draft.altText.nilIfBlank ?? ""
+        )
+        let response: V3.PostResponse = try await http.send(.put, "post", body: body)
+        return response.post_view.model
+    }
+
+    public func deletePost(id: Int, _ deleted: Bool) async throws -> Post {
+        try requireAuth()
+        let response: V3.PostResponse = try await http.send(
+            .post, "post/delete", body: V3.DeletePostBody(post_id: id, deleted: deleted))
+        return response.post_view.model
+    }
+
+    public func editComment(id: Int, content: String) async throws -> Comment {
+        try requireAuth()
+        let response: V3.CommentResponse = try await http.send(
+            .put, "comment", body: V3.EditCommentBody(comment_id: id, content: content))
+        return response.comment_view.model
+    }
+
+    public func deleteComment(id: Int, _ deleted: Bool) async throws -> Comment {
+        try requireAuth()
+        let response: V3.CommentResponse = try await http.send(
+            .post, "comment/delete", body: V3.DeleteCommentBody(comment_id: id, deleted: deleted))
+        return response.comment_view.model
+    }
+
+    public func uploadImage(_ data: Data, filename: String, mimeType: String) async throws -> URL {
+        try requireAuth()
+        // Lemmy 0.19 proxies pict-rs at /pictrs/image, outside /api/v3.
+        let endpoint = URL(string: "https://\(host)/pictrs/image")!
+        let response: V3.PictrsResponse = try await http.upload(
+            to: endpoint, field: "images[]", filename: filename, mimeType: mimeType, data: data)
+        guard response.msg == "ok", let file = response.files?.first?.file,
+              let url = URL(string: "https://\(host)/pictrs/image/\(file)") else {
+            throw LemmyError.server(code: response.msg ?? "upload_failed", message: nil, status: 200)
+        }
+        return url
+    }
+
+    public func searchCommunities(_ term: String, limit: Int) async throws -> [Community] {
+        var items: [URLQueryItem] = []
+        items.add("q", term)
+        items.add("type_", "Communities")
+        items.add("listing_type", "All")
+        items.add("sort", "TopAll")
+        items.add("limit", limit)
+        let response: V3.SearchResponse = try await http.get("search", query: items)
+        return (response.communities ?? []).map { $0.community.model(subscribers: $0.counts?.subscribers) }
+    }
+
     // MARK: Safety
 
     public func block(personID: Int, _ block: Bool) async throws {

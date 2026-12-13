@@ -29,6 +29,16 @@ public struct CommentCollection: Sendable, Hashable {
         }
     }
 
+    /// Adds a comment the user just wrote and counts it in its ancestors' reply counts,
+    /// so the thread does not think a reply is missing.
+    public mutating func insertNew(_ comment: Comment) {
+        guard indexByID[comment.id] == nil else { return replace(comment) }
+        for ancestor in comment.path.dropLast() {
+            if let index = indexByID[ancestor] { comments[index].childCount += 1 }
+        }
+        merge([comment])
+    }
+
     public mutating func replace(_ comment: Comment) {
         guard let index = indexByID[comment.id] else { return }
         comments[index] = comment

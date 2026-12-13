@@ -4,9 +4,11 @@ import OpenLemmyKit
 struct FeedView: View {
     @Environment(AppModel.self) private var app
     @State private var feed = FeedModel()
+    @State private var path: [Post] = []
+    @State private var isComposing = false
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 ForEach(feed.posts) { post in
                     ZStack {
@@ -52,6 +54,16 @@ struct FeedView: View {
             .toolbar {
                 ToolbarItem(placement: .principal) { listingMenu }
                 ToolbarItem(placement: .topBarTrailing) { sortMenu }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        if app.requireSignIn() { isComposing = true }
+                    } label: {
+                        Label("New post", systemImage: "square.and.pencil")
+                    }
+                }
+            }
+            .sheet(isPresented: $isComposing) {
+                PostComposer { post in path.append(post) }
             }
             .alert(
                 "Something went wrong",
@@ -63,7 +75,14 @@ struct FeedView: View {
                 message: { Text(feed.error ?? "") }
             )
         }
+        #if DEBUG
+        // Lets the composer be checked in the simulator without an account. Never in release builds.
+        .onAppear {
+            if ProcessInfo.processInfo.arguments.contains("-OpenLemmyDebugComposer") { isComposing = true }
+        }
+        #endif
         .task(id: app.sessionID) {
+            path = []
             if app.activeAccount?.isGuest == false {
                 feed.listing = .subscribed
             } else if feed.listing == .subscribed {
