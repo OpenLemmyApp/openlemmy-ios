@@ -56,9 +56,22 @@ public protocol LemmyClient: Sendable {
     func setProfileImage(_ kind: ProfileImageKind, data: Data, filename: String, mimeType: String) async throws
     func removeProfileImage(_ kind: ProfileImageKind) async throws
 
+    // Inbox
+    /// Replies, mentions and private messages, newest first.
+    func inbox(_ filter: InboxFilter, unreadOnly: Bool, cursor: String?) async throws -> Page<InboxItem>
+    /// Private messages between you and one person, both directions.
+    func conversation(with personID: Int, cursor: String?) async throws -> Page<InboxItem>
+    func unreadCounts() async throws -> UnreadCounts
+    func markRead(_ key: InboxReadKey, _ read: Bool) async throws
+    func markAllRead() async throws
+    func sendMessage(to personID: Int, content: String) async throws -> PrivateMessage
+    func editMessage(id: Int, content: String) async throws -> PrivateMessage
+    func deleteMessage(id: Int, _ deleted: Bool) async throws -> PrivateMessage
+
     // Safety: required by App Store guideline 1.2 for apps with user content
     func block(personID: Int, _ block: Bool) async throws
     func block(communityID: Int, _ block: Bool) async throws
     func report(postID: Int, reason: String) async throws
     func report(commentID: Int, reason: String) async throws
+    func report(messageID: Int, reason: String) async throws
 }

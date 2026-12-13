@@ -4,6 +4,8 @@ import OpenLemmyKit
 /// A person's profile: banner, picture, name, bio, numbers, then their posts and comments.
 struct ProfileView<TopBar: View>: View {
     let isMe: Bool
+    /// Shown in the header until the full profile arrives.
+    let person: Person?
     var reloadToken = 0
     var onEdit: () -> Void = {}
     @ViewBuilder var topBar: () -> TopBar
@@ -13,10 +15,11 @@ struct ProfileView<TopBar: View>: View {
     @State private var model: ProfileModel
 
     init(
-        personID: Int, isMe: Bool, reloadToken: Int = 0, onEdit: @escaping () -> Void = {},
+        personID: Int, isMe: Bool, person: Person? = nil, reloadToken: Int = 0, onEdit: @escaping () -> Void = {},
         @ViewBuilder topBar: @escaping () -> TopBar
     ) {
         self.isMe = isMe
+        self.person = person
         self.reloadToken = reloadToken
         self.onEdit = onEdit
         self.topBar = topBar
@@ -25,7 +28,7 @@ struct ProfileView<TopBar: View>: View {
 
     var body: some View {
         List {
-            ProfileHeader(profile: model.profile, fallback: app.me?.person, isMe: isMe, onEdit: onEdit) { tab in
+            ProfileHeader(profile: model.profile, fallback: person ?? (isMe ? app.me?.person : nil), isMe: isMe, onEdit: onEdit) { tab in
                 withAnimation(.snappy) { model.tab = tab }
             }
             .listRowInsets(EdgeInsets())

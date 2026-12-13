@@ -19,14 +19,14 @@ comment list/create/edit/delete/vote/save, follow community, image upload/delete
 
 | Feature | v3 | v4 |
 |---|---|---|
-| ⬜ Replies to me | `user/replies` | `account/notification/list` |
-| ⬜ Mentions | `user/mention` | `account/notification/list` |
-| ⬜ Private messages: list | `private_message/list` | `account/notification/list` |
-| ⬜ Private messages: send, edit, delete | `private_message`, `private_message/delete` | same paths |
-| ⬜ Report a private message | `private_message/report` | same |
-| ⬜ Mark one read | `comment/mark_as_read`, `user/mention/mark_as_read`, `private_message/mark_as_read` | `account/notification/mark_as_read` |
-| ⬜ Mark all read | `user/mark_all_as_read` | `account/notification/mark_as_read/all` |
-| ⬜ Unread badge | `user/unread_count` | `account/unread_counts` |
+| ✅ Replies to me | `user/replies` | `account/notification/list` |
+| ✅ Mentions | `user/mention` | `account/notification/list` |
+| ✅ Private messages: list | `private_message/list` | `account/notification/list` |
+| ✅ Private messages: send, edit, delete | `private_message`, `private_message/delete` | same paths |
+| ✅ Report a private message | `private_message/report` | same |
+| ✅ Mark one read | `comment/mark_as_read`, `user/mention/mark_as_read`, `private_message/mark_as_read` | `account/notification/mark_as_read` |
+| ✅ Mark all read | `user/mark_all_as_read` | `account/notification/mark_as_read/all` |
+| ✅ Unread badge | `user/unread_count` | `account/unread_counts` |
 
 ## Phase 2: Reading and discovery
 

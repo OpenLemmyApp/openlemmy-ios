@@ -4,7 +4,7 @@ import Foundation
 public struct LemmyV3Client: LemmyClient {
     public let host: String
     public let apiVersion: APIVersion = .v3
-    private let http: HTTPClient
+    let http: HTTPClient
     private let session: URLSession
 
     public init(host: String, token: String? = nil, session: URLSession) {

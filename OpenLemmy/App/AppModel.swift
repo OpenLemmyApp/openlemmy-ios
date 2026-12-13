@@ -234,6 +234,29 @@ final class AppModel {
         me?.blockedCommunities.removeAll { $0.id == community.id }
     }
 
+    // MARK: Inbox
+
+    /// What the Inbox tab badge shows.
+    private(set) var unread: UnreadCounts = .zero
+
+    func refreshUnread() async {
+        guard let client, client.isAuthenticated else {
+            unread = .zero
+            return
+        }
+        // A failed check keeps the last count rather than hiding the badge.
+        if let counts = try? await client.unreadCounts() { unread = counts }
+    }
+
+    /// Lowers the badge at once when items are read here; the next refresh corrects it.
+    func noteRead(_ count: Int) {
+        unread.total = max(0, unread.total - count)
+    }
+
+    func noteAllRead() {
+        unread = .zero
+    }
+
     // MARK: Content preferences
 
     /// Blur NSFW media unless the signed-in user turned blurring off on their instance.

@@ -5,11 +5,13 @@ import OpenLemmyKit
 enum ReportTarget: Identifiable {
     case post(Post)
     case comment(Comment)
+    case message(PrivateMessage)
 
     var id: String {
         switch self {
         case let .post(post): "post-\(post.id)"
         case let .comment(comment): "comment-\(comment.id)"
+        case let .message(message): "message-\(message.id)"
         }
     }
 }
@@ -70,6 +72,7 @@ struct ReportSheet: View {
         switch target {
         case .post: "Report post"
         case .comment: "Report comment"
+        case .message: "Report message"
         }
     }
 
@@ -159,11 +162,17 @@ struct ReportSheet: View {
 
             // A plain row rather than a section footer: opened from a feed row, footers
             // came out as white rows.
-            Text("Reports go to the moderators of the community and the admins of the instances involved.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+            Group {
+                if case .message = target {
+                    Text("Reports of messages go to the admins of the instances involved.")
+                } else {
+                    Text("Reports go to the moderators of the community and the admins of the instances involved.")
+                }
+            }
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
         }
     }
 
@@ -175,6 +184,7 @@ struct ReportSheet: View {
             switch target {
             case let .post(post): try await client.report(postID: post.id, reason: text)
             case let .comment(comment): try await client.report(commentID: comment.id, reason: text)
+            case let .message(message): try await client.report(messageID: message.id, reason: text)
             }
             withAnimation { isSent = true }
         } catch {

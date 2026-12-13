@@ -56,6 +56,8 @@ private struct HomeRouteView: View {
             CommunityFeedView(community: community)
         case let .person(person):
             PersonProfileView(person: person)
+        case let .conversation(person):
+            ConversationView(person: person)
         case .search:
             SearchView()
         }

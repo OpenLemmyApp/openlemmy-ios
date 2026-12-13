@@ -40,8 +40,13 @@ struct MainTabView: View {
     @Environment(AppModel.self) private var app
     @State private var home = HomeModel()
     @State private var menuDrag: CGFloat = 0
+    @Environment(\.scenePhase) private var scenePhase
 
     private let menuWidth: CGFloat = 300
+
+    /// How often the inbox badge is checked while the app is open. There are no push
+    /// notifications yet, so this is how new replies and messages show up.
+    private static let unreadInterval: Duration = .seconds(60)
 
     var body: some View {
         @Bindable var app = app
@@ -51,8 +56,9 @@ struct MainTabView: View {
                     HomeView()
                 }
                 Tab("Inbox", systemImage: "tray", value: HomeModel.AppTab.inbox) {
-                    ComingSoonView(title: "Inbox", systemImage: "tray")
+                    InboxView()
                 }
+                .badge(app.unread.total)
                 Tab("You", systemImage: "person.crop.circle", value: HomeModel.AppTab.you) {
                     YouView()
                 }
@@ -84,6 +90,13 @@ struct MainTabView: View {
         }
         .animation(.snappy(duration: 0.28), value: home.isMenuOpen)
         .environment(home)
+        .task(id: "\(app.sessionID)-\(app.client?.isAuthenticated == true)-\(scenePhase == .active)") {
+            guard scenePhase == .active else { return }
+            while !Task.isCancelled {
+                await app.refreshUnread()
+                try? await Task.sleep(for: Self.unreadInterval)
+            }
+        }
         .alert("Sign in to join in", isPresented: $app.isSignInPromptShown) {
             Button("Sign in") { app.isSignInSheetShown = true }
             Button("Not now", role: .cancel) {}

@@ -9,6 +9,8 @@ enum HomeRoute: Hashable {
     case postID(Int)
     case community(Community)
     case person(Person)
+    /// Private messages with one person.
+    case conversation(Person)
     case search
 }
 

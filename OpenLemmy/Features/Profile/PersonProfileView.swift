@@ -6,12 +6,39 @@ struct PersonProfileView: View {
     let person: Person
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openRoute) private var openRoute
+    @State private var blocking: BlockTarget?
+    @State private var error: String?
+
+    private var isMe: Bool { person.id == app.me?.person.id }
 
     var body: some View {
-        ProfileView(personID: person.id, isMe: person.id == app.me?.person.id) {
+        ProfileView(personID: person.id, isMe: isMe, person: person) {
             HStack {
                 GlassIconButton("Back", systemImage: "chevron.left") { dismiss() }
                 Spacer()
+                if !isMe {
+                    GlassIconButton("Message", systemImage: "envelope") {
+                        if app.requireSignIn() { openRoute(.conversation(person)) }
+                    }
+                    Menu {
+                        if app.isBlocked(person) {
+                            Button("Unblock u/\(person.name)", systemImage: "person.badge.plus") { unblock() }
+                        } else {
+                            Button("Block u/\(person.name)", systemImage: "person.slash", role: .destructive) {
+                                if app.requireSignIn() { blocking = .person(person) }
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(.primary)
+                            .frame(width: 44, height: 44)
+                    }
+                    .glassBackground(in: Circle())
+                    .tint(.primary)
+                    .accessibilityLabel("More")
+                }
                 if let link = person.actorID {
                     ShareLink(item: link) {
                         Image(systemName: "square.and.arrow.up")
@@ -24,6 +51,18 @@ struct PersonProfileView: View {
                     .accessibilityLabel("Share profile")
                 }
             }
+        }
+        .blockConfirmation($blocking, app: app) { error = $0 }
+        .alert("Something went wrong", isPresented: .init(get: { error != nil }, set: { if !$0 { error = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(error ?? "")
+        }
+    }
+
+    private func unblock() {
+        Task {
+            do { try await app.unblock(person) } catch { self.error = error.localizedDescription }
         }
     }
 }
