@@ -109,8 +109,12 @@ final class FeedModel {
         }
     }
 
+    /// Applies a change made elsewhere. A post its author deleted leaves the list.
     func replace(_ post: Post) {
-        if let index = posts.firstIndex(where: { $0.id == post.id }) {
+        guard let index = posts.firstIndex(where: { $0.id == post.id }) else { return }
+        if post.isDeleted {
+            posts.remove(at: index)
+        } else {
             posts[index] = post
         }
     }

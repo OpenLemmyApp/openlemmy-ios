@@ -362,6 +362,10 @@ enum V3 {
         let community: Community
         let counts: Counts?
     }
+    struct CommunityResponse: Decodable {
+        let community_view: CommunityView
+    }
+
     struct SearchResponse: Decodable {
         let communities: [CommunityView]?
         let posts: [PostView]?

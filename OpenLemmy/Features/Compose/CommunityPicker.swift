@@ -68,13 +68,16 @@ struct CommunityPicker: View {
         let term = trimmedQuery
         guard term.count >= 2, let client = app.client else {
             results = []
+            isSearching = false
             return
         }
-        // Wait for typing to pause so every keystroke does not hit the server.
-        try? await Task.sleep(for: .milliseconds(350))
-        guard !Task.isCancelled else { return }
+        // Show the spinner while waiting, not the last term's "nothing found".
         isSearching = true
         error = nil
+        // Wait for typing to pause so every keystroke does not hit the server.
+        try? await Task.sleep(for: .milliseconds(350))
+        // A newer search owns the spinner now.
+        guard !Task.isCancelled else { return }
         defer { isSearching = false }
         do {
             let found = try await client.searchCommunities(term, limit: 20)

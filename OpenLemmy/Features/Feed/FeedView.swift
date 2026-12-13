@@ -5,6 +5,8 @@ import OpenLemmyKit
 /// Must sit in a NavigationStack that handles `HomeRoute`.
 struct PostListView<Header: View>: View {
     let feed: FeedModel
+    var emptyTitle: LocalizedStringKey = "No posts yet"
+    var emptyImage = "text.page"
     @ViewBuilder let header: () -> Header
 
     @Environment(AppModel.self) private var app
@@ -62,7 +64,7 @@ struct PostListView<Header: View>: View {
                     }
                     .listRowSeparator(.hidden)
                 } else {
-                    ContentUnavailableView("No posts yet", systemImage: "text.page")
+                    ContentUnavailableView(emptyTitle, systemImage: emptyImage)
                         .listRowSeparator(.hidden)
                 }
             }

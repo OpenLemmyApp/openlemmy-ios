@@ -18,8 +18,18 @@ final class ProfileModel {
 
     init(personID: Int) {
         self.personID = personID
-        posts = FeedModel { client, cursor in try await client.personPosts(id: personID, cursor: cursor) }
-        comments = CommentPageModel { client, cursor in try await client.personComments(id: personID, cursor: cursor) }
+        // Lemmy shows people their own deleted posts and comments; a profile leaves them out,
+        // as the counts do. (A page made only of deleted items ends the list early: rare enough.)
+        posts = FeedModel { client, cursor in
+            var page = try await client.personPosts(id: personID, cursor: cursor)
+            page.items.removeAll(where: \.isDeleted)
+            return page
+        }
+        comments = CommentPageModel { client, cursor in
+            var page = try await client.personComments(id: personID, cursor: cursor)
+            page.items.removeAll(where: \.isDeleted)
+            return page
+        }
     }
 
     func load(using client: (any LemmyClient)?) async {
@@ -32,6 +42,15 @@ final class ProfileModel {
             await firstPosts
         } catch {
             self.error = error.localizedDescription
+        }
+    }
+
+    /// Keeps the list and the post count in step with a post changed elsewhere.
+    func postChanged(_ post: Post) {
+        let wasListed = posts.posts.contains { $0.id == post.id }
+        posts.replace(post)
+        if post.isDeleted, wasListed, post.creator.id == personID, let count = profile?.postCount, count > 0 {
+            profile?.postCount = count - 1
         }
     }
 

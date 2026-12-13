@@ -48,7 +48,10 @@ struct YouView: View {
             }
         }
         .sheet(isPresented: $isComposing) {
-            PostComposer { post in path.append(.post(post)) }
+            PostComposer { post in
+                reloadToken += 1
+                path.append(.post(post))
+            }
         }
         .onChange(of: app.sessionID) { path = [] }
     }

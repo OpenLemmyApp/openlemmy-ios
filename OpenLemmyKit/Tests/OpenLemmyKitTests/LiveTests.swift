@@ -40,6 +40,10 @@ struct LiveTests {
 
         let posts = try await client.searchPosts("linux", limit: 5)
         #expect(!posts.isEmpty)
+
+        let byAddress = try await client.searchCommunities("linux@lemmy.ml", limit: 10)
+        #expect(byAddress.first?.name == "linux")
+        #expect(byAddress.first?.host == "lemmy.ml")
     }
 
     @Test(arguments: ["lemmy.world", "voyager.lemmy.ml"])

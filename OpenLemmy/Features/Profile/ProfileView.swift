@@ -9,6 +9,7 @@ struct ProfileView<TopBar: View>: View {
     @ViewBuilder var topBar: () -> TopBar
 
     @Environment(AppModel.self) private var app
+    @Environment(HomeModel.self) private var home
     @State private var model: ProfileModel
 
     init(
@@ -47,6 +48,7 @@ struct ProfileView<TopBar: View>: View {
         .refreshable { await model.load(using: app.client) }
         .task(id: reloadToken) { await model.load(using: app.client) }
         .task(id: model.tab) { await model.loadTabIfNeeded(using: app.client) }
+        .onChange(of: home.updatedPost) { _, post in if let post { model.postChanged(post) } }
     }
 
     // MARK: Tabs

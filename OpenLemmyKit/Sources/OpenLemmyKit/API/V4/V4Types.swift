@@ -363,6 +363,10 @@ enum V4 {
     struct CommunityView: Decodable {
         let community: Community
     }
+    struct CommunityResponse: Decodable {
+        let community_view: CommunityView
+    }
+
     struct SearchResponse: Decodable {
         let communities: [CommunityView]?
         let posts: [PostView]?

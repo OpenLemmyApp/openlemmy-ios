@@ -73,7 +73,7 @@ struct SavedView: View {
         Group {
             switch kind {
             case .posts:
-                PostListView(feed: posts) { EmptyView() }
+                PostListView(feed: posts, emptyTitle: "No saved posts", emptyImage: "bookmark") { EmptyView() }
             case .comments:
                 List {
                     ForEach(comments.comments) { comment in

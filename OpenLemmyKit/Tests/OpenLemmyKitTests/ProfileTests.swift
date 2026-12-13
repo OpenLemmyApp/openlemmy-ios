@@ -103,3 +103,56 @@ struct ProfileTests {
         await #expect(throws: LemmyError.notLoggedIn) { try await client.savedPosts(cursor: nil) }
     }
 }
+
+@Suite("Community search")
+struct CommunitySearchTests {
+    private func community(_ name: String, _ host: String) -> Community {
+        Community(id: name.hashValue ^ host.hashValue, name: name, title: name, actorID: URL(string: "https://\(host)/c/\(name)"))
+    }
+
+    @Test(arguments: ["test@lemmy.ml", "!test@lemmy.ml", "c/test@lemmy.ml", " test@Lemmy.ML "])
+    func addressesAreSplit(_ raw: String) {
+        let term = CommunitySearchTerm(raw)
+        #expect(term.query == "test")
+        #expect(term.host == "lemmy.ml")
+    }
+
+    @Test func plainWordsStayAsTyped() {
+        let term = CommunitySearchTerm("swift programming")
+        #expect(term.query == "swift programming")
+        #expect(term.host == nil)
+        #expect(CommunitySearchTerm("me@home").host == nil, "a host needs a dot")
+    }
+
+    @Test func addressLooksUpTheCommunityWhenSearchMissedIt() async throws {
+        let other = community("linuxphones", "lemmy.ml")
+        let exact = community("linux", "lemmy.ml")
+        var asked: [String] = []
+        let results = try await CommunitySearchTerm("linux@lemmy.ml").addingExactMatch(to: [other]) { address in
+            asked.append(address)
+            return exact
+        }
+        #expect(asked == ["linux@lemmy.ml"])
+        #expect(results.map(\.name) == ["linux", "linuxphones"])
+
+        let unchanged = try await CommunitySearchTerm("linux@lemmy.ml").addingExactMatch(to: [other]) { _ in
+            throw LemmyError.http(status: 404)
+        }
+        #expect(unchanged.map(\.name) == ["linuxphones"], "an unknown community leaves the results alone")
+
+        let noLookup = try await CommunitySearchTerm("linux").addingExactMatch(to: [other]) { _ in
+            Issue.record("plain words are not looked up"); return exact
+        }
+        #expect(noLookup.count == 1)
+    }
+
+    @Test func exactMatchesComeFirst() {
+        let results = [
+            community("latestagecapitalism", "lemmy.world"),
+            community("test", "lemmy.ca"),
+            community("test", "lemmy.ml"),
+        ]
+        #expect(CommunitySearchTerm("test@lemmy.ml").ranked(results).first?.host == "lemmy.ml")
+        #expect(CommunitySearchTerm("test").ranked(results).map(\.host) == ["lemmy.ca", "lemmy.ml", "lemmy.world"])
+    }
+}

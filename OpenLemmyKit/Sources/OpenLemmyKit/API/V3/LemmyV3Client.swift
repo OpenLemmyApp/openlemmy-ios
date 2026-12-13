@@ -207,13 +207,19 @@ public struct LemmyV3Client: LemmyClient {
 
     public func searchCommunities(_ term: String, limit: Int) async throws -> [Community] {
         var items: [URLQueryItem] = []
-        items.add("q", term)
+        let search = CommunitySearchTerm(term)
+        items.add("q", search.query)
         items.add("type_", "Communities")
         items.add("listing_type", "All")
         items.add("sort", "TopAll")
         items.add("limit", limit)
         let response: V3.SearchResponse = try await http.get("search", query: items)
-        return (response.communities ?? []).map { $0.community.model(subscribers: $0.counts?.subscribers) }
+        let found = search.ranked((response.communities ?? []).map { $0.community.model(subscribers: $0.counts?.subscribers) })
+        return try await search.addingExactMatch(to: found) { address in
+            let response: V3.CommunityResponse = try await http.get("community", query: [URLQueryItem(name: "name", value: address)])
+            let view = response.community_view
+            return view.community.model(subscribers: view.counts?.subscribers)
+        }
     }
 
     public func searchPosts(_ term: String, limit: Int) async throws -> [Post] {
