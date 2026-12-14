@@ -58,7 +58,8 @@ comment list/create/edit/delete/vote/save, follow community, image upload/delete
 | ⬜ Forgot password | `user/password_reset`, `user/password_change` | `account/auth/password_reset`, `…/password_change` |
 | ⬜ Change password | `user/change_password` | `account/auth/change_password` |
 | ⬜ Two-factor (TOTP) setup | `user/totp/generate`, `user/totp/update` | `account/auth/totp/*` |
-| ⬜ All account settings (sort, languages, bots, scores, NSFW, email, …) | `user/save_user_settings` | `account/settings/save` |
+| ✅ Account settings: NSFW, blur, bots, bot account, languages, email and email notifications, web defaults (feed, sort; comment sort v4); v4 also private messages on/off and hide posts with media | `user/save_user_settings` | `account/settings/save` |
+| ⬜ Other settings: show scores, show avatars, collapse bot comments, keyword blocks (v4), time range and page size (v4). Score and avatar switches need the app to follow them first; read posts stay the app's own switch under Feeds | `user/save_user_settings` | `account/settings/save` |
 | ⬜ Export / import settings | `user/export_settings`, `user/import_settings` | `account/settings/export`, `…/import` |
 | ⬜ Signed-in devices | `user/list_logins` | `account/login/list` |
 | ⬜ My uploads, delete them | `account/list_media` | `account/media/list`, `account/media` |

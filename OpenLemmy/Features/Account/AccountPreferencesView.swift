@@ -1,0 +1,375 @@
+import SwiftUI
+import Observation
+import OpenLemmyKit
+
+/// Loads and saves the account's settings on the instance, one change at a time.
+@MainActor
+@Observable
+final class AccountPreferencesModel {
+    private(set) var settings: AccountSettings?
+    private(set) var languages: [Language] = []
+    private(set) var loadError: String?
+    var saveError: String?
+    private(set) var savingCount = 0
+
+    func load(using client: (any LemmyClient)?) async {
+        guard let client else { return }
+        loadError = nil
+        do {
+            let info = try await client.accountSettings()
+            settings = info.settings
+            languages = info.languages
+        } catch {
+            loadError = error.localizedDescription
+        }
+    }
+
+    /// Shows the change at once and sends only that change. If the instance refuses it,
+    /// reads everything again, so the screen shows what is really saved.
+    func change(
+        using app: AppModel, reloadFeeds: Bool = false, _ edit: (inout AccountSettings) -> Void
+    ) async {
+        guard let client = app.client, let old = settings else { return }
+        var new = old
+        edit(&new)
+        guard new != old else { return }
+        settings = new
+        saveError = nil
+        savingCount += 1
+        defer { savingCount -= 1 }
+        do {
+            try await client.saveAccountSettings(new, from: old)
+            app.accountSettingsSaved(settings ?? new, reloadFeeds: reloadFeeds)
+        } catch {
+            saveError = error.localizedDescription
+            await load(using: client)
+        }
+    }
+}
+
+/// Settings kept on the instance (they apply on the web too) and the app's own NSFW choices.
+struct AccountPreferencesView: View {
+    @Environment(AppModel.self) private var app
+    @State private var model = AccountPreferencesModel()
+    @State private var email = ""
+
+    private var isV4: Bool { app.client?.apiVersion == .v4 }
+
+    var body: some View {
+        Form {
+            if let settings = model.settings {
+                if let message = model.saveError {
+                    Section { Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+                }
+                nsfwSection(settings)
+                feedsSection(settings)
+                if isV4 { messagesSection(settings) }
+                emailSection(settings)
+                accountSection(settings)
+                webDefaultsSection(settings)
+            } else if let error = model.loadError {
+                ContentUnavailableView {
+                    Label("Couldn't load your settings", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(error)
+                } actions: {
+                    Button("Try again") { Task { await model.load(using: app.client) } }
+                }
+            }
+        }
+        .overlay { if model.settings == nil && model.loadError == nil { ProgressView() } }
+        .navigationTitle("Content and account")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if model.savingCount > 0 {
+                ToolbarItem(placement: .topBarTrailing) { ProgressView() }
+            }
+        }
+        .task {
+            await model.load(using: app.client)
+            email = model.settings?.email ?? ""
+        }
+    }
+
+    /// A binding that saves on the instance when it changes.
+    private func setting<Value: Equatable>(
+        _ path: WritableKeyPath<AccountSettings, Value>, reloadFeeds: Bool = false
+    ) -> Binding<Value>? {
+        guard let settings = model.settings else { return nil }
+        return Binding(
+            get: { model.settings?[keyPath: path] ?? settings[keyPath: path] },
+            set: { value in
+                Task { await model.change(using: app, reloadFeeds: reloadFeeds) { $0[keyPath: path] = value } }
+            }
+        )
+    }
+
+    private var prefs: Binding<NSFWPrefs> {
+        Binding(get: { app.nsfwPrefs }, set: { app.setNSFWPrefs($0) })
+    }
+
+    // MARK: Sections
+
+    @ViewBuilder
+    private func nsfwSection(_ settings: AccountSettings) -> some View {
+        Section {
+            if let show = setting(\.showNSFW, reloadFeeds: true) {
+                Toggle("Show NSFW content", isOn: show)
+            }
+            if settings.showNSFW {
+                Picker("In All and Local", selection: prefs.feedMode) {
+                    Text("Only from communities I joined").tag(NSFWFeedMode.joinedOnly)
+                    Text("Show all").tag(NSFWFeedMode.show)
+                    Text("Hide").tag(NSFWFeedMode.hide)
+                }
+                .pickerStyle(.navigationLink)
+            }
+        } header: {
+            Text("NSFW")
+        } footer: {
+            if !settings.showNSFW {
+                Text("Your instance leaves NSFW posts out everywhere: feeds, communities and search. This is saved on your account, so it applies on the web too.")
+            } else {
+                switch app.nsfwPrefs.feedMode {
+                case .joinedOnly:
+                    Text("All and Local show NSFW posts only from communities you joined. A community's own page and search still show everything. This choice is kept on this device.")
+                case .show:
+                    Text("All and Local show every NSFW post your instance sends. This choice is kept on this device.")
+                case .hide:
+                    Text("NSFW posts are left out of feeds and community pages in this app, without changing your account. Search and profiles still show them, blurred. This choice is kept on this device.")
+                }
+            }
+        }
+
+        Section {
+            if let blur = setting(\.blurNSFW) {
+                Toggle("Blur NSFW images", isOn: blur)
+            }
+            if settings.blurNSFW {
+                Toggle("Don't blur in communities I joined", isOn: prefs.clearInJoined)
+            }
+        } footer: {
+            Text("Blurred images show when you tap them. Blurring is saved on your account; the exception for joined communities is kept on this device.")
+        }
+    }
+
+    @ViewBuilder
+    private func feedsSection(_ settings: AccountSettings) -> some View {
+        Section {
+            if let bots = setting(\.showBotAccounts, reloadFeeds: true) {
+                Toggle("Show posts from bots", isOn: bots)
+            }
+            if isV4, settings.hidePostsWithMedia != nil {
+                Toggle("Hide posts with images or video", isOn: Binding(
+                    get: { model.settings?.hidePostsWithMedia ?? false },
+                    set: { value in
+                        Task { await model.change(using: app, reloadFeeds: true) { $0.hidePostsWithMedia = value } }
+                    }
+                ))
+            }
+            NavigationLink {
+                LanguagesView(model: model)
+            } label: {
+                LabeledContent("Languages", value: languageSummary(settings))
+            }
+        } header: {
+            Text("Feeds")
+        } footer: {
+            Text("Posts in languages you didn't choose are left out of feeds. Keep “Undetermined” to see posts without a language.")
+        }
+    }
+
+    private func languageSummary(_ settings: AccountSettings) -> String {
+        let chosen = Set(settings.discussionLanguages)
+        if chosen.isEmpty || chosen.isSuperset(of: model.languages.map(\.id)) {
+            return String(localized: "All")
+        }
+        let names = model.languages.filter { chosen.contains($0.id) && $0.id != Language.undeterminedID }.map(\.displayName)
+        if names.count <= 2 { return names.joined(separator: ", ") }
+        return String(localized: "\(names.count) languages")
+    }
+
+    @ViewBuilder
+    private func messagesSection(_ settings: AccountSettings) -> some View {
+        if settings.privateMessagesEnabled != nil {
+            Section {
+                Toggle("Allow private messages", isOn: Binding(
+                    get: { model.settings?.privateMessagesEnabled ?? true },
+                    set: { value in Task { await model.change(using: app) { $0.privateMessagesEnabled = value } } }
+                ))
+            } footer: {
+                Text("When off, nobody can send you private messages, and you can't send any.")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func emailSection(_ settings: AccountSettings) -> some View {
+        let trimmed = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        Section {
+            TextField("Email address", text: $email)
+                .textContentType(.emailAddress)
+                .keyboardType(.emailAddress)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            if trimmed != settings.email {
+                Button("Save email address") {
+                    Task {
+                        await model.change(using: app) { $0.email = trimmed }
+                        // An instance that checks addresses keeps the old one until the
+                        // link is opened, so show what it really has now.
+                        await model.load(using: app.client)
+                        email = model.settings?.email ?? email
+                    }
+                }
+                .disabled(!trimmed.isEmpty && !trimmed.contains("@"))
+            } else if !settings.email.isEmpty {
+                LabeledContent("Verified", value: settings.emailVerified ? String(localized: "Yes") : String(localized: "No"))
+            }
+            if let notify = setting(\.sendNotificationsToEmail) {
+                Toggle("Email me replies and messages", isOn: notify)
+                    .disabled(settings.email.isEmpty)
+            }
+        } header: {
+            Text("Email")
+        } footer: {
+            Text("Your email address is only seen by your instance's admins. If the instance checks addresses, it sends a link to the new one and the change applies once you open it.")
+        }
+    }
+
+    @ViewBuilder
+    private func accountSection(_ settings: AccountSettings) -> some View {
+        Section {
+            if let bot = setting(\.isBotAccount) {
+                Toggle("This is a bot account", isOn: bot)
+            }
+            LabeledContent("Two-factor sign-in", value: settings.twoFactorEnabled ? String(localized: "On") : String(localized: "Off"))
+        } header: {
+            Text("Account")
+        } footer: {
+            Text("Bot accounts are marked as bots, and people who hide bots don't see them.")
+        }
+    }
+
+    @ViewBuilder
+    private func webDefaultsSection(_ settings: AccountSettings) -> some View {
+        Section {
+            Picker("Feed", selection: Binding(
+                get: { model.settings?.defaultListing },
+                set: { value in Task { await model.change(using: app) { $0.defaultListing = value } } }
+            )) {
+                if settings.defaultListing == nil { Text("Other").tag(ListingType?.none) }
+                ForEach(ListingType.allCases, id: \.self) { Text($0.title).tag(Optional($0)) }
+            }
+            Picker("Sort posts by", selection: Binding(
+                get: { model.settings?.defaultSort },
+                set: { value in Task { await model.change(using: app) { $0.defaultSort = value } } }
+            )) {
+                if settings.defaultSort == nil { Text("Other").tag(PostSort?.none) }
+                ForEach(PostSort.simpleCases, id: \.self) { Text($0.title).tag(Optional($0)) }
+                ForEach(TopWindow.allCases, id: \.self) { Text($0.title).tag(Optional(PostSort.top($0))) }
+            }
+            if isV4 {
+                Picker("Sort comments by", selection: Binding(
+                    get: { model.settings?.defaultCommentSort },
+                    set: { value in Task { await model.change(using: app) { $0.defaultCommentSort = value } } }
+                )) {
+                    if settings.defaultCommentSort == nil { Text("Other").tag(CommentSort?.none) }
+                    ForEach(CommentSort.allCases, id: \.self) { Text($0.title).tag(Optional($0)) }
+                }
+            }
+        } header: {
+            Text("On the web")
+        } footer: {
+            Text("What Lemmy's website, and apps that follow it, open with. OpenLemmy opens on All and keeps the sort you pick in the feed.")
+        }
+    }
+}
+
+/// Choose which languages you want to read.
+struct LanguagesView: View {
+    let model: AccountPreferencesModel
+
+    @Environment(AppModel.self) private var app
+    @State private var chosen: Set<Int> = []
+    @State private var original: Set<Int> = []
+    @State private var query = ""
+    @State private var loaded = false
+
+    /// Undetermined first, then by name in the reader's language.
+    private var sorted: [Language] {
+        model.languages.sorted { a, b in
+            if a.id == Language.undeterminedID { return b.id != Language.undeterminedID }
+            if b.id == Language.undeterminedID { return false }
+            return a.displayName.localizedCaseInsensitiveCompare(b.displayName) == .orderedAscending
+        }
+    }
+
+    private var shown: [Language] {
+        let all = sorted
+        let term = query.trimmingCharacters(in: .whitespaces)
+        guard !term.isEmpty else { return all }
+        return all.filter {
+            $0.displayName.localizedCaseInsensitiveContains(term)
+                || $0.name.localizedCaseInsensitiveContains(term)
+                || $0.code.localizedCaseInsensitiveCompare(term) == .orderedSame
+        }
+    }
+
+    var body: some View {
+        List {
+            if query.isEmpty {
+                Section {
+                    Button("Choose all") { chosen = Set(model.languages.map(\.id)) }
+                    Button("Clear") { chosen = [Language.undeterminedID] }
+                } footer: {
+                    Text("Changes are saved when you go back.")
+                }
+            }
+            Section {
+                ForEach(shown) { language in
+                    Button {
+                        if chosen.contains(language.id) { chosen.remove(language.id) } else { chosen.insert(language.id) }
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Text(language.displayName).foregroundStyle(Color.primary)
+                                if language.name != language.displayName {
+                                    Text(language.name).font(.caption).foregroundStyle(Color.secondary)
+                                }
+                            }
+                            Spacer()
+                            if chosen.contains(language.id) {
+                                Image(systemName: "checkmark").foregroundStyle(.tint)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .searchable(text: $query, prompt: "Search languages")
+        .navigationTitle("Languages")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            guard !loaded else { return }
+            loaded = true
+            let saved = Set(model.settings?.discussionLanguages ?? [])
+            // An empty list on the account means every language.
+            chosen = saved.isEmpty ? Set(model.languages.map(\.id)) : saved
+            original = chosen
+        }
+        .onDisappear {
+            guard chosen != original, !chosen.isEmpty else { return }
+            let languages = Array(chosen)
+            Task { await model.change(using: app, reloadFeeds: true) { $0.discussionLanguages = languages } }
+        }
+    }
+}
+
+extension Language {
+    /// The language's name in the reader's own language, falling back to its own name.
+    var displayName: String {
+        if id == Language.undeterminedID { return String(localized: "Undetermined") }
+        return Locale.current.localizedString(forLanguageCode: code) ?? name
+    }
+}

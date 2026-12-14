@@ -44,14 +44,19 @@ final class FeedModel {
     /// The setting that leaves read posts out of feeds.
     static let hideReadKey = "feed.hideRead"
 
-    /// Feeds leave out deleted and hidden posts, and read ones when the setting says so.
-    /// Lists such as saved posts or your history show everything they are given.
-    private func shows(_ post: Post) -> Bool {
+    /// The NSFW rules in force, set by `AppModel` for the active account.
+    static var nsfwPolicySource: @MainActor () -> NSFWPolicy = { .signedOut }
+
+    /// Feeds leave out deleted and hidden posts, read ones when the setting says so, and
+    /// NSFW posts the NSFW settings leave out. Lists such as saved posts or your history
+    /// show everything they are given.
+    private func shows(_ post: Post, policy: NSFWPolicy) -> Bool {
         if post.isDeleted { return false }
         guard loader == nil else { return true }
         if post.isHidden { return false }
         if post.isRead, UserDefaults.standard.bool(forKey: Self.hideReadKey) { return false }
-        return true
+        let place: FeedPlace = community == nil && multiCommunityID == nil ? .frontPage : .chosen
+        return policy.allows(post, in: place)
     }
 
     func reload(using client: (any LemmyClient)?) async {
@@ -79,7 +84,8 @@ final class FeedModel {
             // Lemmy still lists posts you deleted, to you alone, so you could restore them.
             // They are gone for everyone else, so leave them out here too. Read posts go
             // when the setting asks for it.
-            var visible = page.items.filter(shows)
+            let policy = Self.nsfwPolicySource()
+            var visible = page.items.filter { shows($0, policy: policy) }
             // A page of nothing but left-out posts would leave nothing to scroll to, and
             // so nothing to ask for the next page. Fetch on, a few pages at most.
             var extraPages = 0
@@ -87,7 +93,7 @@ final class FeedModel {
                 guard started == generation else { return }
                 cursor = next
                 page = try await fetch(using: client)
-                visible += page.items.filter(shows)
+                visible += page.items.filter { shows($0, policy: policy) }
                 extraPages += 1
             }
             guard started == generation else { return }

@@ -1,0 +1,218 @@
+import Foundation
+import Testing
+@testable import OpenLemmyKit
+
+@Suite("Account settings")
+struct AccountSettingsTests {
+    private func body(_ request: FakeServer.Recorded) throws -> [String: Any] {
+        try #require(try JSONSerialization.jsonObject(with: request.body) as? [String: Any])
+    }
+
+    private let v3Site = """
+    {
+      "version": "0.19.22",
+      "all_languages": [
+        {"id": 0, "code": "und", "name": "Undetermined"},
+        {"id": 37, "code": "en", "name": "English"},
+        {"id": 39, "code": "eo", "name": "Esperanto"},
+        {"id": 123, "code": "tr", "name": "Türkçe"}
+      ],
+      "discussion_languages": [0, 37, 123],
+      "my_user": {
+        "local_user_view": {
+          "local_user": {
+            "email": "me@example.com", "show_nsfw": true, "blur_nsfw": false,
+            "show_bot_accounts": false, "default_sort_type": "TopWeek",
+            "default_listing_type": "Local", "email_verified": true,
+            "send_notifications_to_email": true, "totp_2fa_enabled": false
+          },
+          "person": {"id": 1, "name": "me", "bot_account": false}
+        },
+        "discussion_languages": [37]
+      }
+    }
+    """
+
+    @Test func readsV3Settings() async throws {
+        let host = "settings-read.v3.test"
+        FakeServer.respond(on: host, json: Data(v3Site.utf8))
+        let client = LemmyV3Client(host: host, token: "t", session: FakeServer.session)
+
+        let info = try await client.accountSettings()
+        let settings = info.settings
+        #expect(settings.showNSFW)
+        #expect(!settings.blurNSFW)
+        #expect(!settings.showBotAccounts)
+        #expect(settings.defaultListing == .local)
+        #expect(settings.defaultSort == .top(.week))
+        #expect(settings.email == "me@example.com")
+        #expect(settings.emailVerified)
+        #expect(settings.sendNotificationsToEmail)
+        #expect(settings.discussionLanguages == [37])
+        #expect(settings.privateMessagesEnabled == nil)
+        #expect(settings.hidePostsWithMedia == nil)
+        // Only the languages the instance allows, in its order.
+        #expect(info.languages.map(\.code) == ["und", "en", "tr"])
+        #expect(FakeServer.requests(on: host).map { $0.url.path() } == ["/api/v3/site"])
+    }
+
+    @Test func readsV4Settings() throws {
+        let json = """
+        {
+          "local_user_view": {
+            "local_user": {
+              "show_nsfw": false, "blur_nsfw": true, "show_bot_accounts": true,
+              "default_post_sort_type": "top", "default_post_time_range_seconds": 86400,
+              "default_comment_sort_type": "new", "default_listing_type": "subscribed",
+              "email_verified": false, "send_notifications_to_email": false,
+              "totp_2fa_enabled": true, "private_messages_enabled": false,
+              "hide_posts_with_media": true
+            },
+            "person": {"id": 1, "name": "me", "bot_account": true}
+          },
+          "discussion_languages": [0, 37]
+        }
+        """
+        let decoded = try LemmyJSON.decoder.decode(V4.SettingsAccountResponse.self, from: Data(json.utf8))
+        let settings = decoded.model
+        #expect(!settings.showNSFW)
+        #expect(settings.isBotAccount)
+        #expect(settings.defaultListing == .subscribed)
+        #expect(settings.defaultSort == .top(.day))
+        #expect(settings.defaultCommentSort == .new)
+        #expect(settings.email == "")
+        #expect(settings.twoFactorEnabled)
+        #expect(settings.privateMessagesEnabled == false)
+        #expect(settings.hidePostsWithMedia == true)
+        #expect(settings.discussionLanguages == [0, 37])
+    }
+
+    @Test func sortNames() {
+        #expect(PostSort(v3: "Hot") == .hot)
+        #expect(PostSort(v3: "MostComments") == .mostComments)
+        #expect(PostSort(v3: "TopAll") == .top(.all))
+        #expect(PostSort(v3: "Something") == nil)
+        #expect(PostSort(v4: "new_comments", timeRange: nil) == .newComments)
+        #expect(PostSort(v4: "top", timeRange: nil) == .top(.all))
+        #expect(PostSort(v4: "top", timeRange: 604_800) == .top(.week))
+        #expect(ListingType(lemmy: "ModeratorView") == nil)
+    }
+
+    @Test func savesOnlyWhatChangedV3() async throws {
+        let host = "settings-save.v3.test"
+        FakeServer.respond(on: host, json: Data("{}".utf8))
+        let client = LemmyV3Client(host: host, token: "t", session: FakeServer.session)
+        let old = AccountSettings(showNSFW: true, email: "me@example.com", discussionLanguages: [37, 0])
+        var new = old
+        new.blurNSFW = false
+        new.defaultSort = .top(.month)
+        new.discussionLanguages = [0, 37]  // same set, other order: not a change
+
+        try await client.saveAccountSettings(new, from: old)
+
+        let request = try #require(FakeServer.requests(on: host).first)
+        #expect(request.method == "PUT")
+        #expect(request.url.path() == "/api/v3/user/save_user_settings")
+        let sent = try body(request)
+        #expect(Set(sent.keys) == ["blur_nsfw", "default_sort_type"])
+        #expect(sent["blur_nsfw"] as? Bool == false)
+        #expect(sent["default_sort_type"] as? String == "TopMonth")
+    }
+
+    @Test func savesOnlyWhatChangedV4() async throws {
+        let host = "settings-save.v4.test"
+        FakeServer.respond(on: host, json: Data("{}".utf8))
+        let client = LemmyV4Client(host: host, token: "t", session: FakeServer.session)
+        let old = AccountSettings(defaultSort: .top(.day), privateMessagesEnabled: true, hidePostsWithMedia: false)
+        var new = old
+        new.defaultSort = .hot
+        new.privateMessagesEnabled = false
+        new.email = "  new@example.com "
+        new.discussionLanguages = [37]
+
+        try await client.saveAccountSettings(new, from: old)
+
+        let request = try #require(FakeServer.requests(on: host).first)
+        #expect(request.url.path() == "/api/v4/account/settings/save")
+        let sent = try body(request)
+        #expect(Set(sent.keys) == [
+            "default_post_sort_type", "default_post_time_range_seconds",
+            "private_messages_enabled", "email", "discussion_languages",
+        ])
+        #expect(sent["default_post_sort_type"] as? String == "hot")
+        // Leaving Top clears its time range.
+        #expect(sent["default_post_time_range_seconds"] as? Int == 0)
+        #expect(sent["email"] as? String == "new@example.com")
+        #expect(sent["discussion_languages"] as? [Int] == [37])
+    }
+
+    @Test func nothingChangedSendsNothing() async throws {
+        let host = "settings-none.v3.test"
+        FakeServer.respond(on: host, json: Data("{}".utf8))
+        let client = LemmyV3Client(host: host, token: "t", session: FakeServer.session)
+        var settings = AccountSettings(email: "a@b.c")
+        let old = settings
+        settings.email = " a@b.c "
+        try await client.saveAccountSettings(settings, from: old)
+        #expect(FakeServer.requests(on: host).isEmpty)
+    }
+
+    @Test func needSignIn() async {
+        let client = LemmyV4Client(host: "settings-guest.test", session: FakeServer.session)
+        await #expect(throws: LemmyError.notLoggedIn) { try await client.accountSettings() }
+        #expect(FakeServer.requests(on: "settings-guest.test").isEmpty)
+    }
+}
+
+@Suite("NSFW policy")
+struct NSFWPolicyTests {
+    private func post(nsfw: Bool, community: Int, communityNSFW: Bool = false) -> Post {
+        Post(
+            id: community * 10, title: "t", published: .now, isNSFW: nsfw,
+            creator: Person(id: 1, name: "a"),
+            community: Community(id: community, name: "c\(community)", title: "C", isNSFW: communityNSFW)
+        )
+    }
+
+    @Test func joinedOnlyOnTheFrontPage() {
+        let policy = NSFWPolicy(accountShowsNSFW: true, feedMode: .joinedOnly, joinedCommunityIDs: [1])
+        #expect(policy.allows(post(nsfw: true, community: 1), in: .frontPage))
+        #expect(!policy.allows(post(nsfw: true, community: 2), in: .frontPage))
+        // A community marked NSFW counts, even if the post itself is not marked.
+        #expect(!policy.allows(post(nsfw: false, community: 3, communityNSFW: true), in: .frontPage))
+        #expect(policy.allows(post(nsfw: false, community: 2), in: .frontPage))
+        // A community you opened shows everything.
+        #expect(policy.allows(post(nsfw: true, community: 2), in: .chosen))
+    }
+
+    @Test func hideAndShow() {
+        let hide = NSFWPolicy(accountShowsNSFW: true, feedMode: .hide, joinedCommunityIDs: [1])
+        #expect(!hide.allows(post(nsfw: true, community: 1), in: .frontPage))
+        #expect(!hide.allows(post(nsfw: true, community: 1), in: .chosen))
+        #expect(hide.allows(post(nsfw: false, community: 1), in: .chosen))
+
+        let show = NSFWPolicy(accountShowsNSFW: true, feedMode: .show)
+        #expect(show.allows(post(nsfw: true, community: 2), in: .frontPage))
+
+        // When the account hides NSFW the instance already leaves it out; nothing to add.
+        let accountOff = NSFWPolicy(accountShowsNSFW: false, feedMode: .hide)
+        #expect(accountOff.allows(post(nsfw: true, community: 2), in: .frontPage))
+    }
+
+    @Test func blur() {
+        let joined = post(nsfw: true, community: 1)
+        let other = post(nsfw: true, community: 2)
+        var policy = NSFWPolicy(accountShowsNSFW: true, blur: true, joinedCommunityIDs: [1])
+        #expect(policy.blurs(joined))
+        #expect(policy.blurs(other))
+        #expect(!policy.blurs(post(nsfw: false, community: 2)))
+
+        policy.clearInJoined = true
+        #expect(!policy.blurs(joined))
+        #expect(policy.blurs(other))
+
+        policy.blur = false
+        #expect(!policy.blurs(other))
+        #expect(NSFWPolicy.signedOut.blurs(other))
+    }
+}

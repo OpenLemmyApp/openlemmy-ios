@@ -66,6 +66,13 @@ struct SettingsMenu: View {
                     }
                 }
                 Section {
+                    if isSignedIn {
+                        NavigationLink {
+                            AccountPreferencesView()
+                        } label: {
+                            Label("Content and account", systemImage: "slider.horizontal.3")
+                        }
+                    }
                     NavigationLink {
                         AccountSettingsView()
                     } label: {

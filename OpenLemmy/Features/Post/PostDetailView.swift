@@ -211,7 +211,7 @@ struct PostDetailView: View {
         List {
             PostCard(
                 post: model.post,
-                blurNSFW: app.blurNSFW,
+                blurNSFW: app.nsfw.blurs(model.post),
                 showsBody: true,
                 onVote: { vote in if app.requireSignIn() { Task { await model.vote(vote, using: app.client) } } },
                 onSave: { if app.requireSignIn() { Task { await model.toggleSave(using: app.client) } } }

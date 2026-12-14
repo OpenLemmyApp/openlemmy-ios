@@ -4,6 +4,11 @@ Work that is not about covering a Lemmy endpoint (that list is in `API_COVERAGE.
 
 ## NSFW content: who sees it, and where
 
+**Done 2026-12-15** (Settings → Content and account). The app's choices are kept per account
+on the device; "Show NSFW" and "Blur" are the account's own switches. Hide also clears
+community pages in the app; search and profiles keep everything, blurred. Feeds reload by
+themselves when a choice changes and once the account (with its follows) has loaded.
+
 Raised 2026-12-14 after a first week on a real phone. The account has "show NSFW" on, so
 NSFW posts from communities the user never joined land in the All and Local feeds. Reddit
 only shows NSFW in the home feed from subreddits you joined. Adult content has a large

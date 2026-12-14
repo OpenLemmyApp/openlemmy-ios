@@ -37,6 +37,8 @@ final class AppModel {
         self.tokens = tokens
         self.defaults = defaults
         self.accounts = AccountList.load(from: defaults)
+        self.nsfwPrefsByAccount = NSFWPrefs.load(from: defaults)
+        FeedModel.nsfwPolicySource = { [weak self] in self?.nsfw ?? .signedOut }
     }
 
     var activeAccount: Account? { accounts.active }
@@ -152,6 +154,8 @@ final class AppModel {
         }
         try? tokens.setToken(nil, for: account.id)
         ErasedComments.forget(accountID: account.id, in: defaults)
+        nsfwPrefsByAccount[account.id] = nil
+        NSFWPrefs.save(nsfwPrefsByAccount, to: defaults)
         let wasActive = account.id == activeAccount?.id
         accounts.remove(id: account.id)
         accounts.save(to: defaults)
@@ -170,6 +174,8 @@ final class AppModel {
         guard let account = activeAccount, let client else { throw LemmyError.notLoggedIn }
         try await client.deleteAccount(password: password, deleteContent: deleteContent)
         try? tokens.setToken(nil, for: account.id)
+        nsfwPrefsByAccount[account.id] = nil
+        NSFWPrefs.save(nsfwPrefsByAccount, to: defaults)
         accounts.remove(id: account.id)
         accounts.save(to: defaults)
         if let next = accounts.active {
@@ -278,8 +284,52 @@ final class AppModel {
 
     // MARK: Content preferences
 
-    /// Blur NSFW media unless the signed-in user turned blurring off on their instance.
-    var blurNSFW: Bool { me?.blurNSFW ?? true }
+    /// The app's own NSFW choices, per account on this device.
+    private var nsfwPrefsByAccount: [String: NSFWPrefs]
+
+    var nsfwPrefs: NSFWPrefs {
+        guard let id = activeAccount?.id else { return NSFWPrefs() }
+        return nsfwPrefsByAccount[id] ?? NSFWPrefs()
+    }
+
+    func setNSFWPrefs(_ prefs: NSFWPrefs) {
+        guard let id = activeAccount?.id else { return }
+        nsfwPrefsByAccount[id] = prefs
+        NSFWPrefs.save(nsfwPrefsByAccount, to: defaults)
+    }
+
+    /// What feeds leave out and what starts blurred: the account's switches on the
+    /// instance plus the app's finer choices.
+    var nsfw: NSFWPolicy {
+        guard let account = activeAccount, !account.isGuest else { return .signedOut }
+        let prefs = nsfwPrefs
+        guard let me else {
+            // Until the account has loaded its follows are unknown, so leave out what
+            // might not belong rather than show it for a moment.
+            return NSFWPolicy(accountShowsNSFW: true, feedMode: prefs.feedMode == .show ? .show : .hide)
+        }
+        return NSFWPolicy(
+            accountShowsNSFW: me.showNSFW, feedMode: prefs.feedMode, blur: me.blurNSFW,
+            clearInJoined: prefs.clearInJoined, joinedCommunityIDs: Set(me.follows.map(\.id))
+        )
+    }
+
+    /// Goes up when a setting changes what the instance sends, so feeds load again.
+    private(set) var feedSettingsVersion = 0
+
+    /// Changes when feeds have to load again to follow the settings: the account loaded,
+    /// or an NSFW or account setting changed. Joining a community does not count.
+    var feedFilterKey: String {
+        let policy = nsfw
+        return "\(me != nil)|\(policy.accountShowsNSFW)|\(policy.feedMode)|\(feedSettingsVersion)"
+    }
+
+    /// Takes in settings saved on the instance, so the app follows them at once.
+    func accountSettingsSaved(_ settings: AccountSettings, reloadFeeds: Bool) {
+        me?.showNSFW = settings.showNSFW
+        me?.blurNSFW = settings.blurNSFW
+        if reloadFeeds { feedSettingsVersion += 1 }
+    }
 
     // MARK: Custom emojis
 

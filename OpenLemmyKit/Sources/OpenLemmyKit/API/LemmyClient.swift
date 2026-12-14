@@ -94,6 +94,10 @@ public protocol LemmyClient: Sendable {
     func savedComments(cursor: String?) async throws -> Page<Comment>
     /// Changes the signed-in user's display name and bio. An empty string clears the field.
     func saveProfile(displayName: String, bio: String) async throws
+    /// Your settings stored on the instance, and the languages you can choose from.
+    func accountSettings() async throws -> AccountSettingsInfo
+    /// Saves what differs between `old` and `new`, and nothing else.
+    func saveAccountSettings(_ new: AccountSettings, from old: AccountSettings) async throws
     func setProfileImage(_ kind: ProfileImageKind, data: Data, filename: String, mimeType: String) async throws
     func removeProfileImage(_ kind: ProfileImageKind) async throws
 
