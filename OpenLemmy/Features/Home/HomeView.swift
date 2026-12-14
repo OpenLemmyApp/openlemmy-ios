@@ -18,7 +18,7 @@ struct HomeView: View {
                 FeedControls(feed: home.feed, listings: availableListings)
             }
             .toolbar(.hidden, for: .navigationBar)
-            .safeAreaPadding(.top, Self.headerHeight)
+            .contentMargins(.top, Self.headerHeight, for: .scrollContent)
             .onScrollGeometryChange(for: CGFloat.self) { geometry in
                 geometry.contentOffset.y + geometry.contentInsets.top
             } action: { _, offset in
@@ -47,11 +47,9 @@ struct HomeView: View {
         #endif
         .task(id: app.sessionID) {
             home.path = []
-            if app.activeAccount?.isGuest == false {
-                home.feed.listing = .subscribed
-            } else if home.feed.listing == .subscribed {
-                home.feed.listing = .all
-            }
+            // Open on All, like other social apps: Subscribed is empty for a new account.
+            // Subscribed stays one tap away in the feed menu.
+            home.feed.listing = .all
             await home.feed.reload(using: app.client)
         }
     }

@@ -63,6 +63,7 @@ struct MainTabView: View {
                     YouView()
                 }
             }
+            .minimizesTabBarOnScroll()
 
             if home.isMenuOpen {
                 Color.black.opacity(0.35)
@@ -124,6 +125,19 @@ struct ComingSoonView: View {
         NavigationStack {
             ContentUnavailableView(title, systemImage: systemImage, description: Text("Coming soon."))
                 .navigationTitle(title)
+        }
+    }
+}
+
+private extension View {
+    /// On iOS 26 the tab bar shrinks to a small glass button while reading down, and
+    /// comes back when scrolling up, as in other apps. Earlier versions keep it as it is.
+    @ViewBuilder
+    func minimizesTabBarOnScroll() -> some View {
+        if #available(iOS 26.0, *) {
+            tabBarMinimizeBehavior(.onScrollDown)
+        } else {
+            self
         }
     }
 }
