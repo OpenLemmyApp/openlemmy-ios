@@ -69,7 +69,7 @@ struct DeletedContentView: View {
                 .font(.headline)
                 .foregroundStyle(post.isErased ? .secondary : .primary)
                 .lineLimit(2)
-            Text(verbatim: "c/\(post.community.name) · \(post.published.shortAge)")
+            Text(verbatim: "c/\(post.community.fullName) · \(post.published.shortAge)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             actions(isErased: post.isErased, isBusy: model.busy.contains(post.id)) {
@@ -95,7 +95,8 @@ struct DeletedContentView: View {
                 .italic(isHidden && !comment.isErased)
                 .foregroundStyle(comment.isErased || isHidden ? .secondary : .primary)
                 .lineLimit(3)
-            Text(verbatim: [comment.context?.postTitle, comment.published.shortAge].compactMap { $0 }.joined(separator: " · "))
+            Text(verbatim: [comment.context?.postTitle, comment.context?.community.map { "c/\($0.fullName)" }, comment.published.shortAge]
+                .compactMap { $0 }.joined(separator: " · "))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
