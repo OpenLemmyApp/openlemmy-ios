@@ -53,3 +53,73 @@ Possible approaches, cheapest first:
 
 All of it keeps the NSFW blur: the video does not load until the blur is lifted, and it
 starts muted.
+
+## Privacy: separate identities and Tor
+
+Decided 2026-12-14, after testing delete and erase on a real account.
+
+**Why this matters.** On Lemmy you cannot wipe your footprint. Deleting is a soft delete:
+the server keeps the post or comment, and the app's "Delete and erase" can only overwrite
+the text with "[deleted]" — the empty item, its date, its community and your name on it
+stay. Other instances keep their own federated copies and may never apply the edit. Votes
+are visible to admins (and on some versions to moderators). Only an admin can purge, and
+deleting the account purges only on your home instance. So the one thing that really
+protects someone is not tying the account to them in the first place: a name that says
+nothing about them, and a connection that does not reveal where they are.
+
+Not everyone needs this (a real name is fine for many people), but some users will, and
+both features must be there from the first screen, not added after an account exists.
+
+### Random username generator (sign up)
+
+Comes with sign up (`user/register`, still ⬜ in `API_COVERAGE.md`).
+
+- A "Generate" button next to the username field, and a fresh suggestion already filled in
+  when the user picks "Private account" at the start of sign up.
+- Made on the device with the system's secure random generator; nothing is sent anywhere
+  until the user submits.
+- Style: two common words plus digits (e.g. `quiet_harbor_482`) from a word list bundled
+  with the app, so every user draws from the same list and the name says nothing about
+  their language or location. Optional plain random letters and digits.
+- Follows Lemmy's rules: letters, digits and `_`, at least 3 characters, no longer than
+  the instance allows (read `actor_name_max_length` from the site info; default 20).
+- If the server answers that the name is taken, generate a new one and say so.
+- A different name for every instance by default; warn when the user reuses one.
+- The same screen suggests leaving display name, avatar, bio and email empty where the
+  instance allows it, and explains why (an email address is the usual link back to a
+  person).
+
+### "Connect over Tor" switch
+
+- **Available from the very first launch**, on the welcome screen before any instance is
+  contacted (the instance list and site info are requests too). It can also be changed
+  later in settings; changing it closes every open connection.
+- **Everything goes through Tor, or nothing goes out.** The app must fail closed: if Tor
+  is not connected yet, requests wait or fail with a clear message; they never fall back
+  to a direct connection.
+- **How:** run Tor inside the app (Arti, the Rust Tor client, or Tor.framework as Onion
+  Browser does; both licences fit GPL-3) and send traffic through its local SOCKS5 proxy
+  with `URLSessionConfiguration.proxyConfigurations` (iOS 17+). Host names are resolved by
+  Tor, not by the phone, so there are no DNS leaks. Connect to an instance's `.onion`
+  address when it publishes one.
+- **Every request has to use that one session.** Today the API already goes through
+  `HTTPClient.makeSession()`, but images load with SwiftUI's `AsyncImage`
+  (`URLSession.shared`), which would bypass Tor. Before shipping the switch:
+  - replace `AsyncImage` with an image loader that uses the app's session (it is needed
+    anyway for caching);
+  - image uploads, link previews, video and any third-party host (imgur, redgifs) go
+    through the same session;
+  - links opened from posts leave the app (Safari does not use the app's Tor). With Tor on,
+    ask first and say the link will open without Tor, or offer to copy it instead.
+- **Proving it works** (part of the feature, not an afterthought):
+  - a "Check connection" button that asks `check.torproject.org/api/ip` through the
+    session and shows `IsTor: true` and the exit address;
+  - a kit test that fails if any code builds a `URLSession` outside the one factory, plus
+    a check that the app has no `AsyncImage` / `URLSession.shared` left;
+  - a debug-only network log that marks every request as Tor or direct, checked by hand on
+    a phone with Tor on while scrolling feeds, opening images, posting, uploading and
+    signing in;
+  - with Tor on and Tor stopped on purpose, nothing loads (fail closed).
+- **Known costs to explain in the app:** the first connection takes several seconds, and
+  some instances block or challenge Tor exits (Cloudflare). Show that as its own error, not
+  as "instance down", and suggest an instance that accepts Tor.
