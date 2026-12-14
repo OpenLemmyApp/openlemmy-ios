@@ -11,7 +11,8 @@ struct PostCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            PostHeader(post: post, onSave: onSave)
+            // On the post's own page its toolbar already offers edit and delete.
+            PostHeader(post: post, onSave: onSave, offersOwnerActions: !showsBody)
 
             Text(post.title)
                 .font(.headline)
@@ -52,6 +53,7 @@ struct PostHeader: View {
     @Environment(\.shownCommunityID) private var shownCommunityID
     let post: Post
     var onSave: (() -> Void)?
+    var offersOwnerActions = true
 
     /// On the community's own page the name leads nowhere new.
     private var opensCommunity: Bool { shownCommunityID != post.community.id }
@@ -101,7 +103,7 @@ struct PostHeader: View {
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 0)
-            PostMenu(post: post, onSave: onSave)
+            PostMenu(post: post, onSave: onSave, offersOwnerActions: offersOwnerActions)
         }
     }
 }

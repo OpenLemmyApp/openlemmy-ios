@@ -56,23 +56,40 @@ final class FeedModel {
         isLoading = true
         defer { if started == generation { isLoading = false } }
         do {
-            let page = if let loader {
-                try await loader(client, cursor)
-            } else {
-                try await client.posts(PostQuery(listing: listing, sort: sort, community: community, cursor: cursor))
+            var page = try await fetch(using: client)
+            // Lemmy still lists posts you deleted, to you alone, so you could restore them.
+            // They are gone for everyone else, so leave them out here too.
+            var visible = page.items.filter { !$0.isDeleted }
+            // A page of nothing but deleted posts would leave nothing to scroll to, and
+            // so nothing to ask for the next page. Fetch on, a few pages at most.
+            var extraPages = 0
+            while visible.isEmpty, !page.items.isEmpty, let next = page.nextCursor, extraPages < 3 {
+                guard started == generation else { return }
+                cursor = next
+                page = try await fetch(using: client)
+                visible = page.items.filter { !$0.isDeleted }
+                extraPages += 1
             }
             guard started == generation else { return }
             if replacing {
-                posts = page.items
+                posts = visible
             } else {
                 let known = Set(posts.map(\.id))
-                posts.append(contentsOf: page.items.filter { !known.contains($0.id) })
+                posts.append(contentsOf: visible.filter { !known.contains($0.id) })
             }
             cursor = page.nextCursor
             reachedEnd = page.nextCursor == nil || page.items.isEmpty
         } catch {
             guard started == generation else { return }
             self.error = error.localizedDescription
+        }
+    }
+
+    private func fetch(using client: any LemmyClient) async throws -> Page<Post> {
+        if let loader {
+            try await loader(client, cursor)
+        } else {
+            try await client.posts(PostQuery(listing: listing, sort: sort, community: community, cursor: cursor))
         }
     }
 
