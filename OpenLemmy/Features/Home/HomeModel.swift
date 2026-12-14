@@ -46,6 +46,11 @@ final class HomeModel {
 
     /// The last post changed in a detail view, so other lists can pick up the new state.
     private(set) var updatedPost: Post?
+    /// Goes up when something is restored from Recently deleted, so your profile reloads
+    /// (restored items were left out of it while deleted).
+    private(set) var restoredContent = 0
+
+    func contentRestored() { restoredContent += 1 }
 
     func postChanged(_ post: Post) {
         feed.replace(post)

@@ -45,6 +45,7 @@ struct CommunityView: View {
             }
         }
         .listStyle(.plain)
+        .rowSheets()
         .environment(\.shownCommunityID, community.id)
         .ignoresSafeArea(.container, edges: .top)
         .topFade(after: 150)

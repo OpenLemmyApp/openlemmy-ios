@@ -1,0 +1,49 @@
+import SwiftUI
+import OpenLemmyKit
+
+/// A sheet that a list row asks for: editing your post, or reporting something.
+enum RowSheet: Identifiable {
+    case editPost(Post)
+    case report(ReportTarget)
+
+    var id: String {
+        switch self {
+        case let .editPost(post): "edit-\(post.id)"
+        case let .report(target): "report-\(target.id)"
+        }
+    }
+}
+
+extension EnvironmentValues {
+    /// Set by `rowSheets()` on a list. Rows use it instead of presenting a sheet themselves.
+    @Entry var presentRowSheet: ((RowSheet) -> Void)?
+}
+
+extension View {
+    /// Presents the sheets that rows of this list ask for.
+    ///
+    /// A sheet presented from inside a list row takes on that row's surroundings, and its
+    /// form then draws section footers as rows (seen with the post editor opened from a
+    /// card's "…" menu). Presented from the list itself, it looks as it should.
+    func rowSheets() -> some View {
+        modifier(RowSheetsModifier())
+    }
+}
+
+private struct RowSheetsModifier: ViewModifier {
+    @Environment(HomeModel.self) private var home
+    @State private var sheet: RowSheet?
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.presentRowSheet) { sheet = $0 }
+            .sheet(item: $sheet) { sheet in
+                switch sheet {
+                case let .editPost(post):
+                    PostComposer(editing: post) { saved in home.postChanged(saved) }
+                case let .report(target):
+                    ReportSheet(target: target)
+                }
+            }
+    }
+}

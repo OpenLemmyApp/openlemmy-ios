@@ -34,6 +34,7 @@
 		6F57FD085E64E15A6DFD6F44 /* EditProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16AAEE3E2AEBBBDF837EBF5E /* EditProfileView.swift */; };
 		743468F07E9884917554045C /* PostCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F190ACC0F16F108F3F622365 /* PostCard.swift */; };
 		7488F05342D1B23994D28736 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BDB2FD0897550265BDE4D4B /* LoginView.swift */; };
+		76449A4451E12D1058F9110B /* ErasedComments.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBA5E8F05D2BFCC60DCC191F /* ErasedComments.swift */; };
 		77C6EA1AED4DC3336E6F0A16 /* InboxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C355C5991115000F5EBBC49D /* InboxView.swift */; };
 		7E31B98BF3F21C76DFFB35C4 /* CommentComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FCE397FD8CEC50DCE2ABF38 /* CommentComposer.swift */; };
 		8A249DC60C2B2CC3786E1070 /* InstancePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D9A33547E6D08D5352E15C0 /* InstancePickerView.swift */; };
@@ -54,6 +55,7 @@
 		E8FCCC1BA9E4D4E4FF350C02 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D2A920DDF82E441E35798A6F /* Assets.xcassets */; };
 		EB5EC4F7AFC6F786BE84A1B4 /* DeleteChoices.swift in Sources */ = {isa = PBXBuildFile; fileRef = E554EE496869661B3CFC5E52 /* DeleteChoices.swift */; };
 		F44005B16D22A329714FAE02 /* PostComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB018792649A24FCE46523D4 /* PostComposer.swift */; };
+		FD8FD8F5362A7322B49CAE0B /* RowSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = E542B909CEB3CCEB6A93DD59 /* RowSheets.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -94,12 +96,14 @@
 		C530FBB1CFAA00BCEAD70C7E /* ReportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportSheet.swift; sourceTree = "<group>"; };
 		C9B08C4E7E47764D7190FCCB /* FeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedView.swift; sourceTree = "<group>"; };
 		CB925FB95F919E3C744EA9FD /* PostMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostMenu.swift; sourceTree = "<group>"; };
+		CBA5E8F05D2BFCC60DCC191F /* ErasedComments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErasedComments.swift; sourceTree = "<group>"; };
 		CBCC8CA042CDA9FFAB99BADD /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		D2A920DDF82E441E35798A6F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DA8EA3CA5BF0AB108638CECD /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 		DADB9C6FC17C90C314AD649A /* Glass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glass.swift; sourceTree = "<group>"; };
 		DB018792649A24FCE46523D4 /* PostComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostComposer.swift; sourceTree = "<group>"; };
 		DBB57049640D50DA7D30AE89 /* InboxModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxModel.swift; sourceTree = "<group>"; };
+		E542B909CEB3CCEB6A93DD59 /* RowSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RowSheets.swift; sourceTree = "<group>"; };
 		E554EE496869661B3CFC5E52 /* DeleteChoices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteChoices.swift; sourceTree = "<group>"; };
 		F190ACC0F16F108F3F622365 /* PostCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostCard.swift; sourceTree = "<group>"; };
 		F752AD2976ED2A6B93E70A17 /* MarkdownEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownEditor.swift; sourceTree = "<group>"; };
@@ -223,10 +227,12 @@
 				7B0FE61E26F74184C2E6E075 /* AvatarView.swift */,
 				A658BDA7457D426DBEA97C5C /* CommunityRow.swift */,
 				E554EE496869661B3CFC5E52 /* DeleteChoices.swift */,
+				CBA5E8F05D2BFCC60DCC191F /* ErasedComments.swift */,
 				4C666A8741619D3D562D2ED0 /* Formatting.swift */,
 				DADB9C6FC17C90C314AD649A /* Glass.swift */,
 				11E6B599108E1EC3204FF4A1 /* MarkdownView.swift */,
 				487F088FEFC4B6EFB8357DC4 /* MenuChip.swift */,
+				E542B909CEB3CCEB6A93DD59 /* RowSheets.swift */,
 				426BA348B2BDC9B8665148CF /* UnderlineTabBar.swift */,
 			);
 			path = Components;
@@ -390,6 +396,7 @@
 				EB5EC4F7AFC6F786BE84A1B4 /* DeleteChoices.swift in Sources */,
 				AD17F72828C54A620E1227FC /* DeletedContentView.swift in Sources */,
 				6F57FD085E64E15A6DFD6F44 /* EditProfileView.swift in Sources */,
+				76449A4451E12D1058F9110B /* ErasedComments.swift in Sources */,
 				BB7B63FCD98AA2D5A373667C /* ExploreCommunitiesView.swift in Sources */,
 				C38E5E06DE88DB3059DACAD3 /* FeedModel.swift in Sources */,
 				39D15635A223E08D041A704A /* FeedView.swift in Sources */,
@@ -416,6 +423,7 @@
 				52C728E0C2EE515F17C8C1BC /* ProfileModel.swift in Sources */,
 				329656B1ABC8047285247120 /* ProfileView.swift in Sources */,
 				0A5BB38CE0164B6D851475A0 /* ReportSheet.swift in Sources */,
+				FD8FD8F5362A7322B49CAE0B /* RowSheets.swift in Sources */,
 				C313C81550603AF8190B5FE3 /* SearchView.swift in Sources */,
 				DB1794EB7DACD520AE6365CD /* SettingsMenu.swift in Sources */,
 				B24BB3340A769B4889ED681F /* SideMenu.swift in Sources */,

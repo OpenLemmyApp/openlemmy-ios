@@ -10,7 +10,7 @@ struct PersonProfileView: View {
     @State private var blocking: BlockTarget?
     @State private var error: String?
 
-    private var isMe: Bool { person.id == app.me?.person.id }
+    private var isMe: Bool { app.isMe(person) }
 
     var body: some View {
         ProfileView(personID: person.id, isMe: isMe, person: person) {

@@ -151,6 +151,7 @@ final class AppModel {
             try? await client.logout()
         }
         try? tokens.setToken(nil, for: account.id)
+        ErasedComments.forget(accountID: account.id, in: defaults)
         let wasActive = account.id == activeAccount?.id
         accounts.remove(id: account.id)
         accounts.save(to: defaults)
@@ -206,8 +207,15 @@ final class AppModel {
         me?.blockedPersonIDs.contains(person.id) ?? false
     }
 
+    /// Your person id. Known from the saved account before the session has loaded, so your
+    /// own posts never offer "Report" or "Block" in the first seconds after launch.
+    var myPersonID: Int? {
+        guard let account = activeAccount, !account.isGuest else { return nil }
+        return me?.person.id ?? account.personID
+    }
+
     func isMe(_ person: Person) -> Bool {
-        me?.person.id == person.id
+        myPersonID == person.id
     }
 
     func block(_ person: Person) async throws {

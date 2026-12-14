@@ -40,6 +40,8 @@ final class ProfileModel {
             async let firstPosts: Void = posts.reload(using: client)
             profile = try await fresh
             await firstPosts
+            // Comments load on first view of their tab; after that they reload with the rest.
+            if comments.hasLoaded { await comments.reload(using: client) }
         } catch {
             self.error = error.localizedDescription
         }

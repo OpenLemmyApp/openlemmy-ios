@@ -11,8 +11,10 @@ struct PostMenu: View {
 
     @Environment(AppModel.self) private var app
     @Environment(HomeModel.self) private var home
+    @Environment(\.presentRowSheet) private var presentRowSheet
     @State private var editing: Post?
     @State private var isConfirmingDelete = false
+    @State private var isDeleting = false
     @AppStorage(DeleteChoices.alwaysEraseKey) private var alwaysErase = false
     @State private var reporting: ReportTarget?
     @State private var blocking: BlockTarget?
@@ -34,13 +36,13 @@ struct PostMenu: View {
             }
             if isMine, offersOwnerActions, !post.isDeleted {
                 Divider()
-                Button("Edit post", systemImage: "pencil") { editing = post }
+                Button("Edit post", systemImage: "pencil") { show(.editPost(post)) }
                 Button("Delete post", systemImage: "trash", role: .destructive) { isConfirmingDelete = true }
             }
             if !isMine {
                 Divider()
                 Button("Report", systemImage: "flag", role: .destructive) {
-                    if app.requireSignIn() { reporting = .post(post) }
+                    if app.requireSignIn() { show(.report(.post(post))) }
                 }
                 Button("Block u/\(post.creator.name)", systemImage: "person.slash", role: .destructive) {
                     if app.requireSignIn() { blocking = .person(post.creator) }
@@ -50,12 +52,20 @@ struct PostMenu: View {
                 }
             }
         } label: {
-            Image(systemName: "ellipsis")
-                .font(.body.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .frame(width: 36, height: 30)
-                .contentShape(Rectangle())
+            Group {
+                if isDeleting {
+                    // Erasing takes two requests; show that something is happening.
+                    ProgressView().controlSize(.small)
+                } else {
+                    Image(systemName: "ellipsis")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(width: 36, height: 30)
+            .contentShape(Rectangle())
         }
+        .disabled(isDeleting)
         .buttonStyle(.borderless)
         .tint(.secondary)
         .accessibilityLabel("More actions")
@@ -77,8 +87,19 @@ struct PostMenu: View {
         }
     }
 
+    /// From the list when it offers that (see `rowSheets()`), else from here.
+    private func show(_ sheet: RowSheet) {
+        if let presentRowSheet { return presentRowSheet(sheet) }
+        switch sheet {
+        case let .editPost(post): editing = post
+        case let .report(target): reporting = target
+        }
+    }
+
     private func delete(erase: Bool) {
+        isDeleting = true
         Task {
+            defer { isDeleting = false }
             do {
                 guard let client = app.client else { return }
                 let deleted = erase ? try await client.erasePost(post) : try await client.deletePost(id: post.id, true)

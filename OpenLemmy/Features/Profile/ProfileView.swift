@@ -45,6 +45,7 @@ struct ProfileView<TopBar: View>: View {
             }
         }
         .listStyle(.plain)
+        .rowSheets()
         .ignoresSafeArea(.container, edges: .top)
         .topFade(after: 160)
         .overlay(alignment: .top) { topBar().padding(.horizontal, 16) }

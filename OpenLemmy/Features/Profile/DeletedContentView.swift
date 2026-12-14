@@ -15,6 +15,8 @@ struct DeletedContentView: View {
     @State private var model = DeletedContentModel()
     @State private var erasingPost: Post?
     @State private var erasingComment: Comment?
+    @State private var restoringErasedPost: Post?
+    @State private var restoringErasedComment: Comment?
     @State private var error: String?
 
     var body: some View {
@@ -28,7 +30,7 @@ struct DeletedContentView: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } footer: {
-                Text("Deleted posts and comments are hidden from everyone but you. Restore brings one back. Erase replaces its text with “\(Erased.placeholder)” for good.")
+                Text("Deleted posts and comments are hidden from everyone but you. Restore brings one back. Erase replaces its text with “\(Erased.placeholder)”: the old text is gone for good, but the empty post or comment can still be restored.")
             }
 
             switch kind {
@@ -42,17 +44,27 @@ struct DeletedContentView: View {
         }
         .navigationTitle("Recently deleted")
         .navigationBarTitleDisplayMode(.inline)
-        .task { await model.loadIfNeeded(personID: app.me?.person.id, using: app.client) }
-        .refreshable { await model.reload(personID: app.me?.person.id, using: app.client) }
+        .task { await model.loadIfNeeded(personID: app.myPersonID, accountID: app.activeAccount?.id, using: app.client) }
+        .refreshable { await model.reload(personID: app.myPersonID, accountID: app.activeAccount?.id, using: app.client) }
         .confirmationDialog("Erase this post for good?", isPresented: present($erasingPost), titleVisibility: .visible, presenting: erasingPost) { post in
             Button("Erase", role: .destructive) { run { try await model.erase(post, using: app.client) } }
         } message: { _ in
-            Text("Its title, text and link are replaced, here and on other instances that follow the change. This can't be undone. Images you uploaded stay on the server.")
+            Text("Its title, text and link are replaced, here and on other instances that follow the change. The old text can't be brought back. Images you uploaded stay on the server.")
         }
         .confirmationDialog("Erase this comment for good?", isPresented: present($erasingComment), titleVisibility: .visible, presenting: erasingComment) { comment in
-            Button("Erase", role: .destructive) { run { try await model.erase(comment, using: app.client) } }
+            Button("Erase", role: .destructive) { run { try await model.erase(comment, accountID: app.activeAccount?.id, using: app.client) } }
         } message: { _ in
-            Text("Its text is replaced, here and on other instances that follow the change. This can't be undone.")
+            Text("Its text is replaced, here and on other instances that follow the change. The old text can't be brought back.")
+        }
+        .confirmationDialog("Restore the erased post?", isPresented: present($restoringErasedPost), titleVisibility: .visible, presenting: restoringErasedPost) { post in
+            Button("Restore") { restore(post) }
+        } message: { _ in
+            Text("It comes back visible to everyone, titled “\(Erased.placeholder)” with no text. You can edit it afterwards. The old text can't be brought back.")
+        }
+        .confirmationDialog("Restore the erased comment?", isPresented: present($restoringErasedComment), titleVisibility: .visible, presenting: restoringErasedComment) { comment in
+            Button("Restore") { restore(comment) }
+        } message: { _ in
+            Text("It comes back visible to everyone, reading “\(Erased.placeholder)”. You can edit it afterwards. The old text can't be brought back.")
         }
         .alert("Something went wrong", isPresented: present($error)) {
             Button("OK", role: .cancel) {}
@@ -72,11 +84,8 @@ struct DeletedContentView: View {
             Text(verbatim: "c/\(post.community.fullName) · \(post.published.shortAge)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            actions(isErased: post.isErased, erasedNote: "Text erased. The empty post stays on the server, deleted; only “\(Erased.placeholder)” is left.", isBusy: model.busy.contains(post.id)) {
-                run {
-                    let restored = try await model.restore(post, using: app.client)
-                    home.postChanged(restored)
-                }
+            actions(isErased: post.isErased, erasedNote: "Text erased: only “\(Erased.placeholder)” is left. Restoring brings the empty post back.", isBusy: model.busy.contains(post.id)) {
+                if post.isErased { restoringErasedPost = post } else { restore(post) }
             } onErase: {
                 erasingPost = post
             }
@@ -87,21 +96,22 @@ struct DeletedContentView: View {
     private func commentRow(_ comment: Comment) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             // Lemmy keeps a deleted comment's text but does not send it, even to its author.
+            let isErased = model.isErased(comment)
             let isHidden = comment.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            Text(comment.isErased ? Erased.placeholder
+            Text(isErased ? Erased.placeholder
                  : isHidden ? String(localized: "The server hides the text while it's deleted")
                  : comment.content.markdownPreview)
                 .font(.subheadline)
-                .italic(isHidden && !comment.isErased)
-                .foregroundStyle(comment.isErased || isHidden ? .secondary : .primary)
+                .italic(isHidden && !isErased)
+                .foregroundStyle(isErased || isHidden ? .secondary : .primary)
                 .lineLimit(3)
             Text(verbatim: [comment.context?.postTitle, comment.context?.community.map { "c/\($0.fullName)" }, comment.published.shortAge]
                 .compactMap { $0 }.joined(separator: " · "))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
-            actions(isErased: comment.isErased, erasedNote: "Text erased. The empty comment stays on the server, deleted; only “\(Erased.placeholder)” is left.", isBusy: model.busy.contains(comment.id)) {
-                run { try await model.restore(comment, using: app.client) }
+            actions(isErased: isErased, erasedNote: "Text erased: only “\(Erased.placeholder)” is left. Restoring brings the empty comment back.", isBusy: model.busy.contains(comment.id)) {
+                if isErased { restoringErasedComment = comment } else { restore(comment) }
             } onErase: {
                 erasingComment = comment
             }
@@ -113,20 +123,25 @@ struct DeletedContentView: View {
     private func actions(isErased: Bool, erasedNote: LocalizedStringKey, isBusy: Bool, onRestore: @escaping () -> Void, onErase: @escaping () -> Void) -> some View {
         if isBusy {
             ProgressView()
-        } else if isErased {
-            Label(erasedNote, systemImage: "eraser")
-                .font(.caption)
-                .foregroundStyle(.secondary)
         } else {
-            HStack(spacing: 8) {
-                Button("Restore", systemImage: "arrow.uturn.backward", action: onRestore)
-                    .buttonStyle(.bordered)
-                Button("Erase", systemImage: "trash.slash", role: .destructive, action: onErase)
-                    .buttonStyle(.bordered)
-                    .tint(.red)
+            VStack(alignment: .leading, spacing: 8) {
+                if isErased {
+                    Label(erasedNote, systemImage: "eraser")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                HStack(spacing: 8) {
+                    Button("Restore", systemImage: "arrow.uturn.backward", action: onRestore)
+                        .buttonStyle(.bordered)
+                    if !isErased {
+                        Button("Erase", systemImage: "trash.slash", role: .destructive, action: onErase)
+                            .buttonStyle(.bordered)
+                            .tint(.red)
+                    }
+                }
+                .controlSize(.small)
+                .buttonBorderShape(.capsule)
             }
-            .controlSize(.small)
-            .buttonBorderShape(.capsule)
         }
     }
 
@@ -139,7 +154,7 @@ struct DeletedContentView: View {
             Text(failure).font(.footnote).foregroundStyle(.secondary)
         } else if !model.isFinished {
             Button("Look further back") {
-                Task { await model.loadMore(personID: app.me?.person.id, using: app.client) }
+                Task { await model.loadMore(personID: app.myPersonID, using: app.client) }
             }
         } else if isEmpty {
             ContentUnavailableView(
@@ -151,6 +166,21 @@ struct DeletedContentView: View {
     }
 
     // MARK: Helpers
+
+    private func restore(_ post: Post) {
+        run {
+            let restored = try await model.restore(post, using: app.client)
+            home.postChanged(restored)
+            home.contentRestored()
+        }
+    }
+
+    private func restore(_ comment: Comment) {
+        run {
+            try await model.restore(comment, accountID: app.activeAccount?.id, using: app.client)
+            home.contentRestored()
+        }
+    }
 
     private func run(_ action: @escaping () async throws -> Void) {
         Task {
@@ -174,6 +204,8 @@ final class DeletedContentModel {
     private(set) var isFinished = false
     private(set) var error: String?
     private(set) var busy: Set<Int> = []
+    /// Comments this device erased (Lemmy does not say; see `ErasedComments`).
+    private(set) var erasedCommentIDs: Set<Int> = []
     private var postCursor: String?
     private var commentCursor: String?
     private var postsDone = false
@@ -184,12 +216,17 @@ final class DeletedContentModel {
     /// keeps the deleted ones. A batch stops after this many pages.
     private static let pagesPerBatch = 10
 
-    func loadIfNeeded(personID: Int?, using client: (any LemmyClient)?) async {
-        guard !hasLoaded else { return }
-        await reload(personID: personID, using: client)
+    func isErased(_ comment: Comment) -> Bool {
+        comment.isErased || erasedCommentIDs.contains(comment.id)
     }
 
-    func reload(personID: Int?, using client: (any LemmyClient)?) async {
+    func loadIfNeeded(personID: Int?, accountID: String?, using client: (any LemmyClient)?) async {
+        guard !hasLoaded else { return }
+        await reload(personID: personID, accountID: accountID, using: client)
+    }
+
+    func reload(personID: Int?, accountID: String?, using client: (any LemmyClient)?) async {
+        erasedCommentIDs = ErasedComments.ids(for: accountID)
         posts = []
         comments = []
         postCursor = nil
@@ -240,12 +277,15 @@ final class DeletedContentModel {
         return restored
     }
 
-    func restore(_ comment: Comment, using client: (any LemmyClient)?) async throws {
+    func restore(_ comment: Comment, accountID: String?, using client: (any LemmyClient)?) async throws {
         guard let client else { throw LemmyError.notLoggedIn }
         busy.insert(comment.id)
         defer { busy.remove(comment.id) }
         _ = try await client.deleteComment(id: comment.id, false)
         comments.removeAll { $0.id == comment.id }
+        // Once it is back it shows its own text again ("[deleted]" or whatever it is edited to).
+        ErasedComments.remove(comment.id, for: accountID)
+        erasedCommentIDs.remove(comment.id)
     }
 
     func erase(_ post: Post, using client: (any LemmyClient)?) async throws {
@@ -256,11 +296,13 @@ final class DeletedContentModel {
         if let index = posts.firstIndex(where: { $0.id == post.id }) { posts[index] = erased }
     }
 
-    func erase(_ comment: Comment, using client: (any LemmyClient)?) async throws {
+    func erase(_ comment: Comment, accountID: String?, using client: (any LemmyClient)?) async throws {
         guard let client else { throw LemmyError.notLoggedIn }
         busy.insert(comment.id)
         defer { busy.remove(comment.id) }
         let erased = try await client.eraseComment(comment)
+        ErasedComments.insert(comment.id, for: accountID)
+        erasedCommentIDs.insert(comment.id)
         if let index = comments.firstIndex(where: { $0.id == comment.id }) { comments[index] = erased }
     }
 }

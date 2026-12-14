@@ -4,6 +4,7 @@ import OpenLemmyKit
 /// The You tab: your own profile, with account switching and settings on top.
 struct YouView: View {
     @Environment(AppModel.self) private var app
+    @Environment(HomeModel.self) private var home
     @State private var path: [HomeRoute] = []
     @State private var isShowingAccounts = false
     @State private var isShowingSettings = false
@@ -11,7 +12,7 @@ struct YouView: View {
     @State private var isComposing = false
     @State private var reloadToken = 0
 
-    private var myID: Int? { app.me?.person.id ?? app.activeAccount?.personID }
+    private var myID: Int? { app.myPersonID }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -54,6 +55,7 @@ struct YouView: View {
             }
         }
         .onChange(of: app.sessionID) { path = [] }
+        .onChange(of: home.restoredContent) { reloadToken += 1 }
     }
 
     private var topBar: some View {

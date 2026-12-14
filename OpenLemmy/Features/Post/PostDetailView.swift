@@ -121,10 +121,21 @@ final class PostDetailModel {
         tree = collection.tree
     }
 
-    func delete(_ comment: Comment, erase: Bool, using client: (any LemmyClient)?) async {
+    /// Comments being deleted (erasing takes two requests, so it can take a moment).
+    private(set) var deleting: Set<Int> = []
+    private(set) var isDeletingPost = false
+
+    func delete(_ comment: Comment, erase: Bool, accountID: String?, using client: (any LemmyClient)?) async {
         guard let client, client.isAuthenticated else { return }
+        deleting.insert(comment.id)
+        defer { deleting.remove(comment.id) }
         do {
-            update(erase ? try await client.eraseComment(comment) : try await client.deleteComment(id: comment.id, true))
+            if erase {
+                update(try await client.eraseComment(comment))
+                ErasedComments.insert(comment.id, for: accountID)
+            } else {
+                update(try await client.deleteComment(id: comment.id, true))
+            }
         } catch {
             self.error = error.localizedDescription
         }
@@ -133,6 +144,8 @@ final class PostDetailModel {
     /// Returns true when the post was deleted.
     func deletePost(erase: Bool, using client: (any LemmyClient)?) async -> Bool {
         guard let client, client.isAuthenticated else { return false }
+        isDeletingPost = true
+        defer { isDeletingPost = false }
         do {
             post = erase ? try await client.erasePost(post) : try await client.deletePost(id: post.id, true)
             return true
@@ -193,9 +206,12 @@ struct PostDetailView: View {
                     canLoadReplies: !model.exhausted.contains(node.id),
                     isMine: isMine(node.comment.creator),
                     canReply: !model.post.isLocked,
+                    isDeleting: model.deleting.contains(node.id),
                     onReply: { if app.requireSignIn() { composer = .replyToComment(node.comment) } },
                     onEdit: { composer = .edit(node.comment) },
-                    onDelete: { erase in Task { await model.delete(node.comment, erase: erase, using: app.client) } },
+                    onDelete: { erase in
+                        Task { await model.delete(node.comment, erase: erase, accountID: app.activeAccount?.id, using: app.client) }
+                    },
                     onVote: { vote in
                         if app.requireSignIn() {
                             Task { await model.vote(comment: node.comment, vote, using: app.client) }
@@ -209,6 +225,13 @@ struct PostDetailView: View {
             }
         }
         .listStyle(.plain)
+        .rowSheets()
+        .disabled(model.isDeletingPost)
+        .overlay {
+            if model.isDeletingPost {
+                WorkingBadge("Deleting…")
+            }
+        }
         .safeAreaInset(edge: .bottom) { commentBar }
         .sheet(item: $composer) { target in
             CommentComposer(target: target) { saved in
@@ -227,8 +250,13 @@ struct PostDetailView: View {
                         Button("Edit post", systemImage: "pencil") { editingPost = model.post }
                         Button("Delete post", systemImage: "trash", role: .destructive) { isConfirmingPostDelete = true }
                     } label: {
-                        Label("More", systemImage: "ellipsis")
+                        if model.isDeletingPost {
+                            ProgressView()
+                        } else {
+                            Label("More", systemImage: "ellipsis")
+                        }
                     }
+                    .disabled(model.isDeletingPost)
                     // Asked from the button, so on iOS 26 the question opens beside it.
                     .confirmationDialog("Delete this post?", isPresented: $isConfirmingPostDelete, titleVisibility: .visible) {
                         DeleteChoices.buttons(alwaysErase: alwaysErase) { erase in
@@ -263,8 +291,7 @@ struct PostDetailView: View {
     }
 
     private func isMine(_ person: Person) -> Bool {
-        guard let me = app.me else { return false }
-        return person.id == me.person.id
+        app.isMe(person)
     }
 
     @ViewBuilder
@@ -303,12 +330,15 @@ struct PostDetailView: View {
 struct CommentRow: View {
     @Environment(\.openRoute) private var openRoute
     @Environment(AppModel.self) private var app
+    @Environment(\.presentRowSheet) private var presentRowSheet
     let node: CommentNode
     let isCollapsed: Bool
     let isLoadingReplies: Bool
     let canLoadReplies: Bool
     let isMine: Bool
     let canReply: Bool
+    /// True while the delete (or erase) request is on its way.
+    var isDeleting = false
     let onReply: () -> Void
     let onEdit: () -> Void
     /// Called once the person confirms, with whether to erase the text too.
@@ -397,6 +427,14 @@ struct CommentRow: View {
                             }
                             .accessibilityLabel("Reply")
                         }
+                        if isDeleting {
+                            HStack(spacing: 4) {
+                                ProgressView().controlSize(.mini)
+                                Text("Deleting…")
+                            }
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        }
                         if canLoadReplies, node.ownHiddenReplyCount > 0 {
                             Button(action: onLoadReplies) {
                                 HStack(spacing: 4) {
@@ -422,7 +460,7 @@ struct CommentRow: View {
                 if let link = comment.apID {
                     ShareLink(item: link) { Label("Share", systemImage: "square.and.arrow.up") }
                 }
-                if isMine && !comment.isDeleted {
+                if isMine && !comment.isDeleted && !isDeleting {
                     Divider()
                     Button("Edit", systemImage: "pencil", action: onEdit)
                     Button("Delete", systemImage: "trash", role: .destructive) { isConfirmingDelete = true }
@@ -430,7 +468,9 @@ struct CommentRow: View {
                 if !isMine && !comment.isDeleted && !comment.isRemoved {
                     Divider()
                     Button("Report", systemImage: "flag", role: .destructive) {
-                        if app.requireSignIn() { reporting = .comment(comment) }
+                        if app.requireSignIn() {
+                            if let presentRowSheet { presentRowSheet(.report(.comment(comment))) } else { reporting = .comment(comment) }
+                        }
                     }
                     if !app.isBlocked(comment.creator) {
                         Button("Block u/\(comment.creator.name)", systemImage: "person.slash", role: .destructive) {

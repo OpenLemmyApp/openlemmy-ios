@@ -26,3 +26,21 @@ enum DeleteChoices {
         }
     }
 }
+
+/// A small "working" capsule over a screen while a slow request runs.
+struct WorkingBadge: View {
+    let title: LocalizedStringKey
+
+    init(_ title: LocalizedStringKey) { self.title = title }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ProgressView()
+            Text(title).font(.subheadline.weight(.medium))
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+        .glassBackground(in: Capsule())
+        .accessibilityElement(children: .combine)
+    }
+}

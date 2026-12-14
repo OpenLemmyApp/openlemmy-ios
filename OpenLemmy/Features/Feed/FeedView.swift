@@ -70,6 +70,7 @@ struct PostListView<Header: View>: View {
             }
         }
         .listStyle(.plain)
+        .rowSheets()
         .refreshable { await feed.reload(using: app.client) }
         .alert(
             "Something went wrong",
