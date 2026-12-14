@@ -121,20 +121,20 @@ final class PostDetailModel {
         tree = collection.tree
     }
 
-    func delete(_ comment: Comment, using client: (any LemmyClient)?) async {
+    func delete(_ comment: Comment, erase: Bool, using client: (any LemmyClient)?) async {
         guard let client, client.isAuthenticated else { return }
         do {
-            update(try await client.deleteComment(id: comment.id, true))
+            update(erase ? try await client.eraseComment(comment) : try await client.deleteComment(id: comment.id, true))
         } catch {
             self.error = error.localizedDescription
         }
     }
 
     /// Returns true when the post was deleted.
-    func deletePost(using client: (any LemmyClient)?) async -> Bool {
+    func deletePost(erase: Bool, using client: (any LemmyClient)?) async -> Bool {
         guard let client, client.isAuthenticated else { return false }
         do {
-            post = try await client.deletePost(id: post.id, true)
+            post = erase ? try await client.erasePost(post) : try await client.deletePost(id: post.id, true)
             return true
         } catch {
             self.error = error.localizedDescription
@@ -154,6 +154,7 @@ struct PostDetailView: View {
     @State private var composer: CommentComposerTarget?
     @State private var editingPost: Post?
     @State private var isConfirmingPostDelete = false
+    @AppStorage(DeleteChoices.alwaysEraseKey) private var alwaysErase = false
 
     init(post: Post, onChange: @escaping (Post) -> Void) {
         self.onChange = onChange
@@ -194,7 +195,7 @@ struct PostDetailView: View {
                     canReply: !model.post.isLocked,
                     onReply: { if app.requireSignIn() { composer = .replyToComment(node.comment) } },
                     onEdit: { composer = .edit(node.comment) },
-                    onDelete: { Task { await model.delete(node.comment, using: app.client) } },
+                    onDelete: { erase in Task { await model.delete(node.comment, erase: erase, using: app.client) } },
                     onVote: { vote in
                         if app.requireSignIn() {
                             Task { await model.vote(comment: node.comment, vote, using: app.client) }
@@ -230,11 +231,11 @@ struct PostDetailView: View {
                     }
                     // Asked from the button, so on iOS 26 the question opens beside it.
                     .confirmationDialog("Delete this post?", isPresented: $isConfirmingPostDelete, titleVisibility: .visible) {
-                        Button("Delete", role: .destructive) {
-                            Task { if await model.deletePost(using: app.client) { dismiss() } }
+                        DeleteChoices.buttons(alwaysErase: alwaysErase) { erase in
+                            Task { if await model.deletePost(erase: erase, using: app.client) { dismiss() } }
                         }
                     } message: {
-                        Text("Other instances may keep a copy for a while.")
+                        DeleteChoices.message(alwaysErase: alwaysErase)
                     }
                 }
             }
@@ -310,13 +311,14 @@ struct CommentRow: View {
     let canReply: Bool
     let onReply: () -> Void
     let onEdit: () -> Void
-    /// Called once the person confirms.
-    let onDelete: () -> Void
+    /// Called once the person confirms, with whether to erase the text too.
+    let onDelete: (_ erase: Bool) -> Void
     let onVote: (Vote) -> Void
     let onLoadReplies: () -> Void
 
     // The row asks, not the list: on iOS 26 the question opens beside the view that asks.
     @State private var isConfirmingDelete = false
+    @AppStorage(DeleteChoices.alwaysEraseKey) private var alwaysErase = false
     @State private var reporting: ReportTarget?
     @State private var blocking: BlockTarget?
     @State private var error: String?
@@ -445,9 +447,9 @@ struct CommentRow: View {
                 Text(error ?? "")
             }
             .confirmationDialog("Delete this comment?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
-                Button("Delete", role: .destructive, action: onDelete)
+                DeleteChoices.buttons(alwaysErase: alwaysErase) { onDelete($0) }
             } message: {
-                Text("Other instances may keep a copy for a while.")
+                DeleteChoices.message(alwaysErase: alwaysErase)
             }
             .padding(.leading, 12)
             .padding(.trailing, 16)

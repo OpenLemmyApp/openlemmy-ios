@@ -65,14 +65,14 @@ struct DeletedContentView: View {
 
     private func postRow(_ post: Post) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(post.isErased ? String(localized: "Erased post") : post.title)
+            Text(post.title)
                 .font(.headline)
                 .foregroundStyle(post.isErased ? .secondary : .primary)
                 .lineLimit(2)
             Text(verbatim: "c/\(post.community.fullName) · \(post.published.shortAge)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            actions(isErased: post.isErased, isBusy: model.busy.contains(post.id)) {
+            actions(isErased: post.isErased, erasedNote: "Text erased. The empty post stays on the server, deleted; only “\(Erased.placeholder)” is left.", isBusy: model.busy.contains(post.id)) {
                 run {
                     let restored = try await model.restore(post, using: app.client)
                     home.postChanged(restored)
@@ -88,7 +88,7 @@ struct DeletedContentView: View {
         VStack(alignment: .leading, spacing: 8) {
             // Lemmy keeps a deleted comment's text but does not send it, even to its author.
             let isHidden = comment.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            Text(comment.isErased ? String(localized: "Erased comment")
+            Text(comment.isErased ? Erased.placeholder
                  : isHidden ? String(localized: "The server hides the text while it's deleted")
                  : comment.content.markdownPreview)
                 .font(.subheadline)
@@ -100,7 +100,7 @@ struct DeletedContentView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
-            actions(isErased: comment.isErased, isBusy: model.busy.contains(comment.id)) {
+            actions(isErased: comment.isErased, erasedNote: "Text erased. The empty comment stays on the server, deleted; only “\(Erased.placeholder)” is left.", isBusy: model.busy.contains(comment.id)) {
                 run { try await model.restore(comment, using: app.client) }
             } onErase: {
                 erasingComment = comment
@@ -110,11 +110,11 @@ struct DeletedContentView: View {
     }
 
     @ViewBuilder
-    private func actions(isErased: Bool, isBusy: Bool, onRestore: @escaping () -> Void, onErase: @escaping () -> Void) -> some View {
+    private func actions(isErased: Bool, erasedNote: LocalizedStringKey, isBusy: Bool, onRestore: @escaping () -> Void, onErase: @escaping () -> Void) -> some View {
         if isBusy {
             ProgressView()
         } else if isErased {
-            Label("Text erased", systemImage: "checkmark.circle")
+            Label(erasedNote, systemImage: "eraser")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         } else {

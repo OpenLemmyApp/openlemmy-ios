@@ -8,6 +8,7 @@ struct SettingsMenu: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     @State private var path: [HomeRoute] = []
+    @AppStorage(DeleteChoices.alwaysEraseKey) private var alwaysErase = false
 
     private var isSignedIn: Bool { app.activeAccount?.isGuest == false }
 
@@ -30,6 +31,17 @@ struct SettingsMenu: View {
                             Label("Edit profile", systemImage: "person.text.rectangle")
                         }
                         .tint(.primary)
+                    }
+                }
+                if isSignedIn {
+                    Section {
+                        Toggle(isOn: $alwaysErase) {
+                            Label("Always erase when deleting", systemImage: "eraser")
+                        }
+                    } header: {
+                        Text("Privacy")
+                    } footer: {
+                        Text("Lemmy keeps what you delete so it can be restored. With this on, Delete first replaces the text with “\(Erased.placeholder)”, so nothing readable is kept. Erased posts can't be restored.")
                     }
                 }
                 Section {

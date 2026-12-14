@@ -13,6 +13,7 @@ struct PostMenu: View {
     @Environment(HomeModel.self) private var home
     @State private var editing: Post?
     @State private var isConfirmingDelete = false
+    @AppStorage(DeleteChoices.alwaysEraseKey) private var alwaysErase = false
     @State private var reporting: ReportTarget?
     @State private var blocking: BlockTarget?
     @State private var error: String?
@@ -60,9 +61,9 @@ struct PostMenu: View {
         .accessibilityLabel("More actions")
         // Asked from the button, so on iOS 26 the question opens beside it.
         .confirmationDialog("Delete this post?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
-            Button("Delete", role: .destructive) { delete() }
+            DeleteChoices.buttons(alwaysErase: alwaysErase) { delete(erase: $0) }
         } message: {
-            Text("Other instances may keep a copy for a while.")
+            DeleteChoices.message(alwaysErase: alwaysErase)
         }
         .sheet(item: $editing) { post in
             PostComposer(editing: post) { saved in home.postChanged(saved) }
@@ -76,12 +77,13 @@ struct PostMenu: View {
         }
     }
 
-    private func delete() {
+    private func delete(erase: Bool) {
         Task {
             do {
                 guard let client = app.client else { return }
+                let deleted = erase ? try await client.erasePost(post) : try await client.deletePost(id: post.id, true)
                 // Every list showing the post drops it.
-                home.postChanged(try await client.deletePost(id: post.id, true))
+                home.postChanged(deleted)
             } catch {
                 self.error = error.localizedDescription
             }
