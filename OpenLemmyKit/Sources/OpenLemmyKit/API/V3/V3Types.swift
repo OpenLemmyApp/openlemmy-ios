@@ -412,6 +412,28 @@ enum V3 {
         }
     }
 
+    /// `GET community/list`.
+    struct CommunityListResponse: Decodable {
+        struct View: Decodable {
+            struct Counts: Decodable {
+                let subscribers: Int?
+                let posts: Int?
+                let users_active_month: Int?
+            }
+            let community: Community
+            let subscribed: String?
+            let counts: Counts?
+
+            var item: CommunityListItem {
+                .init(
+                    community: community.model(subscribers: counts?.subscribers),
+                    subscription: SubscriptionState(v3: subscribed) ?? .notSubscribed,
+                    activeMonth: counts?.users_active_month, posts: counts?.posts
+                )
+            }
+        }
+        let communities: [View]
+    }
     struct SearchResponse: Decodable {
         let communities: [CommunityView]?
         let posts: [PostView]?

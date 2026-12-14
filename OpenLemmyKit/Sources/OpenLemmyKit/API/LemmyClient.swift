@@ -48,6 +48,8 @@ public protocol LemmyClient: Sendable {
     func searchPosts(_ term: String, communityID: Int, limit: Int) async throws -> [Post]
     /// The community page: description, numbers, moderators, and the viewer's standing.
     func community(id: Int) async throws -> CommunityDetails
+    /// The community directory, a page at a time.
+    func communities(_ query: CommunityListQuery) async throws -> Page<CommunityListItem>
     /// People by name. For an address (`@name@host`) the person is put first, and fetched
     /// from their instance if this one has not seen them yet (that needs sign-in).
     func searchPeople(_ term: String, limit: Int) async throws -> [Person]

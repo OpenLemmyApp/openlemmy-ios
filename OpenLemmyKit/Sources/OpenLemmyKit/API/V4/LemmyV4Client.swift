@@ -224,6 +224,19 @@ public struct LemmyV4Client: LemmyClient {
         try await searchPosts(term, communityID: Optional(communityID), limit: limit)
     }
 
+    public func communities(_ query: CommunityListQuery) async throws -> Page<CommunityListItem> {
+        var items: [URLQueryItem] = []
+        items.add("type_", query.listing.v4)
+        items.add("sort", query.sort.v4)
+        items.add("show_nsfw", query.showNSFW)
+        items.add("page_cursor", query.cursor)
+        items.add("limit", query.limit)
+        let response: V4.CommunityListResponse = try await http.get("community/list", query: items)
+        let found = response.items.map(\.item)
+        // An empty page can still carry a cursor; stop there rather than loop.
+        return Page(items: found, nextCursor: found.isEmpty ? nil : response.next_page)
+    }
+
     public func community(id: Int) async throws -> CommunityDetails {
         let response: V4.CommunityDetailsResponse = try await http.get(
             "community", query: [URLQueryItem(name: "id", value: "\(id)")])

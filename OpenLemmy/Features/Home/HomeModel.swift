@@ -14,6 +14,8 @@ enum HomeRoute: Hashable {
     case search
     /// Search limited to one community's posts.
     case communitySearch(Community)
+    /// The directory of communities, to find new ones.
+    case exploreCommunities
 }
 
 /// State shared by the Home tab, the side menu and the tab bar.

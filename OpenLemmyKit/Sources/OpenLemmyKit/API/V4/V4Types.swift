@@ -377,6 +377,23 @@ enum V4 {
     struct CommunityResponse: Decodable {
         let community_view: CommunityView
     }
+    /// `GET community/list`.
+    struct CommunityListResponse: Decodable {
+        struct View: Decodable {
+            let community: Community
+            let community_actions: CommunityActions?
+
+            var item: CommunityListItem {
+                .init(
+                    community: community.model,
+                    subscription: SubscriptionState(v4: community_actions) ?? .notSubscribed,
+                    activeMonth: community.users_active_month, posts: community.posts
+                )
+            }
+        }
+        let items: [View]
+        let next_page: String?
+    }
     /// `GET community`.
     struct CommunityDetailsResponse: Decodable {
         struct View: Decodable {

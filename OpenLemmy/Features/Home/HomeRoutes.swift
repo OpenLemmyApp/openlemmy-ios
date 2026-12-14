@@ -64,6 +64,8 @@ private struct HomeRouteView: View {
             SearchView()
         case let .communitySearch(community):
             SearchView(community: community)
+        case .exploreCommunities:
+            ExploreCommunitiesView()
         }
     }
 }

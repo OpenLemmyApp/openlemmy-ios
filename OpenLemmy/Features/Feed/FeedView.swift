@@ -128,16 +128,7 @@ struct FeedControls: View {
     }
 
     private func chip(_ title: String, systemImage: String) -> some View {
-        HStack(spacing: 5) {
-            Image(systemName: systemImage)
-            Text(title)
-            Image(systemName: "chevron.down").font(.caption2.bold())
-        }
-        .font(.subheadline.weight(.medium))
-        .foregroundStyle(.primary)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
-        .background(Color(.secondarySystemBackground), in: Capsule())
+        MenuChip(title: title, systemImage: systemImage)
     }
 
     private func sortButton(_ sort: PostSort) -> some View {

@@ -42,6 +42,12 @@ struct SideMenu: View {
                 }
 
                 section("Your communities") {
+                    menuRow {
+                        home.open(.exploreCommunities)
+                    } label: {
+                        Label("Explore communities", systemImage: "safari")
+                        Spacer()
+                    }
                     if let me = app.me, !me.follows.isEmpty {
                         ForEach(sorted(me.follows)) { communityRow($0) }
                     } else if isSignedIn {

@@ -45,6 +45,19 @@ struct LiveTests {
     }
 
     @Test(arguments: ["lemmy.world", "voyager.lemmy.ml"])
+    func communityDirectory(host: String) async throws {
+        let (client, _) = try await LemmyConnector().connect(to: host)
+        for sort in CommunitySort.allCases {
+            let first = try await client.communities(CommunityListQuery(sort: sort, limit: 5))
+            #expect(!first.items.isEmpty, "\(sort)")
+            #expect(first.items.allSatisfy { !$0.community.isNSFW })
+            let cursor = try #require(first.nextCursor, "\(sort)")
+            let second = try await client.communities(CommunityListQuery(sort: sort, cursor: cursor, limit: 5))
+            #expect(Set(first.items.map(\.id)).isDisjoint(with: second.items.map(\.id)), "\(sort)")
+        }
+    }
+
+    @Test(arguments: ["lemmy.world", "voyager.lemmy.ml"])
     func communitySearch(host: String) async throws {
         let (client, _) = try await LemmyConnector().connect(to: host)
         let found = try await client.searchCommunities("linux", limit: 5)

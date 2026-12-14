@@ -236,6 +236,20 @@ public struct LemmyV3Client: LemmyClient {
         return response.details
     }
 
+    public func communities(_ query: CommunityListQuery) async throws -> Page<CommunityListItem> {
+        // v3 pages by number; the number travels as the cursor.
+        let page = query.cursor.flatMap(Int.init) ?? 1
+        var items: [URLQueryItem] = []
+        items.add("type_", query.listing.v3)
+        items.add("sort", query.sort.v3)
+        items.add("show_nsfw", query.showNSFW)
+        items.add("page", page)
+        items.add("limit", query.limit)
+        let response: V3.CommunityListResponse = try await http.get("community/list", query: items)
+        let found = response.communities.map(\.item)
+        return Page(items: found, nextCursor: found.count < query.limit ? nil : String(page + 1))
+    }
+
     private func searchPosts(_ term: String, communityID: Int?, limit: Int) async throws -> [Post] {
         var items: [URLQueryItem] = []
         items.add("q", term)
