@@ -63,12 +63,14 @@ struct MainTabView: View {
                     YouView()
                 }
             }
-            .minimizesTabBarOnScroll()
+            .minimizesTabBarOnScroll(!home.holdsTabBarOpen)
 
             if home.isMenuOpen {
                 Color.black.opacity(0.35)
                     .ignoresSafeArea()
                     .onTapGesture { home.isMenuOpen = false }
+                    // Swiping left anywhere closes the menu, not only on the menu itself.
+                    .gesture(closeMenuDrag)
                     .transition(.opacity)
                     .accessibilityLabel("Close menu")
                     .accessibilityAddTraits(.isButton)
@@ -78,14 +80,9 @@ struct MainTabView: View {
                     .frame(maxHeight: .infinity)
                     .background(Color(.systemBackground).ignoresSafeArea())
                     .offset(x: min(menuDrag, 0))
-                    .gesture(
-                        DragGesture()
-                            .onChanged { menuDrag = $0.translation.width }
-                            .onEnded { value in
-                                if value.translation.width < -menuWidth / 3 { home.isMenuOpen = false }
-                                menuDrag = 0
-                            }
-                    )
+                    // Alongside the menu's own scrolling and buttons, so a sideways swipe
+                    // over a row still closes it.
+                    .simultaneousGesture(closeMenuDrag)
                     .transition(.move(edge: .leading))
             }
         }
@@ -117,6 +114,26 @@ struct MainTabView: View {
     }
 }
 
+extension MainTabView {
+    /// Follows the finger to the left and closes the menu past a third of its width
+    /// or on a quick flick. Vertical drags are left to the menu's list.
+    fileprivate var closeMenuDrag: some Gesture {
+        DragGesture(minimumDistance: 12)
+            .onChanged { value in
+                guard abs(value.translation.width) > abs(value.translation.height) else { return }
+                menuDrag = value.translation.width
+            }
+            .onEnded { value in
+                let sideways = abs(value.translation.width) > abs(value.translation.height)
+                let flicked = value.predictedEndTranslation.width < -menuWidth / 2
+                if sideways, value.translation.width < -menuWidth / 3 || flicked {
+                    home.isMenuOpen = false
+                }
+                withAnimation(.snappy(duration: 0.2)) { menuDrag = 0 }
+            }
+    }
+}
+
 struct ComingSoonView: View {
     let title: LocalizedStringKey
     let systemImage: String
@@ -133,9 +150,9 @@ private extension View {
     /// On iOS 26 the tab bar shrinks to a small glass button while reading down, and
     /// comes back when scrolling up, as in other apps. Earlier versions keep it as it is.
     @ViewBuilder
-    func minimizesTabBarOnScroll() -> some View {
+    func minimizesTabBarOnScroll(_ enabled: Bool = true) -> some View {
         if #available(iOS 26.0, *) {
-            tabBarMinimizeBehavior(.onScrollDown)
+            tabBarMinimizeBehavior(enabled ? .onScrollDown : .never)
         } else {
             self
         }

@@ -28,7 +28,19 @@ final class HomeModel {
     var path: [HomeRoute] = []
     var isMenuOpen = false
     var isComposing = false
+    /// Briefly true to bring a shrunken tab bar back. The system only grows it again at
+    /// the top of a list or on a tap; other apps grow it as soon as you scroll up.
+    private(set) var holdsTabBarOpen = false
     let feed = FeedModel()
+
+    func showTabBar() {
+        guard !holdsTabBarOpen else { return }
+        holdsTabBarOpen = true
+        Task {
+            try? await Task.sleep(for: .milliseconds(400))
+            holdsTabBarOpen = false
+        }
+    }
 
     /// The last post changed in a detail view, so other lists can pick up the new state.
     private(set) var updatedPost: Post?

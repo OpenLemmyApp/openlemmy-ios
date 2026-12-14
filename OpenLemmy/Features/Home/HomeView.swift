@@ -22,7 +22,10 @@ struct HomeView: View {
             .onScrollGeometryChange(for: CGFloat.self) { geometry in
                 geometry.contentOffset.y + geometry.contentInsets.top
             } action: { _, offset in
+                let wasHidden = scroll.isHidden
                 scroll.update(offset: offset, headerHeight: Self.headerHeight)
+                // Scrolling up brings back both the search bar and the tab bar.
+                if wasHidden, !scroll.isHidden { home.showTabBar() }
             }
             .overlay(alignment: .top) { slidingHeader }
             .overlay(alignment: .leading) { edgeSwipeArea }
@@ -61,11 +64,11 @@ struct HomeView: View {
     /// The header, and above it a strip behind the status bar that it slides under.
     private var slidingHeader: some View {
         ZStack(alignment: .top) {
+            // While reading down only the search bar goes away; the menu and "+" buttons
+            // stay, floating over the posts, as in other apps.
             header
                 .frame(height: Self.headerHeight)
-                .background(Color(.systemBackground))
-                .offset(y: scroll.isHidden ? -Self.headerHeight : 0)
-                .allowsHitTesting(!scroll.isHidden)
+                .background(Color(.systemBackground).opacity(scroll.isHidden ? 0 : 1))
                 .animation(.snappy(duration: 0.25), value: scroll.isHidden)
 
             Color.clear
@@ -103,6 +106,10 @@ struct HomeView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Search Lemmy")
+            .opacity(scroll.isHidden ? 0 : 1)
+            .scaleEffect(scroll.isHidden ? 0.92 : 1)
+            .allowsHitTesting(!scroll.isHidden)
+            .accessibilityHidden(scroll.isHidden)
 
             GlassIconButton("New post", systemImage: "plus", size: Self.buttonSize) {
                 if app.requireSignIn() { home.isComposing = true }
