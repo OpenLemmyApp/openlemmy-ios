@@ -1,10 +1,10 @@
 import SwiftUI
 import OpenLemmyKit
 
-/// Search posts and communities across everything the instance knows about.
+/// Search posts, communities and people across everything the instance knows about.
 struct SearchView: View {
     enum Scope: Hashable {
-        case posts, communities
+        case posts, communities, people
     }
 
     @Environment(AppModel.self) private var app
@@ -13,6 +13,7 @@ struct SearchView: View {
     @State private var isPresented = false
     @State private var posts: [Post] = []
     @State private var communities: [Community] = []
+    @State private var people: [Person] = []
     @State private var isSearching = false
     @State private var error: String?
     /// What the shown results belong to, so stale results are never shown for a new query.
@@ -26,7 +27,8 @@ struct SearchView: View {
                 ContentUnavailableView(
                     "Search Lemmy",
                     systemImage: "magnifyingglass",
-                    description: Text("Find posts and communities from across the fediverse.")
+                    // Verbatim: the example address would otherwise turn into an email link.
+                    description: Text(verbatim: "Find posts, communities and people from across the fediverse. For someone on another instance, type their full address, like name@lemmy.world.")
                 )
                 .listRowSeparator(.hidden)
             } else if isSearching {
@@ -46,6 +48,11 @@ struct SearchView: View {
                     ForEach(communities) { community in
                         NavigationLink(value: HomeRoute.community(community)) { CommunityRow(community: community) }
                     }
+                case .people:
+                    if people.isEmpty { noResults }
+                    ForEach(people) { person in
+                        NavigationLink(value: HomeRoute.person(person)) { SearchPersonRow(person: person) }
+                    }
                 }
             }
         }
@@ -56,6 +63,7 @@ struct SearchView: View {
         .searchScopes($scope) {
             Text("Posts").tag(Scope.posts)
             Text("Communities").tag(Scope.communities)
+            Text("People").tag(Scope.people)
         }
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
@@ -88,6 +96,7 @@ struct SearchView: View {
             switch scope {
             case .posts: posts = try await client.searchPosts(term, limit: 30)
             case .communities: communities = try await client.searchCommunities(term, limit: 30)
+            case .people: people = try await client.searchPeople(term, limit: 30)
             }
             guard !Task.isCancelled else { return }
             searched = SearchKey(term: term, scope: scope)
@@ -119,5 +128,27 @@ struct SearchPostRow: View {
             .foregroundStyle(.secondary)
         }
         .padding(.vertical, 4)
+    }
+}
+
+/// A person in search results: avatar, name and full address.
+struct SearchPersonRow: View {
+    let person: Person
+
+    var body: some View {
+        HStack(spacing: 12) {
+            AvatarView(url: person.avatarURL, name: person.name, size: 36)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 4) {
+                    Text(person.displayName ?? person.name).font(.subheadline.weight(.medium)).lineLimit(1)
+                    if person.isBot {
+                        Text("BOT").font(.caption2.bold()).foregroundStyle(.secondary)
+                    }
+                }
+                Text("u/\(person.name)\(person.host.map { "@\($0)" } ?? "")")
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+        }
+        .padding(.vertical, 2)
     }
 }

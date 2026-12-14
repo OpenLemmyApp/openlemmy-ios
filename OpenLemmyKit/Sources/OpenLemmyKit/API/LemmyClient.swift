@@ -44,6 +44,9 @@ public protocol LemmyClient: Sendable {
     func deleteImage(_ image: UploadedImage) async throws
     func searchCommunities(_ term: String, limit: Int) async throws -> [Community]
     func searchPosts(_ term: String, limit: Int) async throws -> [Post]
+    /// People by name. For an address (`@name@host`) the person is put first, and fetched
+    /// from their instance if this one has not seen them yet (that needs sign-in).
+    func searchPeople(_ term: String, limit: Int) async throws -> [Person]
 
     // Profiles
     func personProfile(id: Int) async throws -> PersonProfile

@@ -35,7 +35,7 @@ comment list/create/edit/delete/vote/save, follow community, image upload/delete
 | ⬜ Community page (about, rules, mods, stats) | `community` | same |
 | ⬜ Browse all communities | `community/list` | same |
 | ⬜ Random community | – | `community/random` |
-| ⬜ Search everything (comments, users, links) | `search` | same |
+| ⬜ Search everything (comments, links; people ✅) | `search` | same |
 | ⬜ Open any Lemmy link in the app | `resolve_object` | same |
 | ⬜ Single comment thread | `comment` | same |
 | ⬜ Link preview while writing a post | `post/site_metadata` | same |

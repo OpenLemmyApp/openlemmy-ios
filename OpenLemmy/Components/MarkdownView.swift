@@ -5,10 +5,13 @@ import OpenLemmyKit
 struct MarkdownView: View {
     private let blocks: [MarkdownBlock]
     var font: Font = .body
+    /// False for chat bubbles, which should be only as wide as their text.
+    var fillsWidth = true
 
-    init(_ text: String, font: Font = .body) {
+    init(_ text: String, font: Font = .body, fillsWidth: Bool = true) {
         self.blocks = Markdown.blocks(from: text)
         self.font = font
+        self.fillsWidth = fillsWidth
     }
 
     init(blocks: [MarkdownBlock], font: Font = .body) {
@@ -22,7 +25,7 @@ struct MarkdownView: View {
                 BlockView(block: block, font: font)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: fillsWidth ? .infinity : nil, alignment: .leading)
     }
 }
 

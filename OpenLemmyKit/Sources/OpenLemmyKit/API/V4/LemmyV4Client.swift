@@ -226,6 +226,23 @@ public struct LemmyV4Client: LemmyClient {
         return (response.posts ?? []).map(\.model)
     }
 
+    public func searchPeople(_ term: String, limit: Int) async throws -> [Person] {
+        let search = PersonSearchTerm(term)
+        guard !search.name.isEmpty else { return [] }
+        var items: [URLQueryItem] = []
+        // An address makes the server look the person up, on their instance if need be.
+        items.add("search_term", search.handle ?? search.name)
+        items.add("type_", "users")
+        items.add("listing_type", "all")
+        items.add("limit", limit)
+        let response: V4.SearchResponse = try await http.get("search", query: items)
+        var people = (response.persons ?? []).map(\.person.model)
+        if response.resolve?.type_ == "person", let person = response.resolve?.person {
+            people.insert(person.model, at: 0)
+        }
+        return search.ranked(people)
+    }
+
     // MARK: Profiles
 
     public func personProfile(id: Int) async throws -> PersonProfile {

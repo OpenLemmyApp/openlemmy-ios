@@ -32,4 +32,22 @@ extension String {
         )
         return (try? AttributedString(markdown: self, options: options)) ?? AttributedString(self)
     }
+
+    /// One line of plain text for previews: no headings, quotes, list marks, links or emphasis.
+    var markdownPreview: String {
+        let lines = components(separatedBy: .newlines).compactMap { line -> String? in
+            var line = line.trimmingCharacters(in: .whitespaces)
+            if line.hasPrefix("```") || line.hasPrefix(":::") || line.allSatisfy({ "-*_=".contains($0) }) { return nil }
+            while let first = line.first, "#>".contains(first) { line.removeFirst(); line = line.trimmingCharacters(in: .whitespaces) }
+            for mark in ["- ", "* ", "+ "] where line.hasPrefix(mark) { line.removeFirst(2) }
+            return line.isEmpty ? nil : line
+        }
+        let joined = lines.joined(separator: " ")
+        let options = AttributedString.MarkdownParsingOptions(
+            interpretedSyntax: .inlineOnlyPreservingWhitespace,
+            failurePolicy: .returnPartiallyParsedIfPossible
+        )
+        guard let parsed = try? AttributedString(markdown: joined, options: options) else { return joined }
+        return String(parsed.characters)
+    }
 }

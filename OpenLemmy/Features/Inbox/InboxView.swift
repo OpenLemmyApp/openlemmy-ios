@@ -35,9 +35,12 @@ struct InboxView: View {
             .homeRouteDestinations()
         }
         .routes(into: $path)
+        .environment(model)
         .task(id: "\(app.sessionID)-\(isSignedIn)-\(model.filter)-\(model.unreadOnly)") {
             guard isSignedIn else { return }
             await model.reload(using: app.client)
+            // What the list shows and the tab badge should agree.
+            await app.refreshUnread()
         }
         .sheet(item: $replying) { target in
             CommentComposer(target: target) { _ in }
@@ -67,9 +70,21 @@ struct InboxView: View {
 
             if model.filter == .messages {
                 ForEach(Conversation.group(model.items, me: myID)) { conversation in
-                    NavigationLink(value: HomeRoute.conversation(conversation.person)) {
-                        ConversationRow(conversation: conversation, myID: myID)
+                    // A button rather than a link, so the list can show the chat as read
+                    // as it opens (the chat marks it read on the server).
+                    Button {
+                        model.noteConversationOpened(with: conversation.person.id)
+                        path.append(.conversation(conversation.person))
+                    } label: {
+                        HStack(spacing: 8) {
+                            ConversationRow(conversation: conversation, myID: myID)
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                     .task { await loadMore(after: conversation.messages.last) }
                 }
             } else {
@@ -165,7 +180,11 @@ struct InboxView: View {
         switch item.content {
         case let .comment(comment): path.append(.postID(comment.postID))
         case let .post(post): path.append(.post(post))
-        case let .message(message): path.append(.conversation(message.otherPerson(me: myID)))
+        case let .message(message):
+            let person = message.otherPerson(me: myID)
+            // The chat marks the messages read on the server; show it here too.
+            model.noteConversationOpened(with: person.id)
+            path.append(.conversation(person))
         case let .modAction(action): if let id = action.postID { path.append(.postID(id)) }
         }
     }
@@ -355,7 +374,7 @@ struct InboxRow: View {
             if message.isDeleted {
                 Text("Message deleted").italic().foregroundStyle(.secondary)
             } else {
-                Text(message.content).font(.subheadline).foregroundStyle(.secondary).lineLimit(3)
+                Text(message.content.markdownPreview).font(.subheadline).foregroundStyle(.secondary).lineLimit(3)
             }
         case let .modAction(action):
             if let reason = action.reason {
@@ -388,9 +407,9 @@ struct ConversationRow: View {
                         if message.isDeleted {
                             Text("Message deleted").italic()
                         } else if message.creator.id == myID {
-                            Text("You: \(message.content)")
+                            Text("You: \(message.content.markdownPreview)")
                         } else {
-                            Text(message.content)
+                            Text(message.content.markdownPreview)
                         }
                     }
                     .font(.subheadline)

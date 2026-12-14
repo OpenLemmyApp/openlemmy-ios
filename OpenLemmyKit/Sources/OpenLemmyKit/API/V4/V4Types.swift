@@ -368,8 +368,15 @@ enum V4 {
     }
 
     struct SearchResponse: Decodable {
+        /// The object an address in the search term points to. Only people are used here.
+        struct Resolved: Decodable {
+            let type_: String?
+            let person: Person?
+        }
         let communities: [CommunityView]?
         let posts: [PostView]?
+        let persons: [PersonDetailsResponse.PersonView]?
+        let resolve: Resolved?
     }
     struct UploadImageResponse: Decodable {
         let image_url: String

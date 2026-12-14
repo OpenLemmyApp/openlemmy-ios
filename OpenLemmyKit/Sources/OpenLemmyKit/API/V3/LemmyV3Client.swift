@@ -233,6 +233,40 @@ public struct LemmyV3Client: LemmyClient {
         return (response.posts ?? []).map(\.model)
     }
 
+    public func searchPeople(_ term: String, limit: Int) async throws -> [Person] {
+        let search = PersonSearchTerm(term)
+        guard !search.name.isEmpty else { return [] }
+        var items: [URLQueryItem] = []
+        items.add("q", search.name)
+        items.add("type_", "Users")
+        items.add("listing_type", "All")
+        items.add("sort", "TopAll")
+        items.add("limit", limit)
+        let response: V3.SearchResponse = try await http.get("search", query: items)
+        var found = search.ranked((response.users ?? []).map(\.person.model))
+        if let handle = search.handle, let host = search.host,
+           !found.contains(where: { $0.name.lowercased() == search.name.lowercased() && $0.host?.lowercased() == host }),
+           let exact = await lookUpPerson(name: search.name, host: host, handle: handle) {
+            found = [exact] + found.filter { $0.id != exact.id }
+        }
+        return found
+    }
+
+    /// Known here already, or fetched from their instance (only for signed-in users).
+    private func lookUpPerson(name: String, host: String, handle: String) async -> Person? {
+        var items: [URLQueryItem] = []
+        items.add("username", "\(name)@\(host)")
+        items.add("limit", 1)
+        if let known: V3.PersonDetailsResponse = try? await http.get("user", query: items) {
+            return known.person_view.person.model
+        }
+        guard isAuthenticated,
+              let resolved: V3.ResolvePersonResponse = try? await http.get(
+                "resolve_object", query: [URLQueryItem(name: "q", value: handle)])
+        else { return nil }
+        return resolved.person?.person.model
+    }
+
     // MARK: Profiles
 
     public func personProfile(id: Int) async throws -> PersonProfile {

@@ -90,6 +90,29 @@ final class InboxModel {
         if unreadOnly { items = [] }
     }
 
+    /// The chat screen marks incoming messages from this person read; mirror that here
+    /// so the list does not keep showing them as unread.
+    func noteConversationOpened(with personID: Int) {
+        for index in items.indices where items[index].message?.creator.id == personID {
+            items[index].isRead = true
+        }
+        if unreadOnly { items.removeAll { $0.message?.creator.id == personID } }
+    }
+
+    /// A message was sent, edited or deleted in a chat: show that here too.
+    func noteMessageChanged(_ message: PrivateMessage) {
+        var found = false
+        for index in items.indices where items[index].message?.id == message.id {
+            items[index].content = .message(message)
+            found = true
+        }
+        guard !found, filter == .all || filter == .messages, !unreadOnly else { return }
+        items.insert(
+            InboxItem(kind: .message, content: .message(message), isRead: true,
+                      published: message.published, readKey: .message(message.id)),
+            at: 0)
+    }
+
     private func apply(_ keys: [InboxReadKey], read: Bool) {
         for index in items.indices where keys.contains(items[index].id) {
             items[index].isRead = read

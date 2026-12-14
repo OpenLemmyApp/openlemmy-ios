@@ -9,6 +9,8 @@ struct ConversationView: View {
 
     @Environment(AppModel.self) private var app
     @Environment(\.openRoute) private var openRoute
+    /// The inbox list this chat was opened from, if any, so it can show what changed here.
+    @Environment(InboxModel.self) private var inbox: InboxModel?
     /// Newest first, as the server sends them.
     @State private var items: [InboxItem] = []
     @State private var cursor: String?
@@ -44,7 +46,9 @@ struct ConversationView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(spacing: 6) {
+            // Not lazy: long messages made the lazy stack guess heights wrong, and the
+            // bottom anchor then landed past the content, showing an empty screen.
+            VStack(spacing: 6) {
                 if cursor != nil {
                     Button("Load earlier messages") { Task { await load(more: true) } }
                         .font(.footnote)
@@ -71,6 +75,7 @@ struct ConversationView: View {
             .padding(.vertical, 8)
         }
         .defaultScrollAnchor(.bottom)
+        .defaultScrollAnchor(.bottom, for: .sizeChanges)
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) { composer }
         .navigationTitle(person.displayName ?? person.name)
@@ -112,8 +117,9 @@ struct ConversationView: View {
                         Text("Message deleted").italic()
                             .foregroundStyle(isMine ? Color.white.opacity(0.8) : .secondary)
                     } else {
-                        Text(message.content)
+                        MarkdownView(message.content, fillsWidth: false)
                             .foregroundStyle(isMine ? Color.white : .primary)
+                            .tint(isMine ? Color.white : Color.accentColor)
                             .textSelection(.enabled)
                     }
                 }
@@ -282,6 +288,7 @@ struct ConversationView: View {
                     editing = nil
                 } else {
                     let sent = try await client.sendMessage(to: person.id, content: text)
+                    inbox?.noteMessageChanged(sent)
                     items.insert(
                         InboxItem(kind: .message, content: .message(sent), isRead: true, published: sent.published, readKey: .message(sent.id)),
                         at: 0
@@ -306,6 +313,7 @@ struct ConversationView: View {
     }
 
     private func replace(_ message: PrivateMessage) {
+        inbox?.noteMessageChanged(message)
         for index in items.indices where items[index].message?.id == message.id {
             items[index].content = .message(message)
         }
