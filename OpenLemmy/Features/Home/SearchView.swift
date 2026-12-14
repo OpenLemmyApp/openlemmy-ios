@@ -8,9 +8,10 @@ struct SearchView: View {
     }
 
     @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var scope: Scope = .posts
-    @State private var isPresented = false
+    @FocusState private var fieldFocused: Bool
     @State private var posts: [Post] = []
     @State private var communities: [Community] = []
     @State private var people: [Person] = []
@@ -57,18 +58,55 @@ struct SearchView: View {
             }
         }
         .listStyle(.plain)
+        .scrollDismissesKeyboard(.immediately)
         .navigationTitle("Search")
-        .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $query, isPresented: $isPresented, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search Lemmy")
-        .searchScopes($scope) {
-            Text("Posts").tag(Scope.posts)
-            Text("Communities").tag(Scope.communities)
-            Text("People").tag(Scope.people)
-        }
-        .autocorrectionDisabled()
-        .textInputAutocapitalization(.never)
-        .onAppear { if query.isEmpty { isPresented = true } }
+        // Drawn by hand, like Home and profiles. The system search field lives in the
+        // navigation bar, and that bar then stayed on screen over the profiles opened from
+        // here, which draw their own back button: two back buttons.
+        .toolbar(.hidden, for: .navigationBar)
+        .topBar { header }
+        .onAppear { if query.isEmpty { fieldFocused = true } }
         .task(id: SearchKey(term: term, scope: scope)) { await search() }
+    }
+
+    private var header: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 10) {
+                GlassIconButton("Back", systemImage: "chevron.left", size: HomeView.buttonSize) { dismiss() }
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .fontWeight(.medium)
+                        .foregroundStyle(.secondary)
+                    TextField("Search Lemmy", text: $query)
+                        .focused($fieldFocused)
+                        .submitLabel(.search)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                    if !query.isEmpty {
+                        Button {
+                            query = ""
+                            fieldFocused = true
+                        } label: {
+                            Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Clear search")
+                    }
+                }
+                .padding(.horizontal, 14)
+                .frame(height: HomeView.buttonSize)
+                .background(Color(.secondarySystemBackground), in: Capsule())
+                .overlay(Capsule().strokeBorder(Color(.separator), lineWidth: 1))
+            }
+            Picker("Search in", selection: $scope) {
+                Text("Posts").tag(Scope.posts)
+                Text("Communities").tag(Scope.communities)
+                Text("People").tag(Scope.people)
+            }
+            .pickerStyle(.segmented)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
     }
 
     private var noResults: some View {
