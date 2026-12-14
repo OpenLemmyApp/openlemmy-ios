@@ -46,6 +46,7 @@ struct ProfileView<TopBar: View>: View {
         }
         .listStyle(.plain)
         .ignoresSafeArea(.container, edges: .top)
+        .topFade(after: 160)
         .overlay(alignment: .top) { topBar().padding(.horizontal, 16) }
         .toolbar(.hidden, for: .navigationBar)
         .refreshable { await model.load(using: app.client) }
@@ -180,19 +181,20 @@ struct ProfileHeader: View {
     }
 
     private var banner: some View {
-        ZStack {
-            LinearGradient(
-                colors: [Color.accentColor.opacity(0.85), Color.indigo.opacity(0.55), Color(.systemBackground)],
-                startPoint: .top, endPoint: .bottom
-            )
+        LinearGradient(
+            colors: [Color.accentColor.opacity(0.85), Color.indigo.opacity(0.55), Color(.systemBackground)],
+            startPoint: .top, endPoint: .bottom
+        )
+        .frame(height: 210)
+        .frame(maxWidth: .infinity)
+        // In an overlay, so a wide picture fills the banner without widening the page.
+        .overlay {
             if let url = profile?.bannerURL {
                 AsyncImage(url: url) { phase in
                     if let image = phase.image { image.resizable().scaledToFill() }
                 }
             }
         }
-        .frame(height: 210)
-        .frame(maxWidth: .infinity)
         .clipped()
     }
 
@@ -228,35 +230,9 @@ struct ProfileHeader: View {
 
 struct ProfileTabBar: View {
     @Binding var selection: ProfileModel.Tab
-    @Namespace private var underline
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(ProfileModel.Tab.allCases, id: \.self) { tab in
-                Button {
-                    withAnimation(.snappy) { selection = tab }
-                } label: {
-                    VStack(spacing: 8) {
-                        Text(tab.title)
-                            .font(.headline)
-                            .foregroundStyle(selection == tab ? .primary : .secondary)
-                        ZStack {
-                            Capsule().fill(.clear).frame(height: 3)
-                            if selection == tab {
-                                Capsule().fill(Color.accentColor).frame(width: 56, height: 3)
-                                    .matchedGeometryEffect(id: "underline", in: underline)
-                            }
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 8)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selection == tab ? .isSelected : [])
-            }
-        }
-        .overlay(alignment: .bottom) { HairLine() }
+        UnderlineTabBar(selection: $selection) { LocalizedStringKey($0.title) }
     }
 }
 
@@ -339,12 +315,5 @@ struct ProfileAbout: View {
             Text(value).multilineTextAlignment(.trailing)
         }
         .font(.subheadline)
-    }
-}
-
-/// A horizontal separator. `Divider` turns vertical inside an HStack's overlay.
-private struct HairLine: View {
-    var body: some View {
-        Rectangle().fill(Color(.separator)).frame(height: 1 / 3)
     }
 }

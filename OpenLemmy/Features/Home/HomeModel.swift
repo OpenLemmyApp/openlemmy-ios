@@ -12,6 +12,8 @@ enum HomeRoute: Hashable {
     /// Private messages with one person.
     case conversation(Person)
     case search
+    /// Search limited to one community's posts.
+    case communitySearch(Community)
 }
 
 /// State shared by the Home tab, the side menu and the tab bar.

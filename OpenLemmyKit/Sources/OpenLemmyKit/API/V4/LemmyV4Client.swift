@@ -217,8 +217,23 @@ public struct LemmyV4Client: LemmyClient {
     }
 
     public func searchPosts(_ term: String, limit: Int) async throws -> [Post] {
+        try await searchPosts(term, communityID: nil, limit: limit)
+    }
+
+    public func searchPosts(_ term: String, communityID: Int, limit: Int) async throws -> [Post] {
+        try await searchPosts(term, communityID: Optional(communityID), limit: limit)
+    }
+
+    public func community(id: Int) async throws -> CommunityDetails {
+        let response: V4.CommunityDetailsResponse = try await http.get(
+            "community", query: [URLQueryItem(name: "id", value: "\(id)")])
+        return response.details
+    }
+
+    private func searchPosts(_ term: String, communityID: Int?, limit: Int) async throws -> [Post] {
         var items: [URLQueryItem] = []
         items.add("search_term", term)
+        if let communityID { items.add("community_id", communityID) }
         items.add("type_", "posts")
         items.add("listing_type", "all")
         items.add("limit", limit)

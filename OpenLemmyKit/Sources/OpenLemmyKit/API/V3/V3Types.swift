@@ -37,6 +37,8 @@ enum V3 {
         let actor_id: String?
         let nsfw: Bool?
         let local: Bool?
+        let published: Date?
+        let posting_restricted_to_mods: Bool?
 
         func model(subscribers: Int? = nil) -> OpenLemmyKit.Community {
             .init(
@@ -364,6 +366,50 @@ enum V3 {
     }
     struct CommunityResponse: Decodable {
         let community_view: CommunityView
+    }
+    /// `GET community`.
+    struct CommunityDetailsResponse: Decodable {
+        struct View: Decodable {
+            struct Counts: Decodable {
+                let subscribers: Int?
+                let subscribers_local: Int?
+                let posts: Int?
+                let comments: Int?
+                let users_active_day: Int?
+                let users_active_week: Int?
+                let users_active_month: Int?
+                let users_active_half_year: Int?
+            }
+            let community: Community
+            let subscribed: String?
+            let blocked: Bool?
+            let banned_from_community: Bool?
+            let counts: Counts?
+        }
+        struct ModeratorView: Decodable { let moderator: Person }
+        let community_view: View
+        let moderators: [ModeratorView]?
+
+        var details: CommunityDetails {
+            let view = community_view
+            let counts = view.counts
+            return .init(
+                community: view.community.model(subscribers: counts?.subscribers),
+                sidebar: view.community.description.nilIfBlank,
+                stats: .init(
+                    subscribers: counts?.subscribers ?? 0, localSubscribers: counts?.subscribers_local,
+                    posts: counts?.posts ?? 0, comments: counts?.comments ?? 0,
+                    activeDay: counts?.users_active_day ?? 0, activeWeek: counts?.users_active_week ?? 0,
+                    activeMonth: counts?.users_active_month ?? 0, activeHalfYear: counts?.users_active_half_year ?? 0
+                ),
+                created: view.community.published,
+                moderators: (moderators ?? []).map(\.moderator.model),
+                subscription: SubscriptionState(v3: view.subscribed) ?? .notSubscribed,
+                isBlocked: view.blocked ?? false,
+                isBanned: view.banned_from_community ?? false,
+                postingRestrictedToMods: view.community.posting_restricted_to_mods ?? false
+            )
+        }
     }
 
     struct SearchResponse: Decodable {

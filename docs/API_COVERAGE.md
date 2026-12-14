@@ -32,7 +32,7 @@ comment list/create/edit/delete/vote/save, follow community, image upload/delete
 
 | Feature | v3 | v4 |
 |---|---|---|
-| ⬜ Community page (about, rules, mods, stats) | `community` | same |
+| ✅ Community page (about, rules, mods, stats), join/leave, search inside | `community` | same |
 | ⬜ Browse all communities | `community/list` | same |
 | ⬜ Random community | – | `community/random` |
 | ⬜ Search everything (comments, links; people ✅) | `search` | same |

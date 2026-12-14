@@ -7,6 +7,9 @@ struct SearchView: View {
         case posts, communities, people
     }
 
+    /// When set, only this community's posts are searched.
+    var community: Community? = nil
+
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
@@ -24,7 +27,14 @@ struct SearchView: View {
 
     var body: some View {
         List {
-            if term.count < 2 {
+            if term.count < 2, let community {
+                ContentUnavailableView(
+                    "Search c/\(community.name)",
+                    systemImage: "magnifyingglass",
+                    description: Text("Find posts in this community.")
+                )
+                .listRowSeparator(.hidden)
+            } else if term.count < 2 {
                 ContentUnavailableView(
                     "Search Lemmy",
                     systemImage: "magnifyingglass",
@@ -77,7 +87,7 @@ struct SearchView: View {
                     Image(systemName: "magnifyingglass")
                         .fontWeight(.medium)
                         .foregroundStyle(.secondary)
-                    TextField("Search Lemmy", text: $query)
+                    TextField(community.map { "Search c/\($0.name)" } ?? String(localized: "Search Lemmy"), text: $query)
                         .focused($fieldFocused)
                         .submitLabel(.search)
                         .autocorrectionDisabled()
@@ -98,12 +108,14 @@ struct SearchView: View {
                 .background(Color(.secondarySystemBackground), in: Capsule())
                 .overlay(Capsule().strokeBorder(Color(.separator), lineWidth: 1))
             }
-            Picker("Search in", selection: $scope) {
-                Text("Posts").tag(Scope.posts)
-                Text("Communities").tag(Scope.communities)
-                Text("People").tag(Scope.people)
+            if community == nil {
+                Picker("Search in", selection: $scope) {
+                    Text("Posts").tag(Scope.posts)
+                    Text("Communities").tag(Scope.communities)
+                    Text("People").tag(Scope.people)
+                }
+                .pickerStyle(.segmented)
             }
-            .pickerStyle(.segmented)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 6)
@@ -132,7 +144,12 @@ struct SearchView: View {
         defer { isSearching = false }
         do {
             switch scope {
-            case .posts: posts = try await client.searchPosts(term, limit: 30)
+            case .posts:
+                if let community {
+                    posts = try await client.searchPosts(term, communityID: community.id, limit: 30)
+                } else {
+                    posts = try await client.searchPosts(term, limit: 30)
+                }
             case .communities: communities = try await client.searchCommunities(term, limit: 30)
             case .people: people = try await client.searchPeople(term, limit: 30)
             }

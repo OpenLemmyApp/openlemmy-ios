@@ -44,6 +44,15 @@ enum V4 {
         let nsfw: Bool?
         let local: Bool?
         let subscribers: Int?
+        let subscribers_local: Int?
+        let posts: Int?
+        let comments: Int?
+        let users_active_day: Int?
+        let users_active_week: Int?
+        let users_active_month: Int?
+        let users_active_half_year: Int?
+        let published_at: Date?
+        let posting_restricted_to_mods: Bool?
 
         var model: OpenLemmyKit.Community {
             .init(
@@ -93,6 +102,8 @@ enum V4 {
     struct CommunityActions: Decodable {
         let followed_at: Date?
         let follow_state: String?
+        let blocked_at: Date?
+        let received_ban_at: Date?
     }
 
     struct ImageDetails: Decodable {
@@ -365,6 +376,38 @@ enum V4 {
     }
     struct CommunityResponse: Decodable {
         let community_view: CommunityView
+    }
+    /// `GET community`.
+    struct CommunityDetailsResponse: Decodable {
+        struct View: Decodable {
+            let community: Community
+            let community_actions: CommunityActions?
+        }
+        struct ModeratorView: Decodable { let moderator: Person }
+        let community_view: View
+        let moderators: [ModeratorView]?
+
+        var details: CommunityDetails {
+            let community = community_view.community
+            let actions = community_view.community_actions
+            return .init(
+                community: community.model,
+                // v4 splits the old description into a one-line summary and the long sidebar.
+                sidebar: community.sidebar.nilIfBlank ?? community.summary.nilIfBlank,
+                stats: .init(
+                    subscribers: community.subscribers ?? 0, localSubscribers: community.subscribers_local,
+                    posts: community.posts ?? 0, comments: community.comments ?? 0,
+                    activeDay: community.users_active_day ?? 0, activeWeek: community.users_active_week ?? 0,
+                    activeMonth: community.users_active_month ?? 0, activeHalfYear: community.users_active_half_year ?? 0
+                ),
+                created: community.published_at,
+                moderators: (moderators ?? []).map(\.moderator.model),
+                subscription: SubscriptionState(v4: actions) ?? .notSubscribed,
+                isBlocked: actions?.blocked_at != nil,
+                isBanned: actions?.received_ban_at != nil,
+                postingRestrictedToMods: community.posting_restricted_to_mods ?? false
+            )
+        }
     }
 
     struct SearchResponse: Decodable {

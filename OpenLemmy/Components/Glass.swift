@@ -75,6 +75,13 @@ struct MenuGlyph: View {
 }
 
 extension View {
+    /// For pages whose banner runs under the status bar: once the list has scrolled past
+    /// `offset` points, a fade appears behind the status bar and the floating buttons, so
+    /// text scrolling under them stays out of the way.
+    func topFade(after offset: CGFloat) -> some View {
+        modifier(TopFade(threshold: offset))
+    }
+
     /// A header pinned to the top. On iOS 26 content scrolling under it gets the system's
     /// soft edge blur; earlier versions get a plain bar background.
     @ViewBuilder
@@ -102,5 +109,33 @@ extension View {
                 bar().background(.bar)
             }
         }
+    }
+}
+
+private struct TopFade: ViewModifier {
+    let threshold: CGFloat
+    @State private var isShown = false
+
+    func body(content: Content) -> some View {
+        content
+            .onScrollGeometryChange(for: Bool.self) { geometry in
+                geometry.contentOffset.y + geometry.contentInsets.top > threshold
+            } action: { _, shown in
+                withAnimation(.easeOut(duration: 0.2)) { isShown = shown }
+            }
+            .overlay(alignment: .top) {
+                LinearGradient(
+                    stops: [
+                        .init(color: Color(.systemBackground), location: 0),
+                        .init(color: Color(.systemBackground).opacity(0.95), location: 0.55),
+                        .init(color: Color(.systemBackground).opacity(0), location: 1),
+                    ],
+                    startPoint: .top, endPoint: .bottom
+                )
+                .frame(height: 116)
+                .ignoresSafeArea(edges: .top)
+                .opacity(isShown ? 1 : 0)
+                .allowsHitTesting(false)
+            }
     }
 }

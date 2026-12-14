@@ -32,6 +32,19 @@ struct LiveTests {
     }
 
     @Test(arguments: ["lemmy.world", "voyager.lemmy.ml"])
+    func communityPage(host: String) async throws {
+        let (client, _) = try await LemmyConnector().connect(to: host)
+        let community = try #require(try await client.searchCommunities("linux", limit: 1).first)
+        let details = try await client.community(id: community.id)
+        #expect(details.community.id == community.id)
+        #expect(details.stats.subscribers > 0)
+        #expect(!details.moderators.isEmpty)
+        #expect(details.created != nil)
+        let found = try await client.searchPosts("linux", communityID: community.id, limit: 5)
+        #expect(found.allSatisfy { $0.community.id == community.id })
+    }
+
+    @Test(arguments: ["lemmy.world", "voyager.lemmy.ml"])
     func communitySearch(host: String) async throws {
         let (client, _) = try await LemmyConnector().connect(to: host)
         let found = try await client.searchCommunities("linux", limit: 5)

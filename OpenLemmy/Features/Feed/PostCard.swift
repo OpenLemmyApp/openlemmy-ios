@@ -49,16 +49,31 @@ struct PostCard: View {
 
 struct PostHeader: View {
     @Environment(\.openRoute) private var openRoute
+    @Environment(\.shownCommunityID) private var shownCommunityID
     let post: Post
     var onSave: (() -> Void)?
 
+    /// On the community's own page the name leads nowhere new.
+    private var opensCommunity: Bool { shownCommunityID != post.community.id }
+
     var body: some View {
         HStack(spacing: 8) {
-            AvatarView(url: post.community.iconURL, name: post.community.name, size: 22)
+            Button { openRoute(.community(post.community)) } label: {
+                AvatarView(url: post.community.iconURL, name: post.community.name, size: 22)
+            }
+            .buttonStyle(.borderless)
+            .allowsHitTesting(opensCommunity)
+            .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
-                Text("c/\(post.community.name)")
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
+                Button { openRoute(.community(post.community)) } label: {
+                    Text("c/\(post.community.name)")
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                }
+                .buttonStyle(.borderless)
+                .tint(.primary)
+                .allowsHitTesting(opensCommunity)
+                .accessibilityHint(opensCommunity ? "Opens the community" : "")
                 HStack(spacing: 4) {
                     Button(post.creator.shownName) { openRoute(.person(post.creator)) }
                         .buttonStyle(.borderless)

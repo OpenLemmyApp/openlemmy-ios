@@ -14,6 +14,8 @@ final class RouteOpener {
 
 extension EnvironmentValues {
     @Entry var openRoute = RouteOpener()
+    /// The community whose page is showing, if any.
+    @Entry var shownCommunityID: Int?
 }
 
 private struct RoutesModifier: ViewModifier {
@@ -53,13 +55,15 @@ private struct HomeRouteView: View {
         case let .postID(id):
             PostLoaderView(id: id)
         case let .community(community):
-            CommunityFeedView(community: community)
+            CommunityView(community: community)
         case let .person(person):
             PersonProfileView(person: person)
         case let .conversation(person):
             ConversationView(person: person)
         case .search:
             SearchView()
+        case let .communitySearch(community):
+            SearchView(community: community)
         }
     }
 }

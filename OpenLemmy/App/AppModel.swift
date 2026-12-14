@@ -222,6 +222,17 @@ final class AppModel {
         if me?.blockedCommunityIDs.contains(community.id) == false { me?.blockedCommunities.append(community) }
     }
 
+    /// Joins or leaves a community, and keeps the side menu's list in step.
+    func follow(_ community: Community, _ follow: Bool) async throws {
+        guard let client else { throw LemmyError.notLoggedIn }
+        try await client.follow(communityID: community.id, follow)
+        if follow {
+            if me?.follows.contains(where: { $0.id == community.id }) == false { me?.follows.append(community) }
+        } else {
+            me?.follows.removeAll { $0.id == community.id }
+        }
+    }
+
     func unblock(_ person: Person) async throws {
         guard let client else { throw LemmyError.notLoggedIn }
         try await client.block(personID: person.id, false)
