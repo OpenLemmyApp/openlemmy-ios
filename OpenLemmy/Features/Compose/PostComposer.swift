@@ -26,6 +26,10 @@ struct PostComposer: View {
     @State private var error: String?
     @State private var isConfirmingDiscard = false
     @FocusState private var isBodyFocused: Bool
+    /// What the linked page says about itself, fetched by the instance (not the phone).
+    @State private var preview: LinkMetadata?
+    @State private var previewFor: URL?
+    @State private var isFetchingPreview = false
 
     init(community: Community? = nil, editing: Post? = nil, onDone: @escaping (Post) -> Void) {
         self.editing = editing
@@ -115,6 +119,7 @@ struct PostComposer: View {
                 guard let item else { return }
                 uploadTask = Task { await upload(item) }
             }
+            .task(id: uploaded == nil ? parsedLink : nil) { await fetchPreview() }
         }
         // On the sheet's root, not the form: pushing the community picker must not count.
         .onDisappear {
@@ -152,6 +157,43 @@ struct PostComposer: View {
                 Text(community.fullName).font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
         }
+    }
+
+    private func linkPreview(_ preview: LinkMetadata) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let pageTitle = preview.title {
+                Text(pageTitle).font(.subheadline.weight(.semibold)).lineLimit(2)
+            }
+            if let summary = preview.summary {
+                Text(summary).font(.caption).foregroundStyle(.secondary).lineLimit(3)
+            }
+            if let pageTitle = preview.title, pageTitle != title.trimmingCharacters(in: .whitespacesAndNewlines) {
+                Button(title.isEmpty ? "Use as title" : "Replace title with this") {
+                    title = String(pageTitle.prefix(PostDraft.titleLimit.upperBound))
+                }
+                .font(.subheadline.weight(.medium))
+                .buttonStyle(.borderless)
+                .padding(.top, 2)
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    /// Asks the instance what the link is, after typing pauses.
+    private func fetchPreview() async {
+        guard let url = parsedLink, SafeLinks.isWebURL(url), let client = app.client else {
+            preview = nil
+            return
+        }
+        guard previewFor != url else { return }
+        try? await Task.sleep(for: .milliseconds(700))
+        guard !Task.isCancelled else { return }
+        isFetchingPreview = true
+        defer { isFetchingPreview = false }
+        let found = try? await client.linkMetadata(for: url)
+        guard !Task.isCancelled else { return }
+        preview = found
+        previewFor = url
     }
 
     private var titleSection: some View {
@@ -209,6 +251,17 @@ struct PostComposer: View {
                     .textContentType(.URL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+
+                if let url = parsedLink {
+                    if isFetchingPreview {
+                        HStack(spacing: 8) {
+                            ProgressView().controlSize(.small)
+                            Text("Getting the page's title…").font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    } else if let preview, previewFor == url, !preview.isEmpty {
+                        linkPreview(preview)
+                    }
+                }
 
                 // PhotosPicker builds its label off the main actor, so pass a plain copy.
                 let uploading = isUploading

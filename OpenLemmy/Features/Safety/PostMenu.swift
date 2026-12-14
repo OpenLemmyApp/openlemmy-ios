@@ -34,6 +34,26 @@ struct PostMenu: View {
             Button("Copy text", systemImage: "doc.on.doc") {
                 UIPasteboard.general.string = [post.title, post.body].compactMap { $0 }.joined(separator: "\n\n")
             }
+            if app.activeAccount?.isGuest == false {
+                Divider()
+                Button(post.isRead ? "Mark as unread" : "Mark as read",
+                       systemImage: post.isRead ? "envelope.badge" : "envelope.open") {
+                    update { client in
+                        try await client.markRead(postIDs: [post.id], !post.isRead)
+                        var changed = post
+                        changed.isRead.toggle()
+                        return changed
+                    }
+                }
+                Button(post.isHidden ? "Unhide" : "Hide", systemImage: post.isHidden ? "eye" : "eye.slash") {
+                    update { client in
+                        try await client.hide(postID: post.id, !post.isHidden)
+                        var changed = post
+                        changed.isHidden.toggle()
+                        return changed
+                    }
+                }
+            }
             if isMine, offersOwnerActions, !post.isDeleted {
                 Divider()
                 Button("Edit post", systemImage: "pencil") { show(.editPost(post)) }
@@ -93,6 +113,18 @@ struct PostMenu: View {
         switch sheet {
         case let .editPost(post): editing = post
         case let .report(target): reporting = target
+        }
+    }
+
+    /// Runs a change on the server, then tells every list showing the post.
+    private func update(_ change: @escaping (any LemmyClient) async throws -> Post) {
+        Task {
+            do {
+                guard let client = app.client else { return }
+                home.postChanged(try await change(client))
+            } catch {
+                self.error = error.localizedDescription
+            }
         }
     }
 

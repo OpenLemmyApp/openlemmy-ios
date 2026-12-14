@@ -74,6 +74,8 @@ public struct LemmyV4Client: LemmyClient {
         case let .name(name): items.add("community_name", name)
         case nil: break
         }
+        items.add("multi_community_id", query.multiCommunityID)
+        items.add("tag_id", query.tagID)
         let response: V4.Paged<V4.PostView> = try await http.get("post/list", query: items)
         return Page(items: response.items.map(\.model), nextCursor: response.next_page)
     }
@@ -265,8 +267,14 @@ public struct LemmyV4Client: LemmyClient {
         items.add("limit", limit)
         let response: V4.SearchResponse = try await http.get("search", query: items)
         var people = (response.persons ?? []).map(\.person.model)
-        if response.resolve?.type_ == "person", let person = response.resolve?.person {
-            people.insert(person.model, at: 0)
+        var resolved = response.resolve?.object
+        // The search only looks up links, so an address is looked up on its own.
+        if resolved == nil, let handle = search.handle, let address = LemmyLink.lookupAddress(in: handle) {
+            resolved = try? await resolve(address)
+        }
+        if case let .person(person)? = resolved {
+            people.removeAll { $0.id == person.id }
+            people.insert(person, at: 0)
         }
         return search.ranked(people)
     }

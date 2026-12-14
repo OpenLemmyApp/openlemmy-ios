@@ -1,0 +1,62 @@
+{
+ "items": [
+  {
+   "person": {
+    "id": 9011,
+    "name": "tgxn",
+    "display_name": "t҉̠̙ǵ̣̞̄ͪ͜x̸̱͚̳ͫ͐̑̈ͯͣ̚n̒͌҉͉̦̜̝ͅ",
+    "avatar": "https://voyager.lemmy.ml/api/v4/image/proxy?url=https%3A%2F%2Flemmich.tgxn.net%2Fimage%2F1337.jpg",
+    "published_at": "2444-05-01T13:37:00.694207Z",
+    "ap_id": "https://lemmy.tgxn.net/u/tgxn",
+    "local": false,
+    "last_refreshed_at": "2026-05-14T14:54:29.813226Z",
+    "deleted": false,
+    "matrix_user_id": "@tgxn:matrix.org",
+    "bot_account": false,
+    "instance_id": 211,
+    "post_count": 0,
+    "comment_count": 10
+   },
+   "is_admin": false,
+   "banned": false
+  },
+  {
+   "person": {
+    "id": 33050,
+    "name": "Catalyst_A",
+    "display_name": "Catalyst A",
+    "avatar": "https://voyager.lemmy.ml/api/v4/image/ef47faed-9007-4741-91fa-7200e5be9d3b.jpeg",
+    "published_at": "2026-12-13T11:15:27.856037Z",
+    "ap_id": "https://voyager.lemmy.ml/u/Catalyst_A",
+    "local": true,
+    "last_refreshed_at": "2026-12-13T11:15:27.856037Z",
+    "banner": "https://voyager.lemmy.ml/api/v4/image/e84c4b52-34a7-45aa-aa7f-054deb93af80.jpeg",
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1,
+    "post_count": 0,
+    "comment_count": 0
+   },
+   "is_admin": false,
+   "banned": false
+  },
+  {
+   "person": {
+    "id": 33026,
+    "name": "relay_aa1ae1f09fb7",
+    "published_at": "2026-12-12T21:33:39.953203Z",
+    "ap_id": "https://voyager.lemmy.ml/u/relay_aa1ae1f09fb7",
+    "local": true,
+    "last_refreshed_at": "2026-12-12T21:33:39.953203Z",
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1,
+    "post_count": 0,
+    "comment_count": 0
+   },
+   "is_admin": false,
+   "banned": false
+  }
+ ],
+ "next_page": "BU0KBxiIGgGjd-lIlrvzCLvWGKV7yzf"
+}

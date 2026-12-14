@@ -34,20 +34,20 @@ comment list/create/edit/delete/vote/save, follow community, image upload/delete
 |---|---|---|
 | ✅ Community page (about, rules, mods, stats), join/leave, search inside | `community` | same |
 | ✅ Browse all communities (all or this instance; most active, most members, new) | `community/list` | same |
-| ⬜ Random community | – | `community/random` |
-| ⬜ Search everything (comments, links; people ✅) | `search` | same |
-| ⬜ Open any Lemmy link in the app | `resolve_object` | same |
-| ⬜ Single comment thread | `comment` | same |
-| ⬜ Link preview while writing a post | `post/site_metadata` | same |
-| ⬜ Hide a post | `post/hide` | same |
-| ⬜ Mark posts read, hide read posts | `post/mark_as_read` | + `post/mark_as_read/many` |
-| ⬜ Hidden, read and upvoted history | – | `account/hidden`, `account/read`, `account/liked` |
-| ⬜ Browse users | – | `person/list` |
-| ⬜ Known instances | `federated_instances` | same |
-| ⬜ Moderation log | `modlog` | same |
-| ⬜ Custom emojis | in `site` | `custom_emoji/list` |
-| ⬜ Multi-communities (feeds made of several communities) | – | `multi_community/*` |
-| ⬜ Post tags | – | `community/tag` (read side) |
+| ✅ Random community (v3: picked from a random page of the list) | `community/list` | `community/random` |
+| ✅ Search everything: posts, comments, communities, people, links; addresses and Lemmy links go straight to the thing | `search`, `resolve_object` | `search` |
+| ✅ Open any Lemmy link in the app (other links open in the browser) | `resolve_object` | same |
+| ✅ Single comment thread, with "show all comments" | `comment`, `comment/list?parent_id` | same |
+| ✅ Link preview while writing a post, "use as title" | `post/site_metadata` | same |
+| ✅ Hide a post | `post/hide` | same |
+| ✅ Mark posts read, hide read posts (setting) | `post/mark_as_read` | + `post/mark_as_read/many` |
+| ✅ Upvoted and downvoted history (posts, comments); hidden and read lists on v4 only | `post/list?liked_only` | `account/hidden`, `account/read`, `account/liked` |
+| ✅ Browse users (v4 only) | – | `person/list` |
+| ✅ Known instances: linked, allowed, blocked (v3 list is cached 10 min; it is ~4 MB) | `federated_instances` | same |
+| ✅ Moderation log, site-wide and per community, with filters (v3 pages each kind separately, so paging is approximate) | `modlog` | same |
+| ✅ Custom emojis: picker in every editor, shown as `:shortcode:` when reading | in `site` | `custom_emoji/list` |
+| ✅ Multi-communities: browse, open as a feed, follow (v4 only) | – | `multi_community/*` |
+| ✅ Post tags: shown on posts, filter a community by tag (v4 only) | – | `community/tag` (read side) |
 
 ## Phase 3: Your account
 

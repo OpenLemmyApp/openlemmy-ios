@@ -33,7 +33,7 @@ public enum Markdown {
         var index = lines.startIndex
 
         func flushParagraph() {
-            let text = paragraph.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+            let text = emojisAsShortcodes(paragraph.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines))
             paragraph.removeAll()
             guard !text.isEmpty else { return }
             if let image = standaloneImage(text) {
@@ -197,6 +197,18 @@ public enum Markdown {
               let url = URL(string: String(match.2)),
               SafeLinks.isWebURL(url) else { return nil }
         return .image(url: url, alt: String(match.1))
+    }
+
+    /// A custom emoji, as Lemmy's web app writes it: `![alt](url "emoji shortcode")`.
+    private static var emojiPattern: Regex<(Substring, Substring)> {
+        #/!\[[^\]]*\]\(\s*<?[^)\s>]+>?\s+"emoji ([A-Za-z0-9_+-]+)"\s*\)/#
+    }
+
+    /// Custom emojis read as their `:shortcode:`: `Text` cannot show them inline, and as
+    /// full-width pictures they would drown the sentence they sit in.
+    static func emojisAsShortcodes(_ text: String) -> String {
+        guard text.contains("\"emoji ") else { return text }
+        return text.replacing(emojiPattern) { ":\($0.1):" }
     }
 
     /// `Text` cannot show images, so inline ones become links to the picture.

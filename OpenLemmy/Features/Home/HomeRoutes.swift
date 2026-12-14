@@ -20,13 +20,25 @@ extension EnvironmentValues {
 
 private struct RoutesModifier: ViewModifier {
     @Binding var path: [HomeRoute]
+    @Environment(AppModel.self) private var app
     // Kept for the life of the stack so rows don't redraw when the path changes.
     @State private var opener = RouteOpener()
 
     func body(content: Content) -> some View {
         let path = $path
         opener.push = { path.wrappedValue.append($0) }
-        return content.environment(\.openRoute, opener)
+        return content
+            .environment(\.openRoute, opener)
+            // Content links come from strangers: only the web and email open (see
+            // SafeLinks). Links to Lemmy pages open here, in this stack.
+            .environment(\.openURL, OpenURLAction { [host = app.activeAccount?.host] url in
+                guard let safe = SafeLinks.resolve(url, relativeTo: host) else { return .discarded }
+                if LemmyLink.parse(safe) != nil {
+                    path.wrappedValue.append(.link(safe))
+                    return .handled
+                }
+                return .systemAction(safe)
+            })
     }
 }
 
@@ -66,13 +78,29 @@ private struct HomeRouteView: View {
             SearchView(community: community)
         case .exploreCommunities:
             ExploreCommunitiesView()
+        case let .commentThread(comment):
+            PostLoaderView(id: comment.postID, focus: comment)
+        case let .link(url):
+            LemmyLinkView(url: url)
+        case let .multiCommunity(multi):
+            MultiCommunityView(multi: multi)
+        case .multiCommunities:
+            MultiCommunitiesView()
+        case .people:
+            PeopleView()
+        case .instances:
+            KnownInstancesView()
+        case let .modlog(community):
+            ModlogView(community: community)
         }
     }
 }
 
 /// Loads a post by id, then shows it.
-private struct PostLoaderView: View {
+struct PostLoaderView: View {
     let id: Int
+    /// Show only this comment's thread.
+    var focus: Comment? = nil
     @Environment(AppModel.self) private var app
     @Environment(HomeModel.self) private var home
     @State private var post: Post?
@@ -81,7 +109,7 @@ private struct PostLoaderView: View {
     var body: some View {
         Group {
             if let post {
-                PostDetailView(post: post, onChange: home.postChanged)
+                PostDetailView(post: post, focus: focus, onChange: home.postChanged)
             } else if let error {
                 ContentUnavailableView("Couldn't open this post", systemImage: "exclamationmark.triangle", description: Text(error))
             } else {

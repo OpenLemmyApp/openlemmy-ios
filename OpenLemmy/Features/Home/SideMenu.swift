@@ -5,6 +5,8 @@ import OpenLemmyKit
 struct SideMenu: View {
     @Environment(AppModel.self) private var app
     @Environment(HomeModel.self) private var home
+    @State private var isPickingRandom = false
+    @State private var randomError: String?
 
     private var isSignedIn: Bool { app.activeAccount?.isGuest == false }
 
@@ -41,13 +43,52 @@ struct SideMenu: View {
                     }
                 }
 
-                section("Your communities") {
+                section("Discover") {
                     menuRow {
                         home.open(.exploreCommunities)
                     } label: {
                         Label("Explore communities", systemImage: "safari")
                         Spacer()
                     }
+                    menuRow {
+                        openRandomCommunity()
+                    } label: {
+                        Label("Random community", systemImage: "dice")
+                        Spacer()
+                        if isPickingRandom { ProgressView().controlSize(.small) }
+                    }
+                    .disabled(isPickingRandom)
+                    if app.client?.hasMultiCommunities == true {
+                        menuRow {
+                            home.open(.multiCommunities)
+                        } label: {
+                            Label("Multi-communities", systemImage: "square.stack.3d.up")
+                            Spacer()
+                        }
+                    }
+                    if app.client?.hasPeopleDirectory == true {
+                        menuRow {
+                            home.open(.people)
+                        } label: {
+                            Label("People", systemImage: "person.2")
+                            Spacer()
+                        }
+                    }
+                    menuRow {
+                        home.open(.instances)
+                    } label: {
+                        Label("Instances", systemImage: "server.rack")
+                        Spacer()
+                    }
+                    menuRow {
+                        home.open(.modlog(nil))
+                    } label: {
+                        Label("Moderation log", systemImage: "list.bullet.rectangle")
+                        Spacer()
+                    }
+                }
+
+                section("Your communities") {
                     if let me = app.me, !me.follows.isEmpty {
                         ForEach(sorted(me.follows)) { communityRow($0) }
                     } else if isSignedIn {
@@ -66,6 +107,26 @@ struct SideMenu: View {
             .padding(.vertical, 16)
         }
         .scrollIndicators(.hidden)
+        .alert("Couldn't pick a community", isPresented: Binding(get: { randomError != nil }, set: { if !$0 { randomError = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(randomError ?? "")
+        }
+    }
+
+    private func openRandomCommunity() {
+        guard let client = app.client else { return }
+        isPickingRandom = true
+        Task {
+            defer { isPickingRandom = false }
+            do {
+                // NSFW only for accounts that show it.
+                let community = try await client.randomCommunity(showNSFW: app.me?.showNSFW == true)
+                home.open(.community(community))
+            } catch {
+                randomError = error.localizedDescription
+            }
+        }
     }
 
     private var accountHeader: some View {

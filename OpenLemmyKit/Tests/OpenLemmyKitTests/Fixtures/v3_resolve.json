@@ -1,0 +1,37 @@
+{
+ "community": {
+  "community": {
+   "id": 15016,
+   "name": "lemmy",
+   "title": "Lemmy",
+   "description": "Everything about Lemmy; bugs, gripes, praises, and advocacy.\n\nFor discussion about the lemmy.ml instance, go to [!meta@l",
+   "removed": false,
+   "published": "2020-03-16T13:55:00.695055Z",
+   "updated": "2024-02-28T11:59:30.870949Z",
+   "deleted": false,
+   "nsfw": false,
+   "actor_id": "https://lemmy.ml/c/lemmy",
+   "local": true,
+   "icon": "https://lemmy.ml/pictrs/image/1f910de9-62b5-43a9-8c93-94821c945577.png",
+   "hidden": false,
+   "posting_restricted_to_mods": false,
+   "instance_id": 394,
+   "visibility": "Public"
+  },
+  "subscribed": "NotSubscribed",
+  "blocked": false,
+  "counts": {
+   "community_id": 15016,
+   "subscribers": 14810,
+   "posts": 1724,
+   "comments": 22310,
+   "published": "2020-03-16T13:55:00.695055Z",
+   "users_active_day": 17,
+   "users_active_week": 278,
+   "users_active_month": 430,
+   "users_active_half_year": 1539,
+   "subscribers_local": 4018
+  },
+  "banned_from_community": false
+ }
+}

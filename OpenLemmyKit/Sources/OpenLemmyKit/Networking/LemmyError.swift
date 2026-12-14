@@ -14,6 +14,8 @@ public enum LemmyError: Error, Sendable, Equatable {
     case transport(String)
     /// The action needs a signed-in account.
     case notLoggedIn
+    /// The instance runs a Lemmy version that does not offer this.
+    case unsupported
 
     /// The raw Lemmy error code, when there is one.
     public var code: String? {
@@ -44,6 +46,8 @@ extension LemmyError: LocalizedError {
             return message
         case .notLoggedIn:
             return String(localized: "You need to sign in for this.")
+        case .unsupported:
+            return String(localized: "This instance runs a Lemmy version that does not offer this.")
         }
     }
 

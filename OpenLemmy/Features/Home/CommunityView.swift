@@ -122,6 +122,9 @@ struct CommunityView: View {
         Button("About this community", systemImage: "info.circle") {
             withAnimation(.snappy) { model.tab = .about }
         }
+        Button("Moderation log", systemImage: "list.bullet.rectangle") {
+            openRoute(.modlog(shown))
+        }
 
         if let moderators = model.details?.moderators, !moderators.isEmpty {
             // Lemmy has no shared moderator inbox; a message goes to one moderator.
@@ -165,6 +168,15 @@ struct CommunityView: View {
             FeedControls(feed: feed)
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
+
+            if let tags = model.details?.tags, !tags.isEmpty {
+                TagFilterBar(tags: tags, selected: feed.tagID) { tag in
+                    feed.tagID = tag
+                    Task { await feed.reload(using: app.client) }
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+            }
 
             ForEach(feed.posts.filter { !app.isHidden($0) }) { post in
                 ZStack {

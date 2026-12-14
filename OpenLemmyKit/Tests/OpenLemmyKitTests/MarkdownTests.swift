@@ -4,6 +4,15 @@ import Testing
 
 @Suite("Markdown blocks")
 struct MarkdownTests {
+    @Test func customEmojisReadAsShortcodes() {
+        let blocks = Markdown.blocks(from: "Great ![party](https://x.y/p.png \"emoji party\") job\n\n![wave](https://x.y/w.png \"emoji wave_hi\")\n\n![cat](https://x.y/c.png \"a cat\")")
+        #expect(blocks == [
+            .paragraph("Great :party: job"),
+            .paragraph(":wave_hi:"),
+            .image(url: URL(string: "https://x.y/c.png")!, alt: "cat"),
+        ])
+    }
+
     @Test func paragraphsSplitOnBlankLines() {
         let blocks = Markdown.blocks(from: "First line\nsame paragraph\n\nSecond paragraph\n\n\n")
         #expect(blocks == [.paragraph("First line\nsame paragraph"), .paragraph("Second paragraph")])

@@ -107,6 +107,10 @@ public struct PostQuery: Sendable, Hashable {
     public var listing: ListingType
     public var sort: PostSort
     public var community: CommunityRef?
+    /// A multi-community's feed (Lemmy 1.0 and later). Takes the place of `community`.
+    public var multiCommunityID: Int?
+    /// Only posts with this tag (Lemmy 1.0 and later).
+    public var tagID: Int?
     public var cursor: String?
     public var limit: Int
 
@@ -114,12 +118,16 @@ public struct PostQuery: Sendable, Hashable {
         listing: ListingType = .all,
         sort: PostSort = .hot,
         community: CommunityRef? = nil,
+        multiCommunityID: Int? = nil,
+        tagID: Int? = nil,
         cursor: String? = nil,
         limit: Int = 25
     ) {
         self.listing = listing
         self.sort = sort
         self.community = community
+        self.multiCommunityID = multiCommunityID
+        self.tagID = tagID
         self.cursor = cursor
         self.limit = limit
     }

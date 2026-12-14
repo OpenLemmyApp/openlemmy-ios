@@ -14,6 +14,10 @@ final class FeedModel {
     var sort: PostSort = .hot
     /// Set for a single community's feed.
     let community: PostQuery.CommunityRef?
+    /// Set for a multi-community's feed.
+    let multiCommunityID: Int?
+    /// Only posts with this tag, in a community's feed.
+    var tagID: Int?
     /// Replaces the normal post listing, for example with a person's posts or saved posts.
     typealias Loader = @MainActor (any LemmyClient, String?) async throws -> Page<Post>
     private let loader: Loader?
@@ -23,16 +27,31 @@ final class FeedModel {
     private var cursor: String?
     private var generation = 0
 
-    init(listing: ListingType = .all, community: PostQuery.CommunityRef? = nil) {
+    init(listing: ListingType = .all, community: PostQuery.CommunityRef? = nil, multiCommunityID: Int? = nil) {
         self.listing = listing
         self.community = community
+        self.multiCommunityID = multiCommunityID
         self.loader = nil
     }
 
     init(loader: @escaping Loader) {
         self.listing = .all
         self.community = nil
+        self.multiCommunityID = nil
         self.loader = loader
+    }
+
+    /// The setting that leaves read posts out of feeds.
+    static let hideReadKey = "feed.hideRead"
+
+    /// Feeds leave out deleted and hidden posts, and read ones when the setting says so.
+    /// Lists such as saved posts or your history show everything they are given.
+    private func shows(_ post: Post) -> Bool {
+        if post.isDeleted { return false }
+        guard loader == nil else { return true }
+        if post.isHidden { return false }
+        if post.isRead, UserDefaults.standard.bool(forKey: Self.hideReadKey) { return false }
+        return true
     }
 
     func reload(using client: (any LemmyClient)?) async {
@@ -58,16 +77,17 @@ final class FeedModel {
         do {
             var page = try await fetch(using: client)
             // Lemmy still lists posts you deleted, to you alone, so you could restore them.
-            // They are gone for everyone else, so leave them out here too.
-            var visible = page.items.filter { !$0.isDeleted }
-            // A page of nothing but deleted posts would leave nothing to scroll to, and
+            // They are gone for everyone else, so leave them out here too. Read posts go
+            // when the setting asks for it.
+            var visible = page.items.filter(shows)
+            // A page of nothing but left-out posts would leave nothing to scroll to, and
             // so nothing to ask for the next page. Fetch on, a few pages at most.
             var extraPages = 0
-            while visible.isEmpty, !page.items.isEmpty, let next = page.nextCursor, extraPages < 3 {
+            while visible.count < 3, !page.items.isEmpty, let next = page.nextCursor, extraPages < 4 {
                 guard started == generation else { return }
                 cursor = next
                 page = try await fetch(using: client)
-                visible = page.items.filter { !$0.isDeleted }
+                visible += page.items.filter(shows)
                 extraPages += 1
             }
             guard started == generation else { return }
@@ -89,7 +109,10 @@ final class FeedModel {
         if let loader {
             try await loader(client, cursor)
         } else {
-            try await client.posts(PostQuery(listing: listing, sort: sort, community: community, cursor: cursor))
+            try await client.posts(PostQuery(
+                listing: listing, sort: sort, community: community,
+                multiCommunityID: multiCommunityID, tagID: tagID, cursor: cursor
+            ))
         }
     }
 
@@ -126,10 +149,12 @@ final class FeedModel {
         }
     }
 
-    /// Applies a change made elsewhere. A post its author deleted leaves the list.
+    /// Applies a change made elsewhere. A post its author deleted, or you hid, leaves the
+    /// list. A post you just read stays until the next refresh, so it does not vanish
+    /// under your thumb.
     func replace(_ post: Post) {
         guard let index = posts.firstIndex(where: { $0.id == post.id }) else { return }
-        if post.isDeleted {
+        if post.isDeleted || (post.isHidden && loader == nil) {
             posts.remove(at: index)
         } else {
             posts[index] = post

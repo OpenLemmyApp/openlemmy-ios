@@ -1,0 +1,105 @@
+{
+ "items": [
+  {
+   "multi": {
+    "id": 2,
+    "creator_id": 17982,
+    "instance_id": 1,
+    "name": "Horwood",
+    "title": "horwoodlab",
+    "local": true,
+    "deleted": false,
+    "ap_id": "https://voyager.lemmy.ml/m/Horwood",
+    "last_refreshed_at": "2026-05-19T10:30:18.434951Z",
+    "published_at": "2026-05-19T10:30:18.434951Z",
+    "updated_at": "2026-05-19T10:32:54.590532Z",
+    "subscribers": 5,
+    "subscribers_local": 5,
+    "communities": 2
+   },
+   "owner": {
+    "id": 17982,
+    "name": "mhzawadi",
+    "published_at": "2026-05-19T09:25:56.257027Z",
+    "ap_id": "https://voyager.lemmy.ml/u/mhzawadi",
+    "local": true,
+    "last_refreshed_at": "2026-05-19T09:25:56.257027Z",
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1,
+    "post_count": 2,
+    "comment_count": 0
+   }
+  },
+  {
+   "multi": {
+    "id": 11,
+    "creator_id": 18264,
+    "instance_id": 1,
+    "name": "FROG__POSTING",
+    "title": "Frog🐸Posting",
+    "summary": "No Toads 🐸 ",
+    "local": true,
+    "deleted": false,
+    "ap_id": "https://voyager.lemmy.ml/m/FROG__POSTING",
+    "last_refreshed_at": "2026-05-22T04:03:47.459403Z",
+    "published_at": "2026-05-22T04:03:47.459403Z",
+    "updated_at": "2026-05-22T04:34:56.139986Z",
+    "subscribers": 4,
+    "subscribers_local": 4,
+    "communities": 0
+   },
+   "owner": {
+    "id": 18264,
+    "name": "Trying2KnowMyself",
+    "display_name": "Trying2KnowMyself [they/them/their/theirs/themself",
+    "avatar": "https://voyager.lemmy.ml/api/v4/image/2ed4c7d8-4261-469e-9d32-3ba75083c0e2.webp",
+    "published_at": "2026-05-19T23:59:51.277526Z",
+    "ap_id": "https://voyager.lemmy.ml/u/Trying2KnowMyself",
+    "bio": "Hi I edited this manually!",
+    "local": true,
+    "last_refreshed_at": "2026-05-19T23:59:51.277526Z",
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1,
+    "post_count": 4,
+    "comment_count": 23
+   }
+  },
+  {
+   "multi": {
+    "id": 5,
+    "creator_id": 18264,
+    "instance_id": 1,
+    "name": "frogposting",
+    "title": "Frog Posting",
+    "summary": "Toads also welcome",
+    "local": true,
+    "deleted": false,
+    "ap_id": "https://voyager.lemmy.ml/m/frogposting",
+    "last_refreshed_at": "2026-05-22T03:42:37.959054Z",
+    "published_at": "2026-05-22T03:42:37.959054Z",
+    "subscribers": 4,
+    "subscribers_local": 4,
+    "communities": 0
+   },
+   "owner": {
+    "id": 18264,
+    "name": "Trying2KnowMyself",
+    "display_name": "Trying2KnowMyself [they/them/their/theirs/themself",
+    "avatar": "https://voyager.lemmy.ml/api/v4/image/2ed4c7d8-4261-469e-9d32-3ba75083c0e2.webp",
+    "published_at": "2026-05-19T23:59:51.277526Z",
+    "ap_id": "https://voyager.lemmy.ml/u/Trying2KnowMyself",
+    "bio": "Hi I edited this manually!",
+    "local": true,
+    "last_refreshed_at": "2026-05-19T23:59:51.277526Z",
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1,
+    "post_count": 4,
+    "comment_count": 23
+   }
+  }
+ ],
+ "next_page": "BU0KBxiIGgGjd-fKyU0KBxiIGZ"
+}

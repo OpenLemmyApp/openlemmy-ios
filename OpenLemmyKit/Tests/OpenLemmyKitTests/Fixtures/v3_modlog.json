@@ -1,0 +1,1383 @@
+{
+ "removed_posts": [
+  {
+   "mod_remove_post": {
+    "id": 71580,
+    "mod_person_id": 341792,
+    "post_id": 55638822,
+    "reason": "Off topic",
+    "removed": true,
+    "when_": "2026-12-14T21:12:23.179826Z"
+   },
+   "moderator": {
+    "id": 341792,
+    "name": "The_Picard_Maneuver",
+    "display_name": "The Picard Maneuver",
+    "avatar": "https://lemmy.world/pictrs/image/13f9b60d-036f-4be7-b767-d0929576035a.png",
+    "banned": false,
+    "published": "2023-06-22T13:51:14.785381Z",
+    "actor_id": "https://lemmy.world/u/The_Picard_Maneuver",
+    "bio": "Also The_Picard_Maneuver@startrek.website",
+    "local": true,
+    "banner": "https://lemmy.world/pictrs/image/5ee0459b-a0ab-446e-9e5c-b2427f86c3f0.jpeg",
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1
+   },
+   "post": {
+    "id": 55638822,
+    "name": "Petrofuture Britain/Ireland Gallery",
+    "creator_id": 15325772,
+    "community_id": 1994,
+    "removed": true,
+    "locked": false,
+    "published": "2026-12-13T22:38:47.455821Z",
+    "deleted": false,
+    "nsfw": false,
+    "ap_id": "https://lemmy.world/post/55638822",
+    "local": true,
+    "language_id": 37,
+    "featured_community": false,
+    "featured_local": false,
+    "url_content_type": "text/html; charset=utf-8"
+   },
+   "community": {
+    "id": 1994,
+    "name": "lemmyshitpost",
+    "title": "Lemmy Shitpost",
+    "description": "Welcome to Lemmy Shitpost. Here you can shitpost to your hearts content.\n\nAnything and everything goes. Memes, Jokes, Ve",
+    "removed": false,
+    "published": "2023-06-10T16:30:55.861489Z",
+    "updated": "2025-12-12T23:31:44.624429Z",
+    "deleted": false,
+    "nsfw": false,
+    "actor_id": "https://lemmy.world/c/lemmyshitpost",
+    "local": true,
+    "hidden": false,
+    "posting_restricted_to_mods": false,
+    "instance_id": 1,
+    "visibility": "Public"
+   }
+  },
+  {
+   "mod_remove_post": {
+    "id": 71579,
+    "mod_person_id": 22197011,
+    "post_id": 55603300,
+    "reason": "Low quality",
+    "removed": true,
+    "when_": "2026-12-14T17:56:56.560449Z"
+   },
+   "moderator": {
+    "id": 22197011,
+    "name": "Beep",
+    "display_name": "Beep",
+    "avatar": "https://piefed-media.feddit.online/users/DI/6P/DI6Pls7yZVk8max.svg",
+    "banned": false,
+    "published": "2026-05-12T00:27:04.183786Z",
+    "actor_id": "https://feddit.online/u/Beep",
+    "bio": "Hi, welcome to my new account.\n\nI moved from Piefed(.)world instance to here, due to lack of software updates and lack o",
+    "local": false,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 2316
+   },
+   "post": {
+    "id": 55603300,
+    "name": "23 YEARS. One telephone number. And Lebara may leave me without it.",
+    "body": "I paid a premium for my memorable mobile number, around 23 years ago. I’ve kept it ever since.\n\nI tried moving to Lebara",
+    "creator_id": 594417,
+    "community_id": 1859723,
+    "removed": true,
+    "locked": false,
+    "published": "2026-12-13T05:07:44.508923Z",
+    "deleted": false,
+    "nsfw": false,
+    "ap_id": "https://lemmy.world/post/55603300",
+    "local": true,
+    "language_id": 0,
+    "featured_community": false,
+    "featured_local": false
+   },
+   "community": {
+    "id": 1859723,
+    "name": "uk",
+    "title": "United Kingdom",
+    "description": "::: spoiler Blacklisted  \r\n- Al Jazeera;  \r\n- Al Mayadeen;  \r\n- Euro News;  \r\n- The independent;  \r\n- DailyMail;  \r\n- Pe",
+    "removed": false,
+    "published": "2026-07-08T14:54:09.763473Z",
+    "updated": "2026-12-13T09:48:41.761818Z",
+    "deleted": false,
+    "nsfw": false,
+    "actor_id": "https://feddit.online/c/uk",
+    "local": false,
+    "hidden": false,
+    "posting_restricted_to_mods": false,
+    "instance_id": 2316,
+    "visibility": "Public"
+   }
+  }
+ ],
+ "locked_posts": [
+  {
+   "mod_lock_post": {
+    "id": 17384,
+    "mod_person_id": 145217,
+    "post_id": 55615247,
+    "locked": true,
+    "when_": "2026-12-14T05:05:15.243198Z"
+   },
+   "moderator": {
+    "id": 145217,
+    "name": "gedaliyah",
+    "display_name": "gedaliyah",
+    "avatar": "https://lemmy.world/pictrs/image/fa322412-185e-4d08-b74b-69b80b30644d.gif",
+    "banned": false,
+    "published": "2023-06-15T16:22:46.470519Z",
+    "actor_id": "https://lemmy.world/u/gedaliyah",
+    "local": true,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1
+   },
+   "post": {
+    "id": 55615247,
+    "name": "Federal hemp THC ban takes effect",
+    "body": "",
+    "creator_id": 26030873,
+    "community_id": 1347,
+    "removed": true,
+    "locked": true,
+    "published": "2026-12-13T12:51:55.711509Z",
+    "deleted": false,
+    "nsfw": false,
+    "ap_id": "https://piefed.social/c/news@lemmy.world/p/2717639/federal-hemp-thc-ban-takes-effect",
+    "local": false,
+    "language_id": 37,
+    "featured_community": false,
+    "featured_local": false,
+    "url_content_type": "text/html; charset=utf-8"
+   },
+   "community": {
+    "id": 1347,
+    "name": "news",
+    "title": "News",
+    "description": "Welcome to the News community! \n\nRules: \n\n::: spoiler 1. Be civil\n___\nAttack the argument, not the person or their insta",
+    "removed": false,
+    "published": "2023-06-09T20:29:47.599964Z",
+    "updated": "2026-11-04T09:30:42.334122Z",
+    "deleted": false,
+    "nsfw": false,
+    "actor_id": "https://lemmy.world/c/news",
+    "local": true,
+    "hidden": false,
+    "posting_restricted_to_mods": false,
+    "instance_id": 1,
+    "visibility": "Public"
+   }
+  },
+  {
+   "mod_lock_post": {
+    "id": 17383,
+    "mod_person_id": 22515645,
+    "post_id": 55648610,
+    "locked": true,
+    "when_": "2026-12-14T03:14:53.053330Z"
+   },
+   "moderator": {
+    "id": 22515645,
+    "name": "Bindungskraft",
+    "display_name": "Bindungskraft",
+    "avatar": "https://lemmy.world/pictrs/image/145ac7d7-7132-4494-a189-5d1efb3049e7.jpeg",
+    "banned": false,
+    "published": "2026-05-30T09:04:32.901681Z",
+    "actor_id": "https://lemmy.world/u/Bindungskraft",
+    "local": true,
+    "banner": "https://lemmy.world/pictrs/image/920df7a8-95c6-492b-967c-bd455ceb52b0.jpeg",
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1
+   },
+   "post": {
+    "id": 55648610,
+    "name": "Birthday",
+    "body": "Hey sexy! <3\n\nHow are you, my baby? <3\n\nGot everything under control? \n\nMy female neighbor is just out of the door and I",
+    "creator_id": 22515645,
+    "community_id": 1810404,
+    "removed": false,
+    "locked": true,
+    "published": "2026-12-14T03:14:48.905332Z",
+    "deleted": false,
+    "nsfw": true,
+    "ap_id": "https://lemmy.world/post/55648610",
+    "local": true,
+    "language_id": 37,
+    "featured_community": false,
+    "featured_local": false,
+    "url_content_type": "image/jpeg"
+   },
+   "community": {
+    "id": 1810404,
+    "name": "for_you_my_hero",
+    "title": "For You, My Hero",
+    "description": "Private Message to the love of my life.\n\nSexually explicit content!",
+    "removed": false,
+    "published": "2026-05-30T09:15:38.867232Z",
+    "deleted": false,
+    "nsfw": true,
+    "actor_id": "https://lemmy.world/c/for_you_my_hero",
+    "local": true,
+    "hidden": false,
+    "posting_restricted_to_mods": true,
+    "instance_id": 1,
+    "visibility": "LocalOnly"
+   }
+  }
+ ],
+ "featured_posts": [
+  {
+   "mod_feature_post": {
+    "id": 49500,
+    "mod_person_id": 61359,
+    "post_id": 55685452,
+    "featured": true,
+    "when_": "2026-12-14T21:04:14.571326Z",
+    "is_featured_community": true
+   },
+   "moderator": {
+    "id": 61359,
+    "name": "ValueSubtracted",
+    "display_name": "ValueSubtracted",
+    "avatar": "https://startrek.website/pictrs/image/5e090aba-d48a-4053-b1af-39dee0993f7d.png",
+    "banned": false,
+    "published": "2023-06-11T18:44:39.522226Z",
+    "actor_id": "https://startrek.website/u/ValueSubtracted",
+    "bio": "[Mastodon](https://mstdn.ca/@ValueSubtracted)\n\n*Have you ever considered that the Prime Directive is not only not ethica",
+    "local": false,
+    "banner": "https://startrek.website/pictrs/image/899d1a33-1f1c-44a5-8ee3-4968a27cd72b.jpeg",
+    "deleted": false,
+    "matrix_user_id": "@valuesubtracted:matrix.org",
+    "bot_account": false,
+    "instance_id": 1007
+   },
+   "post": {
+    "id": 55685452,
+    "name": "Alex Kurtzman Leaving CBS Studios & 8 'Star Trek' Series After 15 Years",
+    "creator_id": 61359,
+    "community_id": 4101,
+    "removed": false,
+    "locked": false,
+    "published": "2026-12-14T21:03:42.481688Z",
+    "deleted": false,
+    "nsfw": false,
+    "ap_id": "https://startrek.website/post/48021629",
+    "local": false,
+    "language_id": 37,
+    "featured_community": true,
+    "featured_local": false,
+    "url_content_type": "text/html; charset=utf-8"
+   },
+   "community": {
+    "id": 4101,
+    "name": "startrek",
+    "title": "Star Trek Social Club",
+    "description": "**r/startrek: The Next Generation**\n\nStar Trek news and discussion. No slash fic...\n\nMaybe a little slash fic.\n\n---\n\n**R",
+    "removed": false,
+    "published": "2023-06-11T18:45:47.324631Z",
+    "updated": "2026-10-10T19:47:15.516442Z",
+    "deleted": false,
+    "nsfw": false,
+    "actor_id": "https://startrek.website/c/startrek",
+    "local": false,
+    "hidden": false,
+    "posting_restricted_to_mods": false,
+    "instance_id": 1007,
+    "visibility": "Public"
+   }
+  },
+  {
+   "mod_feature_post": {
+    "id": 49499,
+    "mod_person_id": 16964339,
+    "post_id": 55517988,
+    "featured": true,
+    "when_": "2026-12-14T20:16:28.233043Z",
+    "is_featured_community": true
+   },
+   "moderator": {
+    "id": 16964339,
+    "name": "green_copper",
+    "avatar": "https://pawb.social/pictrs/image/38eefa5b-bd98-4cbb-bdf8-566107ca09ed.webp",
+    "banned": false,
+    "published": "2025-07-12T04:39:43.245342Z",
+    "actor_id": "https://pawb.social/u/green_copper",
+    "bio": "Alt of @green_copper@kbin.earth.\nOther alts:\n- @green_copper@lemmy.world",
+    "local": false,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 286
+   },
+   "post": {
+    "id": 55517988,
+    "name": "Headshot of my deer fursona, Autumn :3",
+    "body": "Art done by me.",
+    "creator_id": 26080760,
+    "community_id": 3429,
+    "removed": false,
+    "locked": false,
+    "published": "2026-12-11T11:03:55.561664Z",
+    "deleted": false,
+    "nsfw": false,
+    "ap_id": "https://pawb.social/post/54008868",
+    "local": false,
+    "language_id": 37,
+    "featured_community": true,
+    "featured_local": false,
+    "url_content_type": "image/png"
+   },
+   "community": {
+    "id": 3429,
+    "name": "furry",
+    "title": "Furry",
+    "description": "# Description\n\nGeneral community for everything furry-related (discussions, texts, art, your own work, …)! \\\nNo matter i",
+    "removed": false,
+    "published": "2023-06-03T18:51:19.764890Z",
+    "updated": "2026-10-27T10:00:13.669265Z",
+    "deleted": false,
+    "nsfw": false,
+    "actor_id": "https://pawb.social/c/furry",
+    "local": false,
+    "hidden": false,
+    "posting_restricted_to_mods": false,
+    "instance_id": 286,
+    "visibility": "Public"
+   }
+  }
+ ],
+ "removed_comments": [
+  {
+   "mod_remove_comment": {
+    "id": 89187,
+    "mod_person_id": 183,
+    "comment_id": 27386282,
+    "reason": "lemmy.ml rule 2",
+    "removed": true,
+    "when_": "2026-12-14T20:21:40.166806Z"
+   },
+   "moderator": {
+    "id": 183,
+    "name": "cypherpunks",
+    "display_name": "Arthur Besse",
+    "avatar": "https://lemmy.ml/pictrs/image/a146cb96-f93f-4dc6-a584-5b37adb9d7f8.png",
+    "banned": false,
+    "published": "2022-01-17T13:13:29.911261Z",
+    "updated": "2022-09-08T10:37:07.550482Z",
+    "actor_id": "https://lemmy.ml/u/cypherpunks",
+    "bio": "cultural reviewer and dabbler in stylistic premonitions",
+    "local": false,
+    "banner": "https://lemmy.ml/pictrs/image/894f9300-0088-41c7-82fb-2e0b0d9dc5cb.jpeg",
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 3
+   },
+   "comment": {
+    "id": 27386282,
+    "creator_id": 27601,
+    "post_id": 55645933,
+    "content": "Good comeback.  Very adult.",
+    "removed": true,
+    "published": "2026-12-14T20:13:56.338331Z",
+    "deleted": false,
+    "ap_id": "https://sh.itjust.works/comment/29310818",
+    "local": false,
+    "path": "0.27374867.27377179.27382907.27383370.27385383.27385543.27386041.27386102.27386282",
+    "distinguished": false,
+    "language_id": 0
+   },
+   "commenter": {
+    "id": 27601,
+    "name": "merc",
+    "avatar": "https://sh.itjust.works/pictrs/image/abbb479b-3507-4938-9ea2-133c71922d04.png",
+    "banned": false,
+    "published": "2023-06-09T18:38:31.502813Z",
+    "actor_id": "https://sh.itjust.works/u/merc",
+    "local": false,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 384
+   },
+   "post": {
+    "id": 55645933,
+    "name": "Make America Great Again",
+    "creator_id": 25110145,
+    "community_id": 13,
+    "removed": false,
+    "locked": false,
+    "published": "2026-12-14T01:33:38.651657Z",
+    "deleted": false,
+    "nsfw": false,
+    "ap_id": "https://lemmy.ml/post/56532984",
+    "local": false,
+    "language_id": 0,
+    "featured_community": false,
+    "featured_local": false,
+    "url_content_type": "image/jpeg"
+   },
+   "community": {
+    "id": 13,
+    "name": "memes",
+    "title": "Memes",
+    "description": "#### Rules:\n\n\n01. Be civil and nice.\n02. Try not to excessively repost, as a rule of thumb, wait at least 2 months to do",
+    "removed": false,
+    "published": "2019-04-25T16:54:42.997194Z",
+    "updated": "2026-11-24T13:01:00.186740Z",
+    "deleted": false,
+    "nsfw": false,
+    "actor_id": "https://lemmy.ml/c/memes",
+    "local": false,
+    "hidden": false,
+    "posting_restricted_to_mods": false,
+    "instance_id": 3,
+    "visibility": "Public"
+   }
+  },
+  {
+   "mod_remove_comment": {
+    "id": 89186,
+    "mod_person_id": 183,
+    "comment_id": 27386069,
+    "reason": "lemmy.ml rule 2",
+    "removed": true,
+    "when_": "2026-12-14T20:21:39.997585Z"
+   },
+   "moderator": {
+    "id": 183,
+    "name": "cypherpunks",
+    "display_name": "Arthur Besse",
+    "avatar": "https://lemmy.ml/pictrs/image/a146cb96-f93f-4dc6-a584-5b37adb9d7f8.png",
+    "banned": false,
+    "published": "2022-01-17T13:13:29.911261Z",
+    "updated": "2022-09-08T10:37:07.550482Z",
+    "actor_id": "https://lemmy.ml/u/cypherpunks",
+    "bio": "cultural reviewer and dabbler in stylistic premonitions",
+    "local": false,
+    "banner": "https://lemmy.ml/pictrs/image/894f9300-0088-41c7-82fb-2e0b0d9dc5cb.jpeg",
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 3
+   },
+   "comment": {
+    "id": 27386069,
+    "creator_id": 25110145,
+    "post_id": 55645933,
+    "content": "From the deepest part of my heart, fuck you",
+    "removed": true,
+    "published": "2026-12-14T20:02:59.365327Z",
+    "deleted": false,
+    "ap_id": "https://lemmy.ml/comment/29738262",
+    "local": false,
+    "path": "0.27374867.27377179.27382907.27383370.27385383.27385562.27386031.27386069",
+    "distinguished": false,
+    "language_id": 0
+   },
+   "commenter": {
+    "id": 25110145,
+    "name": "morallysuperior",
+    "display_name": "Openstacks Librarian",
+    "avatar": "https://lemmy.ml/pictrs/image/7f1f56fb-f189-4198-922c-12eee14ddb27.png",
+    "banned": false,
+    "published": "2026-10-18T16:55:06.659368Z",
+    "actor_id": "https://lemmy.ml/u/morallysuperior",
+    "local": false,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 3
+   },
+   "post": {
+    "id": 55645933,
+    "name": "Make America Great Again",
+    "creator_id": 25110145,
+    "community_id": 13,
+    "removed": false,
+    "locked": false,
+    "published": "2026-12-14T01:33:38.651657Z",
+    "deleted": false,
+    "nsfw": false,
+    "ap_id": "https://lemmy.ml/post/56532984",
+    "local": false,
+    "language_id": 0,
+    "featured_community": false,
+    "featured_local": false,
+    "url_content_type": "image/jpeg"
+   },
+   "community": {
+    "id": 13,
+    "name": "memes",
+    "title": "Memes",
+    "description": "#### Rules:\n\n\n01. Be civil and nice.\n02. Try not to excessively repost, as a rule of thumb, wait at least 2 months to do",
+    "removed": false,
+    "published": "2019-04-25T16:54:42.997194Z",
+    "updated": "2026-11-24T13:01:00.186740Z",
+    "deleted": false,
+    "nsfw": false,
+    "actor_id": "https://lemmy.ml/c/memes",
+    "local": false,
+    "hidden": false,
+    "posting_restricted_to_mods": false,
+    "instance_id": 3,
+    "visibility": "Public"
+   }
+  }
+ ],
+ "removed_communities": [
+  {
+   "mod_remove_community": {
+    "id": 1031,
+    "mod_person_id": 140,
+    "community_id": 1764008,
+    "removed": false,
+    "when_": "2026-12-14T16:52:01.551558Z"
+   },
+   "moderator": {
+    "id": 140,
+    "name": "QuentinCallaghan",
+    "display_name": "QuentinCallaghan",
+    "avatar": "https://sopuli.xyz/pictrs/image/6841cf17-b73e-4320-bac5-57fa1f0e7295.jpeg",
+    "banned": false,
+    "published": "2021-02-01T15:24:32.478651Z",
+    "updated": "2023-02-09T20:19:55.229224Z",
+    "actor_id": "https://sopuli.xyz/u/QuentinCallaghan",
+    "bio": "Finnish guy\n\nFounder and admin of sopuli.xyz\n\nMastodon: [Rynach@mstdn.io](https://mstdn.io/@Rynach)\n\nMatrix: @rynach:mat",
+    "local": false,
+    "deleted": false,
+    "matrix_user_id": "@rynach:matrix.org",
+    "bot_account": false,
+    "instance_id": 25
+   },
+   "community": {
+    "id": 1764008,
+    "name": "imgoingtohellforthis",
+    "title": "I'm going to Hell for this",
+    "description": "Humor, no censor.\nRule:\nDont be a dick\n\nThis place is not a place of morality …no highly esteemed humor is commemorated ",
+    "removed": false,
+    "published": "2026-03-09T13:43:54.444197Z",
+    "updated": "2026-12-12T16:33:28.103228Z",
+    "deleted": false,
+    "nsfw": false,
+    "actor_id": "https://sopuli.xyz/c/imgoingtohellforthis",
+    "local": false,
+    "hidden": false,
+    "posting_restricted_to_mods": false,
+    "instance_id": 25,
+    "visibility": "Public"
+   }
+  },
+  {
+   "mod_remove_community": {
+    "id": 1030,
+    "mod_person_id": 140,
+    "community_id": 1764008,
+    "reason": "Locked",
+    "removed": true,
+    "when_": "2026-12-12T22:58:40.766986Z"
+   },
+   "moderator": {
+    "id": 140,
+    "name": "QuentinCallaghan",
+    "display_name": "QuentinCallaghan",
+    "avatar": "https://sopuli.xyz/pictrs/image/6841cf17-b73e-4320-bac5-57fa1f0e7295.jpeg",
+    "banned": false,
+    "published": "2021-02-01T15:24:32.478651Z",
+    "updated": "2023-02-09T20:19:55.229224Z",
+    "actor_id": "https://sopuli.xyz/u/QuentinCallaghan",
+    "bio": "Finnish guy\n\nFounder and admin of sopuli.xyz\n\nMastodon: [Rynach@mstdn.io](https://mstdn.io/@Rynach)\n\nMatrix: @rynach:mat",
+    "local": false,
+    "deleted": false,
+    "matrix_user_id": "@rynach:matrix.org",
+    "bot_account": false,
+    "instance_id": 25
+   },
+   "community": {
+    "id": 1764008,
+    "name": "imgoingtohellforthis",
+    "title": "I'm going to Hell for this",
+    "description": "Humor, no censor.\nRule:\nDont be a dick\n\nThis place is not a place of morality …no highly esteemed humor is commemorated ",
+    "removed": false,
+    "published": "2026-03-09T13:43:54.444197Z",
+    "updated": "2026-12-12T16:33:28.103228Z",
+    "deleted": false,
+    "nsfw": false,
+    "actor_id": "https://sopuli.xyz/c/imgoingtohellforthis",
+    "local": false,
+    "hidden": false,
+    "posting_restricted_to_mods": false,
+    "instance_id": 25,
+    "visibility": "Public"
+   }
+  }
+ ],
+ "banned_from_community": [
+  {
+   "mod_ban_from_community": {
+    "id": 100686,
+    "mod_person_id": 855573,
+    "other_person_id": 27601,
+    "community_id": 13,
+    "reason": "Rule 1",
+    "banned": true,
+    "expires": "2026-12-19T21:16:27Z",
+    "when_": "2026-12-14T21:16:53.617964Z"
+   },
+   "moderator": {
+    "id": 855573,
+    "name": "davel",
+    "display_name": "davel [he/him]",
+    "avatar": "https://lemmy.ml/pictrs/image/a6f7fe29-6f9a-46df-a4b8-ca4390741012.jpeg",
+    "banned": false,
+    "published": "2023-07-08T15:31:23.821976Z",
+    "actor_id": "https://lemmy.ml/u/davel",
+    "bio": "# ℭ𝔥𝔦𝔫𝔤𝔞 𝔩𝔞 𝔐𝔦𝔤𝔯𝔞\n\n|||\n|---|---|\n| Pronouns | he/him they/them |\n| Datetime Format | [RFC 3339](https://www.rfc-editor.o",
+    "local": false,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 3
+   },
+   "community": {
+    "id": 13,
+    "name": "memes",
+    "title": "Memes",
+    "description": "#### Rules:\n\n\n01. Be civil and nice.\n02. Try not to excessively repost, as a rule of thumb, wait at least 2 months to do",
+    "removed": false,
+    "published": "2019-04-25T16:54:42.997194Z",
+    "updated": "2026-11-24T13:01:00.186740Z",
+    "deleted": false,
+    "nsfw": false,
+    "actor_id": "https://lemmy.ml/c/memes",
+    "local": false,
+    "hidden": false,
+    "posting_restricted_to_mods": false,
+    "instance_id": 3,
+    "visibility": "Public"
+   },
+   "banned_person": {
+    "id": 27601,
+    "name": "merc",
+    "avatar": "https://sh.itjust.works/pictrs/image/abbb479b-3507-4938-9ea2-133c71922d04.png",
+    "banned": false,
+    "published": "2023-06-09T18:38:31.502813Z",
+    "actor_id": "https://sh.itjust.works/u/merc",
+    "local": false,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 384
+   }
+  },
+  {
+   "mod_ban_from_community": {
+    "id": 100685,
+    "mod_person_id": 855573,
+    "other_person_id": 27601,
+    "community_id": 13,
+    "reason": ".",
+    "banned": false,
+    "when_": "2026-12-14T21:16:23.586164Z"
+   },
+   "moderator": {
+    "id": 855573,
+    "name": "davel",
+    "display_name": "davel [he/him]",
+    "avatar": "https://lemmy.ml/pictrs/image/a6f7fe29-6f9a-46df-a4b8-ca4390741012.jpeg",
+    "banned": false,
+    "published": "2023-07-08T15:31:23.821976Z",
+    "actor_id": "https://lemmy.ml/u/davel",
+    "bio": "# ℭ𝔥𝔦𝔫𝔤𝔞 𝔩𝔞 𝔐𝔦𝔤𝔯𝔞\n\n|||\n|---|---|\n| Pronouns | he/him they/them |\n| Datetime Format | [RFC 3339](https://www.rfc-editor.o",
+    "local": false,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 3
+   },
+   "community": {
+    "id": 13,
+    "name": "memes",
+    "title": "Memes",
+    "description": "#### Rules:\n\n\n01. Be civil and nice.\n02. Try not to excessively repost, as a rule of thumb, wait at least 2 months to do",
+    "removed": false,
+    "published": "2019-04-25T16:54:42.997194Z",
+    "updated": "2026-11-24T13:01:00.186740Z",
+    "deleted": false,
+    "nsfw": false,
+    "actor_id": "https://lemmy.ml/c/memes",
+    "local": false,
+    "hidden": false,
+    "posting_restricted_to_mods": false,
+    "instance_id": 3,
+    "visibility": "Public"
+   },
+   "banned_person": {
+    "id": 27601,
+    "name": "merc",
+    "avatar": "https://sh.itjust.works/pictrs/image/abbb479b-3507-4938-9ea2-133c71922d04.png",
+    "banned": false,
+    "published": "2023-06-09T18:38:31.502813Z",
+    "actor_id": "https://sh.itjust.works/u/merc",
+    "local": false,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 384
+   }
+  }
+ ],
+ "banned": [
+  {
+   "mod_ban": {
+    "id": 31124,
+    "mod_person_id": 2349429,
+    "other_person_id": 26168873,
+    "reason": "automod",
+    "banned": true,
+    "when_": "2026-12-14T21:10:16.887250Z"
+   },
+   "moderator": {
+    "id": 2349429,
+    "name": "AutoMod",
+    "banned": false,
+    "published": "2023-08-29T17:05:41.687462Z",
+    "actor_id": "https://lemmy.world/u/AutoMod",
+    "local": true,
+    "deleted": false,
+    "bot_account": true,
+    "instance_id": 1
+   },
+   "banned_person": {
+    "id": 26168873,
+    "name": "aneee",
+    "banned": true,
+    "published": "2026-12-14T00:00:00Z",
+    "updated": "2026-12-14T21:10:13.266325Z",
+    "actor_id": "https://matx.eus/ap/users/117786686378775271",
+    "local": false,
+    "deleted": true,
+    "bot_account": false,
+    "instance_id": 11531
+   }
+  },
+  {
+   "mod_ban": {
+    "id": 31123,
+    "mod_person_id": 23166791,
+    "other_person_id": 25931223,
+    "reason": "Permanent instance ban: Spam / automated bot account (@nbmany@elion.club)",
+    "banned": true,
+    "when_": "2026-12-14T19:05:30.267711Z"
+   },
+   "moderator": {
+    "id": 23166791,
+    "name": "ieh",
+    "display_name": "Isaac (ieh)",
+    "avatar": "https://lemmy.world/pictrs/image/fe18cd7c-cd30-4102-9373-faa43fff8b8a.png",
+    "banned": false,
+    "published": "2026-07-03T19:50:29.191292Z",
+    "actor_id": "https://lemmy.world/u/ieh",
+    "local": true,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1
+   },
+   "banned_person": {
+    "id": 25931223,
+    "name": "nbmany",
+    "banned": true,
+    "published": "2026-11-25T18:48:26.939030Z",
+    "actor_id": "https://elion.club/u/nbmany",
+    "local": false,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 12588
+   }
+  }
+ ],
+ "added_to_community": [
+  {
+   "mod_add_community": {
+    "id": 18311,
+    "mod_person_id": 26115800,
+    "other_person_id": 15133158,
+    "community_id": 2055455,
+    "removed": false,
+    "when_": "2026-12-14T11:54:52.754481Z"
+   },
+   "moderator": {
+    "id": 26115800,
+    "name": "coro1404",
+    "banned": false,
+    "published": "2026-01-06T19:07:30.758812Z",
+    "actor_id": "https://feddit.org/u/coro1404",
+    "local": false,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 7559
+   },
+   "community": {
+    "id": 2055455,
+    "name": "fefe_blog_interim",
+    "title": "fefe_blog_interim",
+    "description": "Ziel dieses Subs sollte sein, skurrile Meldungen und \"schöne Verschwörungslinks\" zu sammeln und im Fefe-Stil zu kommenti",
+    "removed": false,
+    "published": "2026-12-12T10:19:06.797404Z",
+    "deleted": false,
+    "nsfw": false,
+    "actor_id": "https://feddit.org/c/fefe_blog_interim",
+    "local": false,
+    "hidden": false,
+    "posting_restricted_to_mods": true,
+    "instance_id": 7559,
+    "visibility": "Public"
+   },
+   "modded_person": {
+    "id": 15133158,
+    "name": "truemmerhaeufle92",
+    "banned": false,
+    "published": "2025-05-04T06:35:20.851138Z",
+    "actor_id": "https://feddit.org/u/truemmerhaeufle92",
+    "local": false,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 7559
+   }
+  },
+  {
+   "mod_add_community": {
+    "id": 18310,
+    "mod_person_id": 8453167,
+    "other_person_id": 44482,
+    "community_id": 2053661,
+    "removed": false,
+    "when_": "2026-12-14T06:26:41.255427Z"
+   },
+   "moderator": {
+    "id": 8453167,
+    "name": "threelonmusketeers",
+    "banned": false,
+    "published": "2024-06-17T21:35:01.586459Z",
+    "actor_id": "https://lemmy.world/u/threelonmusketeers",
+    "bio": "My main account is [@threelonmusketeers@sh.itjust.works](https://sh.itjust.works/u/threelonmusketeers). Message that acc",
+    "local": true,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1
+   },
+   "community": {
+    "id": 2053661,
+    "name": "dunememes",
+    "title": "Dune Memes",
+    "description": "Bless the Maker and all His Water. Bless the coming and going of Him, May His passing cleanse the world. May He keep the",
+    "removed": false,
+    "published": "2026-12-11T05:58:28.179750Z",
+    "updated": "2026-12-14T06:32:49.679062Z",
+    "deleted": false,
+    "nsfw": false,
+    "actor_id": "https://lemmy.world/c/dunememes",
+    "local": true,
+    "hidden": false,
+    "posting_restricted_to_mods": false,
+    "instance_id": 1,
+    "visibility": "Public"
+   },
+   "modded_person": {
+    "id": 44482,
+    "name": "threelonmusketeers",
+    "display_name": "threelonmusketeers",
+    "banned": false,
+    "published": "2023-06-10T03:06:42.096841Z",
+    "actor_id": "https://sh.itjust.works/u/threelonmusketeers",
+    "bio": "Alt accounts that are also me:\n\n- [@threelonmusketeers@lemmy.world](https://lemmy.world/u/threelonmusketeers)\n- [@threel",
+    "local": false,
+    "deleted": false,
+    "matrix_user_id": "@threelonmusketeers:matrix.org",
+    "bot_account": false,
+    "instance_id": 384
+   }
+  }
+ ],
+ "transferred_to_community": [
+  {
+   "mod_transfer_community": {
+    "id": 503,
+    "mod_person_id": 14765,
+    "other_person_id": 3186999,
+    "community_id": 2127,
+    "when_": "2026-12-09T13:55:09.633191Z"
+   },
+   "moderator": {
+    "id": 14765,
+    "name": "WandererLagomorph770",
+    "display_name": "Tuvan41",
+    "avatar": "https://lemmy.world/pictrs/image/cbf721d7-1b82-4d70-a3e1-0f9ec1cb49f5.png",
+    "banned": false,
+    "published": "2023-06-08T04:30:54.293928Z",
+    "actor_id": "https://lemmy.world/u/WandererLagomorph770",
+    "bio": "Just someone who likes artwork, open source technology, and cute bunnies.\n\nI'm also on Lemmy.ml and Beehaw",
+    "local": true,
+    "banner": "https://lemmy.world/pictrs/image/c1cdf120-55a7-4448-833c-f95e45a93400.png",
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1
+   },
+   "community": {
+    "id": 2127,
+    "name": "psx",
+    "title": "PSX - The Original Playstation",
+    "description": "It's nostalgia overload as we discuss the most influential gaming system ever released! The original PlayStation, later ",
+    "removed": false,
+    "published": "2023-06-10T19:10:21.229323Z",
+    "deleted": false,
+    "nsfw": false,
+    "actor_id": "https://lemmy.world/c/psx",
+    "local": true,
+    "hidden": false,
+    "posting_restricted_to_mods": false,
+    "instance_id": 1,
+    "visibility": "Public"
+   },
+   "modded_person": {
+    "id": 3186999,
+    "name": "Meowie_Gamer",
+    "display_name": "BwahFox",
+    "avatar": "https://lemmy.world/pictrs/image/990ee6d1-5132-4bbf-99fa-4ff104e76742.png",
+    "banned": false,
+    "published": "2023-10-01T17:55:11.752528Z",
+    "actor_id": "https://lemmy.world/u/Meowie_Gamer",
+    "bio": "she/her\nthey/them\n\ni commissioned an artist for my pfp! I'm a bit worried about them getting harassed, so I'll ask them ",
+    "local": true,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1
+   }
+  },
+  {
+   "mod_transfer_community": {
+    "id": 502,
+    "mod_person_id": 14243294,
+    "other_person_id": 26044567,
+    "community_id": 1725016,
+    "when_": "2026-12-09T13:06:39.715673Z"
+   },
+   "moderator": {
+    "id": 14243294,
+    "name": "Ottoman",
+    "display_name": "Ottoman",
+    "avatar": "https://lemmy.world/pictrs/image/1149c462-0e37-46a2-ad42-ff8be565ff86.jpeg",
+    "banned": false,
+    "published": "2025-04-17T12:21:25.375841Z",
+    "actor_id": "https://lemmy.world/u/Ottoman",
+    "bio": "“L'ignorance mène à la peur, la peur mène à la haine et la haine conduit à la violence. Voilà l'équation.” Averroès - اب",
+    "local": true,
+    "banner": "https://lemmy.world/pictrs/image/62a9949a-1620-439b-8c94-56f2c2e5b359.jpeg",
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1
+   },
+   "community": {
+    "id": 1725016,
+    "name": "Wealthsimple",
+    "title": "Wealthsimple",
+    "description": "A community for discussing everything related to Wealthsimple, including Trade, Invest, Tax, Chequing, Predict, and all ",
+    "removed": false,
+    "published": "2026-03-27T12:04:39.222323Z",
+    "updated": "2026-12-09T13:16:11.304786Z",
+    "deleted": false,
+    "nsfw": false,
+    "actor_id": "https://lemmy.world/c/Wealthsimple",
+    "local": true,
+    "hidden": false,
+    "posting_restricted_to_mods": false,
+    "instance_id": 1,
+    "visibility": "Public"
+   },
+   "modded_person": {
+    "id": 26044567,
+    "name": "Lecteur",
+    "display_name": "Lecteur",
+    "avatar": "https://lemmy.world/pictrs/image/916403e8-2ab7-4701-be03-35eec67651b6.jpeg",
+    "banned": false,
+    "published": "2026-12-09T02:59:56.351676Z",
+    "actor_id": "https://lemmy.world/u/Lecteur",
+    "bio": "“L’ignorance mène à la peur, la peur mène à la haine et la haine conduit à la violence. Voilà l’équation.” Averroès - اب",
+    "local": true,
+    "banner": "https://lemmy.world/pictrs/image/23d48db1-464f-4a56-924e-a1c67fe456f3.jpeg",
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1
+   }
+  }
+ ],
+ "added": [
+  {
+   "mod_add": {
+    "id": 58,
+    "mod_person_id": 5903942,
+    "other_person_id": 23166791,
+    "removed": false,
+    "when_": "2026-07-12T19:44:01.533933Z"
+   },
+   "moderator": {
+    "id": 5903942,
+    "name": "MrKaplan",
+    "avatar": "https://lemmy.world/pictrs/image/41f30858-b397-4684-8101-7b0b114f2403.png",
+    "banned": false,
+    "published": "2024-02-10T15:52:49.012493Z",
+    "actor_id": "https://lemmy.world/u/MrKaplan",
+    "bio": "other accounts:\n- [@MrKaplan@piefed.world](https://piefed.world/u/MrKaplan)\n- [@MrKaplan@discuss.online](https://discuss",
+    "local": true,
+    "deleted": false,
+    "matrix_user_id": "@mrkaplan:lemmy.world",
+    "bot_account": false,
+    "instance_id": 1
+   },
+   "modded_person": {
+    "id": 23166791,
+    "name": "ieh",
+    "display_name": "Isaac (ieh)",
+    "avatar": "https://lemmy.world/pictrs/image/fe18cd7c-cd30-4102-9373-faa43fff8b8a.png",
+    "banned": false,
+    "published": "2026-07-03T19:50:29.191292Z",
+    "actor_id": "https://lemmy.world/u/ieh",
+    "local": true,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1
+   }
+  },
+  {
+   "mod_add": {
+    "id": 57,
+    "mod_person_id": 65329,
+    "other_person_id": 65329,
+    "removed": true,
+    "when_": "2025-10-11T10:45:17.314530Z"
+   },
+   "moderator": {
+    "id": 65329,
+    "name": "Thekingoflorda",
+    "avatar": "https://lemmy.world/pictrs/image/1b84003a-5234-4040-a840-e9b274c2d5c0.jpeg",
+    "banned": false,
+    "published": "2023-06-12T09:27:29.148364Z",
+    "actor_id": "https://lemmy.world/u/Thekingoflorda",
+    "bio": "![](https://lemmy.world/pictrs/image/963f3fd4-93a6-4802-8bee-ab3efd591871.png)\n![](https://lemmy.world/pictrs/image/3c39",
+    "local": true,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1
+   },
+   "modded_person": {
+    "id": 65329,
+    "name": "Thekingoflorda",
+    "avatar": "https://lemmy.world/pictrs/image/1b84003a-5234-4040-a840-e9b274c2d5c0.jpeg",
+    "banned": false,
+    "published": "2023-06-12T09:27:29.148364Z",
+    "actor_id": "https://lemmy.world/u/Thekingoflorda",
+    "bio": "![](https://lemmy.world/pictrs/image/963f3fd4-93a6-4802-8bee-ab3efd591871.png)\n![](https://lemmy.world/pictrs/image/3c39",
+    "local": true,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1
+   }
+  }
+ ],
+ "admin_purged_persons": [
+  {
+   "admin_purge_person": {
+    "id": 1937,
+    "admin_person_id": 23166791,
+    "when_": "2026-08-17T03:32:59.500709Z"
+   },
+   "admin": {
+    "id": 23166791,
+    "name": "ieh",
+    "display_name": "Isaac (ieh)",
+    "avatar": "https://lemmy.world/pictrs/image/fe18cd7c-cd30-4102-9373-faa43fff8b8a.png",
+    "banned": false,
+    "published": "2026-07-03T19:50:29.191292Z",
+    "actor_id": "https://lemmy.world/u/ieh",
+    "local": true,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1
+   }
+  },
+  {
+   "admin_purge_person": {
+    "id": 1936,
+    "admin_person_id": 336609,
+    "reason": "ad username",
+    "when_": "2024-04-26T07:27:54.818622Z"
+   },
+   "admin": {
+    "id": 336609,
+    "name": "Rooki",
+    "avatar": "https://lemmy.world/pictrs/image/02cba233-875d-4cda-8a6f-544c6e459b79.png",
+    "banned": false,
+    "published": "2023-06-22T09:33:14.715536Z",
+    "actor_id": "https://lemmy.world/u/Rooki",
+    "bio": "I am Rooki Cookie. I am a programmer and i try to help everyone :)\n\n![](https://lemmy.world/pictrs/image/dc2b042c-d3f3-4",
+    "local": true,
+    "banner": "https://lemmy.world/pictrs/image/7d8af8e4-06b2-476c-a0d6-bd2332f00b85.jpeg",
+    "deleted": false,
+    "matrix_user_id": "@rooki:lemmy.world",
+    "bot_account": false,
+    "instance_id": 1
+   }
+  }
+ ],
+ "admin_purged_communities": [
+  {
+   "admin_purge_community": {
+    "id": 290,
+    "admin_person_id": 336609,
+    "when_": "2026-11-27T17:00:31.953257Z"
+   },
+   "admin": {
+    "id": 336609,
+    "name": "Rooki",
+    "avatar": "https://lemmy.world/pictrs/image/02cba233-875d-4cda-8a6f-544c6e459b79.png",
+    "banned": false,
+    "published": "2023-06-22T09:33:14.715536Z",
+    "actor_id": "https://lemmy.world/u/Rooki",
+    "bio": "I am Rooki Cookie. I am a programmer and i try to help everyone :)\n\n![](https://lemmy.world/pictrs/image/dc2b042c-d3f3-4",
+    "local": true,
+    "banner": "https://lemmy.world/pictrs/image/7d8af8e4-06b2-476c-a0d6-bd2332f00b85.jpeg",
+    "deleted": false,
+    "matrix_user_id": "@rooki:lemmy.world",
+    "bot_account": false,
+    "instance_id": 1
+   }
+  },
+  {
+   "admin_purge_community": {
+    "id": 289,
+    "admin_person_id": 336609,
+    "reason": "Spam Community",
+    "when_": "2026-10-08T10:22:41.057190Z"
+   },
+   "admin": {
+    "id": 336609,
+    "name": "Rooki",
+    "avatar": "https://lemmy.world/pictrs/image/02cba233-875d-4cda-8a6f-544c6e459b79.png",
+    "banned": false,
+    "published": "2023-06-22T09:33:14.715536Z",
+    "actor_id": "https://lemmy.world/u/Rooki",
+    "bio": "I am Rooki Cookie. I am a programmer and i try to help everyone :)\n\n![](https://lemmy.world/pictrs/image/dc2b042c-d3f3-4",
+    "local": true,
+    "banner": "https://lemmy.world/pictrs/image/7d8af8e4-06b2-476c-a0d6-bd2332f00b85.jpeg",
+    "deleted": false,
+    "matrix_user_id": "@rooki:lemmy.world",
+    "bot_account": false,
+    "instance_id": 1
+   }
+  }
+ ],
+ "admin_purged_posts": [
+  {
+   "admin_purge_post": {
+    "id": 118,
+    "admin_person_id": 336609,
+    "community_id": 1844909,
+    "reason": "possible underage ",
+    "when_": "2026-10-14T15:23:06.716868Z"
+   },
+   "admin": {
+    "id": 336609,
+    "name": "Rooki",
+    "avatar": "https://lemmy.world/pictrs/image/02cba233-875d-4cda-8a6f-544c6e459b79.png",
+    "banned": false,
+    "published": "2023-06-22T09:33:14.715536Z",
+    "actor_id": "https://lemmy.world/u/Rooki",
+    "bio": "I am Rooki Cookie. I am a programmer and i try to help everyone :)\n\n![](https://lemmy.world/pictrs/image/dc2b042c-d3f3-4",
+    "local": true,
+    "banner": "https://lemmy.world/pictrs/image/7d8af8e4-06b2-476c-a0d6-bd2332f00b85.jpeg",
+    "deleted": false,
+    "matrix_user_id": "@rooki:lemmy.world",
+    "bot_account": false,
+    "instance_id": 1
+   },
+   "community": {
+    "id": 1844909,
+    "name": "family_affairs",
+    "title": "Family Affairs",
+    "description": "Family taboo captions, gifs, videos and Ai images. NSFW 18+ fantasy only, use your imagination",
+    "removed": false,
+    "published": "2026-05-28T17:37:39.608387Z",
+    "updated": "2026-12-13T18:36:24.820597Z",
+    "deleted": false,
+    "nsfw": true,
+    "actor_id": "https://fedinsfw.app/c/family_affairs",
+    "local": false,
+    "hidden": false,
+    "posting_restricted_to_mods": false,
+    "instance_id": 11194,
+    "visibility": "Public"
+   }
+  },
+  {
+   "admin_purge_post": {
+    "id": 117,
+    "admin_person_id": 2457287,
+    "community_id": 1994,
+    "reason": "CSAM",
+    "when_": "2025-11-21T14:57:58.854227Z"
+   },
+   "admin": {
+    "id": 2457287,
+    "name": "kersploosh",
+    "display_name": "kersploosh",
+    "avatar": "https://lemmy.world/pictrs/image/de75105a-3b38-445d-8c69-52bf2a688027.webp",
+    "banned": false,
+    "published": "2023-09-02T23:38:18.688798Z",
+    "actor_id": "https://lemmy.world/u/kersploosh",
+    "bio": "Also known as [@kersploosh@sh.itjust.works](https://sh.itjust.works/u/kersploosh) ",
+    "local": true,
+    "deleted": false,
+    "matrix_user_id": "@kersploosh:matrix.org",
+    "bot_account": false,
+    "instance_id": 1
+   },
+   "community": {
+    "id": 1994,
+    "name": "lemmyshitpost",
+    "title": "Lemmy Shitpost",
+    "description": "Welcome to Lemmy Shitpost. Here you can shitpost to your hearts content.\n\nAnything and everything goes. Memes, Jokes, Ve",
+    "removed": false,
+    "published": "2023-06-10T16:30:55.861489Z",
+    "updated": "2025-12-12T23:31:44.624429Z",
+    "deleted": false,
+    "nsfw": false,
+    "actor_id": "https://lemmy.world/c/lemmyshitpost",
+    "local": true,
+    "hidden": false,
+    "posting_restricted_to_mods": false,
+    "instance_id": 1,
+    "visibility": "Public"
+   }
+  }
+ ],
+ "admin_purged_comments": [
+  {
+   "admin_purge_comment": {
+    "id": 28,
+    "admin_person_id": 23166791,
+    "post_id": 55030272,
+    "reason": "",
+    "when_": "2026-11-30T15:08:32.922360Z"
+   },
+   "admin": {
+    "id": 23166791,
+    "name": "ieh",
+    "display_name": "Isaac (ieh)",
+    "avatar": "https://lemmy.world/pictrs/image/fe18cd7c-cd30-4102-9373-faa43fff8b8a.png",
+    "banned": false,
+    "published": "2026-07-03T19:50:29.191292Z",
+    "actor_id": "https://lemmy.world/u/ieh",
+    "local": true,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1
+   },
+   "post": {
+    "id": 55030272,
+    "name": "c/progressivepolitics does not have any active mods",
+    "body": "I see reports from this community on the admin side from time to time. It might be good for the admins to organize a sea",
+    "creator_id": 47536,
+    "community_id": 20253,
+    "removed": false,
+    "locked": false,
+    "published": "2026-11-30T11:47:48.917616Z",
+    "deleted": false,
+    "nsfw": false,
+    "ap_id": "https://lemmy.ca/post/74578249",
+    "local": false,
+    "language_id": 0,
+    "featured_community": false,
+    "featured_local": false
+   }
+  },
+  {
+   "admin_purge_comment": {
+    "id": 27,
+    "admin_person_id": 23166791,
+    "post_id": 52140078,
+    "reason": "",
+    "when_": "2026-09-20T18:43:32.985927Z"
+   },
+   "admin": {
+    "id": 23166791,
+    "name": "ieh",
+    "display_name": "Isaac (ieh)",
+    "avatar": "https://lemmy.world/pictrs/image/fe18cd7c-cd30-4102-9373-faa43fff8b8a.png",
+    "banned": false,
+    "published": "2026-07-03T19:50:29.191292Z",
+    "actor_id": "https://lemmy.world/u/ieh",
+    "local": true,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1
+   },
+   "post": {
+    "id": 52140078,
+    "name": "Take over moderation for c/linkinpark",
+    "body": "Hello! I found an unmoderated community at https://lemmy.world/c/linkinpark and I would love to take it over.\n\nI tried t",
+    "creator_id": 923897,
+    "community_id": 20253,
+    "removed": false,
+    "locked": false,
+    "published": "2026-09-20T08:05:41.399546Z",
+    "deleted": false,
+    "nsfw": false,
+    "ap_id": "https://lemmy.world/post/52140078",
+    "local": true,
+    "language_id": 0,
+    "featured_community": false,
+    "featured_local": false
+   }
+  }
+ ],
+ "hidden_communities": [
+  {
+   "mod_hide_community": {
+    "id": 1,
+    "community_id": 1910932,
+    "mod_person_id": 23166791,
+    "when_": "2026-08-19T22:09:55.588828Z",
+    "hidden": true
+   },
+   "admin": {
+    "id": 23166791,
+    "name": "ieh",
+    "display_name": "Isaac (ieh)",
+    "avatar": "https://lemmy.world/pictrs/image/fe18cd7c-cd30-4102-9373-faa43fff8b8a.png",
+    "banned": false,
+    "published": "2026-07-03T19:50:29.191292Z",
+    "actor_id": "https://lemmy.world/u/ieh",
+    "local": true,
+    "deleted": false,
+    "bot_account": false,
+    "instance_id": 1
+   },
+   "community": {
+    "id": 1910932,
+    "name": "workfromhome",
+    "title": "Work From Home • Remote & Flexible Tasks",
+    "description": "A chill space for anyone who likes doing small online tasks from home, giving feedback, or helping out with lightweight ",
+    "removed": true,
+    "published": "2026-08-18T21:55:51.550698Z",
+    "deleted": true,
+    "nsfw": false,
+    "actor_id": "https://lemmy.world/c/workfromhome",
+    "local": true,
+    "hidden": true,
+    "posting_restricted_to_mods": false,
+    "instance_id": 1,
+    "visibility": "Public"
+   }
+  }
+ ]
+}

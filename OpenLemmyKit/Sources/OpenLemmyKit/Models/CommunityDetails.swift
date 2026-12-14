@@ -42,11 +42,14 @@ public struct CommunityDetails: Sendable {
     public var isBanned: Bool
     /// Only moderators may post.
     public var postingRestrictedToMods: Bool
+    /// The tags its moderators made for posts (Lemmy 1.0 and later).
+    public var tags: [PostTag]
 
     public init(
         community: Community, sidebar: String? = nil, stats: Stats = .init(), created: Date? = nil,
         moderators: [Person] = [], subscription: SubscriptionState = .notSubscribed,
-        isBlocked: Bool = false, isBanned: Bool = false, postingRestrictedToMods: Bool = false
+        isBlocked: Bool = false, isBanned: Bool = false, postingRestrictedToMods: Bool = false,
+        tags: [PostTag] = []
     ) {
         self.community = community
         self.sidebar = sidebar
@@ -57,5 +60,6 @@ public struct CommunityDetails: Sendable {
         self.isBlocked = isBlocked
         self.isBanned = isBanned
         self.postingRestrictedToMods = postingRestrictedToMods
+        self.tags = tags
     }
 }

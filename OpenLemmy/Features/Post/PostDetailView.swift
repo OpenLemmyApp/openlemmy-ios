@@ -14,9 +14,19 @@ final class PostDetailModel {
     private(set) var error: String?
     var sort: CommentSort = .hot
     var collapsed: Set<Int> = []
+    /// When set, only this comment's thread shows: its parent for context, the comment,
+    /// and its replies. Opened from a link, search, a profile or the inbox.
+    private(set) var focus: Comment?
 
-    init(post: Post) {
+    init(post: Post, focus: Comment? = nil) {
         self.post = post
+        self.focus = focus
+    }
+
+    /// Leaves the single thread for the whole discussion.
+    func showAllComments(using client: (any LemmyClient)?) async {
+        focus = nil
+        await load(using: client)
     }
 
     var visibleComments: [CommentNode] {
@@ -30,9 +40,20 @@ final class PostDetailModel {
         defer { isLoading = false }
         do {
             async let fresh = client.post(id: post.id)
-            async let comments = client.comments(CommentQuery(postID: post.id, sort: sort))
-            post = try await fresh
-            collection = CommentCollection(try await comments)
+            if let focus {
+                async let thread = client.comments(CommentQuery(postID: post.id, parentID: focus.id, sort: sort, maxDepth: 8))
+                // One level up, so a reply is read with what it answers.
+                async let parent: Comment? = focus.parentID == nil ? nil : (try? await client.comment(id: focus.parentID!))
+                var loaded = try await thread
+                if let parent = await parent { loaded.insert(parent, at: 0) }
+                if !loaded.contains(where: { $0.id == focus.id }) { loaded.append(focus) }
+                post = try await fresh
+                collection = CommentCollection(loaded)
+            } else {
+                async let comments = client.comments(CommentQuery(postID: post.id, sort: sort))
+                post = try await fresh
+                collection = CommentCollection(try await comments)
+            }
             tree = collection.tree
         } catch {
             self.error = error.localizedDescription
@@ -162,6 +183,7 @@ struct PostDetailView: View {
     let onChange: (Post) -> Void
 
     @Environment(AppModel.self) private var app
+    @Environment(HomeModel.self) private var home
     @Environment(\.dismiss) private var dismiss
     @State private var model: PostDetailModel
     @State private var composer: CommentComposerTarget?
@@ -169,12 +191,23 @@ struct PostDetailView: View {
     @State private var isConfirmingPostDelete = false
     @AppStorage(DeleteChoices.alwaysEraseKey) private var alwaysErase = false
 
-    init(post: Post, onChange: @escaping (Post) -> Void) {
+    init(post: Post, focus: Comment? = nil, onChange: @escaping (Post) -> Void) {
         self.onChange = onChange
-        _model = State(initialValue: PostDetailModel(post: post))
+        _model = State(initialValue: PostDetailModel(post: post, focus: focus))
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
+            detailList
+                // A single thread sits below the post: bring it into view once it loads.
+                .onChange(of: model.isLoading) { wasLoading, isLoading in
+                    guard wasLoading, !isLoading, let focus = model.focus else { return }
+                    withAnimation { proxy.scrollTo("focus-\(focus.id)", anchor: .top) }
+                }
+        }
+    }
+
+    private var detailList: some View {
         List {
             PostCard(
                 post: model.post,
@@ -185,6 +218,26 @@ struct PostDetailView: View {
             )
             .listRowInsets(EdgeInsets())
             .listRowSeparator(.hidden)
+
+            if let focus = model.focus {
+                Button {
+                    Task { await model.showAllComments(using: app.client) }
+                } label: {
+                    HStack {
+                        Label("One thread from this post", systemImage: "text.bubble")
+                            .foregroundStyle(Color.secondary)
+                        Spacer()
+                        Text("Show all \(model.post.commentCount.compact)")
+                            .fontWeight(.semibold)
+                    }
+                    .font(.subheadline)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.tint)
+                .listRowSeparator(.hidden)
+                .accessibilityHint("Shows every comment on the post")
+                .id("focus-\(focus.id)")
+            }
 
             if model.isLoading && model.tree.isEmpty {
                 HStack { Spacer(); ProgressView(); Spacer() }
@@ -222,6 +275,7 @@ struct PostDetailView: View {
                 .contentShape(Rectangle())
                 .onTapGesture { withAnimation(.snappy) { model.toggleCollapse(node.id) } }
                 .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                .listRowBackground(model.focus?.id == node.id ? Color.accentColor.opacity(0.08) : nil)
             }
         }
         .listStyle(.plain)
@@ -282,6 +336,10 @@ struct PostDetailView: View {
         .refreshable { await model.load(using: app.client) }
         .task(id: model.sort) { await model.load(using: app.client) }
         .onChange(of: model.post) { _, post in onChange(post) }
+        // Changes made from the post's "…" menu (hide, mark read) arrive through Home.
+        .onChange(of: home.updatedPost) { _, post in
+            if let post, post.id == model.post.id, post != model.post { model.post = post }
+        }
         .alert(
             "Something went wrong",
             isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.clearError() } }),

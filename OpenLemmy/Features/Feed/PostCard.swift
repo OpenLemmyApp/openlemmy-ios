@@ -19,6 +19,10 @@ struct PostCard: View {
                 .foregroundStyle(post.isRead && !showsBody ? .secondary : .primary)
                 .fixedSize(horizontal: false, vertical: true)
 
+            if !post.tags.isEmpty {
+                PostTagList(tags: post.tags)
+            }
+
             if post.needsNSFWGuard || post.isFeaturedInCommunity || post.isLocked {
                 PostFlags(post: post)
             }

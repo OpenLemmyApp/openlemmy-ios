@@ -9,6 +9,7 @@ struct SettingsMenu: View {
     @Environment(\.dismiss) private var dismiss
     @State private var path: [HomeRoute] = []
     @AppStorage(DeleteChoices.alwaysEraseKey) private var alwaysErase = false
+    @AppStorage(FeedModel.hideReadKey) private var hideRead = false
 
     private var isSignedIn: Bool { app.activeAccount?.isGuest == false }
 
@@ -23,6 +24,11 @@ struct SettingsMenu: View {
                             Label("Saved", systemImage: "bookmark")
                         }
                         NavigationLink {
+                            HistoryView()
+                        } label: {
+                            Label("History", systemImage: "clock.arrow.circlepath")
+                        }
+                        NavigationLink {
                             DeletedContentView()
                         } label: {
                             Label("Recently deleted", systemImage: "trash")
@@ -31,6 +37,21 @@ struct SettingsMenu: View {
                             Label("Edit profile", systemImage: "person.text.rectangle")
                         }
                         .tint(.primary)
+                    }
+                }
+                if isSignedIn {
+                    Section {
+                        Toggle(isOn: $hideRead) {
+                            Label("Hide read posts", systemImage: "eye.slash")
+                        }
+                    } header: {
+                        Text("Feeds")
+                    } footer: {
+                        if app.client?.hasReadAndHiddenHistory == true {
+                            Text("Posts you have opened or marked as read are left out of your feeds the next time they load. Hidden posts never show in feeds; find them again under History.")
+                        } else {
+                            Text("Posts you have opened or marked as read are left out of your feeds the next time they load. Hidden posts never show in feeds. This instance's Lemmy version can't list them, so to unhide one, find it through search or a link.")
+                        }
                     }
                 }
                 if isSignedIn {
@@ -94,7 +115,7 @@ struct SavedView: View {
             case .comments:
                 List {
                     ForEach(comments.comments) { comment in
-                        NavigationLink(value: HomeRoute.postID(comment.postID)) {
+                        NavigationLink(value: HomeRoute.commentThread(comment)) {
                             ProfileCommentRow(comment: comment)
                         }
                         .task { await comments.loadMoreIfNeeded(current: comment, using: app.client) }

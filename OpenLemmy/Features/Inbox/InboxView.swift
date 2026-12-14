@@ -178,7 +178,7 @@ struct InboxView: View {
     private func open(_ item: InboxItem) {
         if !item.isRead, item.message == nil { setRead(item, true) }
         switch item.content {
-        case let .comment(comment): path.append(.postID(comment.postID))
+        case let .comment(comment): path.append(.commentThread(comment))
         case let .post(post): path.append(.post(post))
         case let .message(message):
             let person = message.otherPerson(me: myID)

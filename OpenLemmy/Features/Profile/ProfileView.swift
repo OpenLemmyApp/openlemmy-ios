@@ -82,7 +82,7 @@ struct ProfileView<TopBar: View>: View {
     private var commentsSection: some View {
         let page = model.comments
         ForEach(page.comments) { comment in
-            NavigationLink(value: HomeRoute.postID(comment.postID)) {
+            NavigationLink(value: HomeRoute.commentThread(comment)) {
                 ProfileCommentRow(comment: comment)
             }
             .task { await page.loadMoreIfNeeded(current: comment, using: app.client) }

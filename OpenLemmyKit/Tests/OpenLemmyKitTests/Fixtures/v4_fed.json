@@ -1,0 +1,101 @@
+{
+ "items": [
+  {
+   "instance": {
+    "id": 275,
+    "domain": "piefed.wjs018.xyz",
+    "published_at": "2026-05-25T09:40:14.513340Z",
+    "updated_at": "2026-12-14T00:03:03.779138Z",
+    "software": "piefed",
+    "version": "1.9.0-dev"
+   },
+   "site": {
+    "id": 2113,
+    "name": "PieFed",
+    "published_at": "2025-07-15T15:42:32.920012Z",
+    "updated_at": "2026-11-17T09:25:03.897442Z",
+    "icon": "https://voyager.lemmy.ml/api/v4/image/proxy?url=https%3A%2F%2Fpiefed.wjs018.xyz%2Fstatic%2Fimages%2Fpiefed_logo_icon_t_75.png",
+    "ap_id": "https://piefed.wjs018.xyz/",
+    "last_refreshed_at": "2026-12-09T12:17:39.873937Z",
+    "inbox_url": "https://piefed.wjs018.xyz/inbox",
+    "instance_id": 275
+   },
+   "queue_state": {
+    "instance_id": 275,
+    "last_successful_id": 4556,
+    "last_successful_published_time_at": "2026-12-14T21:00:00.507976Z",
+    "fail_count": 0,
+    "last_retry_at": "2026-05-27T03:18:17.080059Z"
+   },
+   "allowed": {
+    "published_at": "2026-05-25T09:40:14.519674Z",
+    "updated_at": null
+   }
+  },
+  {
+   "instance": {
+    "id": 208,
+    "domain": "mstdn.games",
+    "published_at": "2026-05-09T00:31:21.877163Z",
+    "updated_at": "2026-12-14T00:03:03.170968Z",
+    "software": "mastodon",
+    "version": "4.7.7"
+   },
+   "queue_state": {
+    "instance_id": 208,
+    "last_successful_id": 234,
+    "last_successful_published_time_at": "2026-05-19T13:13:52.531607Z",
+    "fail_count": 0
+   }
+  },
+  {
+   "instance": {
+    "id": 8,
+    "domain": "mastodon.uno",
+    "published_at": "2026-04-23T16:48:35.802326Z",
+    "updated_at": "2026-12-14T00:03:03.063009Z",
+    "software": "mastodon",
+    "version": "4.7.6"
+   },
+   "queue_state": {
+    "instance_id": 8,
+    "last_successful_id": 234,
+    "last_successful_published_time_at": "2026-05-19T13:13:52.531607Z",
+    "fail_count": 0
+   }
+  },
+  {
+   "instance": {
+    "id": 98,
+    "domain": "toad.social",
+    "published_at": "2026-04-26T16:29:46.098241Z",
+    "updated_at": "2026-12-14T00:03:02.628887Z",
+    "software": "mastodon",
+    "version": "4.7.7"
+   },
+   "queue_state": {
+    "instance_id": 98,
+    "last_successful_id": 234,
+    "last_successful_published_time_at": "2026-05-19T13:13:52.531607Z",
+    "fail_count": 0
+   }
+  },
+  {
+   "instance": {
+    "id": 97,
+    "domain": "mastodon.top",
+    "published_at": "2026-04-26T06:08:43.784152Z",
+    "updated_at": "2026-12-14T00:03:02.566704Z",
+    "software": "mastodon",
+    "version": "4.4.30"
+   },
+   "queue_state": {
+    "instance_id": 97,
+    "last_successful_id": 234,
+    "last_successful_published_time_at": "2026-05-19T13:13:52.531607Z",
+    "fail_count": 0
+   }
+  }
+ ],
+ "next_page": "BU0KBxiIGgGjd-j4CLvWGKV7yzf"
+}

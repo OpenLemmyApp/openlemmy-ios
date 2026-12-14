@@ -1,4 +1,5 @@
 import SwiftUI
+import OpenLemmyKit
 
 /// A plain text editor with a Write / Preview switch, used for comments and post bodies.
 struct MarkdownEditor: View {
@@ -7,16 +8,31 @@ struct MarkdownEditor: View {
     var minHeight: CGFloat = 160
     @FocusState.Binding var isFocused: Bool
 
+    @Environment(AppModel.self) private var app
     @State private var isPreviewing = false
+    @State private var selection: TextSelection?
+    @State private var isPickingEmoji = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Picker("Mode", selection: $isPreviewing) {
-                Text("Write").tag(false)
-                Text("Preview").tag(true)
+            HStack(spacing: 10) {
+                Picker("Mode", selection: $isPreviewing) {
+                    Text("Write").tag(false)
+                    Text("Preview").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                if !app.customEmojis.isEmpty, !isPreviewing {
+                    Button {
+                        isPickingEmoji = true
+                    } label: {
+                        Image(systemName: "face.smiling")
+                            .font(.title3)
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Insert a custom emoji")
+                }
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
 
             if isPreviewing {
                 Group {
@@ -28,7 +44,7 @@ struct MarkdownEditor: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .topLeading)
             } else {
-                TextEditor(text: $text)
+                TextEditor(text: $text, selection: $selection)
                     .focused($isFocused)
                     .frame(minHeight: minHeight)
                     .scrollContentBackground(.hidden)
@@ -45,6 +61,90 @@ struct MarkdownEditor: View {
         }
         .onChange(of: isPreviewing) { _, previewing in
             if !previewing { isFocused = true }
+        }
+        .task { await app.loadCustomEmojis() }
+        .sheet(isPresented: $isPickingEmoji) {
+            EmojiPicker(emojis: app.customEmojis) { insert($0.markdown) }
+                .presentationDetents([.medium, .large])
+        }
+    }
+
+    /// Puts the text where the cursor was, or at the end.
+    private func insert(_ snippet: String) {
+        if case let .selection(range)? = selection?.indices,
+           range.lowerBound >= text.startIndex, range.upperBound <= text.endIndex {
+            text.replaceSubrange(range, with: snippet)
+        } else {
+            let gap = text.isEmpty || text.hasSuffix(" ") || text.hasSuffix("\n") ? "" : " "
+            text += gap + snippet
+        }
+        selection = nil
+        isFocused = true
+    }
+}
+
+/// The instance's custom emojis, by category, with a filter.
+struct EmojiPicker: View {
+    let emojis: [CustomEmoji]
+    let onPick: (CustomEmoji) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var filter = ""
+
+    private var shown: [CustomEmoji] {
+        let term = filter.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !term.isEmpty else { return emojis }
+        return emojis.filter { emoji in
+            emoji.shortcode.lowercased().contains(term) || emoji.keywords.contains { $0.lowercased().contains(term) }
+        }
+    }
+
+    private var categories: [(String, [CustomEmoji])] {
+        Dictionary(grouping: shown, by: \.category)
+            .sorted { $0.key.localizedCaseInsensitiveCompare($1.key) == .orderedAscending }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 16) {
+                    ForEach(categories, id: \.0) { category, emojis in
+                        if !category.isEmpty {
+                            Text(category).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                        }
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 52))], spacing: 12) {
+                            ForEach(emojis) { emoji in
+                                Button {
+                                    onPick(emoji)
+                                    dismiss()
+                                } label: {
+                                    VStack(spacing: 4) {
+                                        AsyncImage(url: emoji.imageURL) { image in
+                                            image.resizable().scaledToFit()
+                                        } placeholder: {
+                                            Color(.secondarySystemBackground)
+                                        }
+                                        .frame(width: 36, height: 36)
+                                        Text(emoji.shortcode).font(.caption2).lineLimit(1)
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(emoji.altText)
+                            }
+                        }
+                    }
+                    if shown.isEmpty {
+                        ContentUnavailableView.search(text: filter)
+                    }
+                }
+                .padding()
+            }
+            .searchable(text: $filter, prompt: "Find an emoji")
+            .navigationTitle("Emojis")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            }
         }
     }
 }

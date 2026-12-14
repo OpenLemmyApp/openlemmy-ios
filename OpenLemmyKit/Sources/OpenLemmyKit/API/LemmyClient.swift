@@ -54,6 +54,38 @@ public protocol LemmyClient: Sendable {
     /// from their instance if this one has not seen them yet (that needs sign-in).
     func searchPeople(_ term: String, limit: Int) async throws -> [Person]
 
+    // Discovery
+    /// Posts, comments, communities and people. An address or Lemmy link in the term is
+    /// also looked up, and comes back as `resolved`.
+    func search(_ query: SearchQuery) async throws -> SearchResults
+    /// What a Lemmy link or address (`!name@host`, `@name@host`, `https://host/post/1`) is,
+    /// fetched from its instance if this one has not seen it yet.
+    func resolve(_ address: String) async throws -> ResolvedObject
+    func comment(id: Int) async throws -> Comment
+    /// A community picked at random. API v3 has no such call, so it picks from the directory.
+    func randomCommunity(showNSFW: Bool) async throws -> Community
+    /// The title, description and image of a web page, for the preview while writing a post.
+    func linkMetadata(for url: URL) async throws -> LinkMetadata
+    /// Hidden posts are left out of every feed.
+    func hide(postID: Int, _ hide: Bool) async throws
+    func markRead(postIDs: [Int], _ read: Bool) async throws
+    /// Posts you hid. Lemmy 1.0 and later.
+    func hiddenPosts(cursor: String?) async throws -> Page<Post>
+    /// Posts you have read. Lemmy 1.0 and later.
+    func readPosts(cursor: String?) async throws -> Page<Post>
+    func votedPosts(_ filter: VoteFilter, cursor: String?) async throws -> Page<Post>
+    func votedComments(_ filter: VoteFilter, cursor: String?) async throws -> Page<Comment>
+    /// The user directory. Lemmy 1.0 and later.
+    func people(_ query: PeopleQuery) async throws -> Page<PersonSummary>
+    /// Other instances this one knows. `domain` filters by name.
+    func knownInstances(_ kind: FederationKind, domain: String?, cursor: String?) async throws -> Page<KnownInstance>
+    func modlog(_ query: ModlogQuery) async throws -> Page<ModlogEntry>
+    func customEmojis() async throws -> [CustomEmoji]
+    /// Lemmy 1.0 and later.
+    func multiCommunities(_ query: MultiCommunityQuery) async throws -> Page<MultiCommunity>
+    func multiCommunity(id: Int) async throws -> MultiCommunityDetails
+    func follow(multiCommunityID: Int, _ follow: Bool) async throws
+
     // Profiles
     func personProfile(id: Int) async throws -> PersonProfile
     func personPosts(id: Int, cursor: String?) async throws -> Page<Post>

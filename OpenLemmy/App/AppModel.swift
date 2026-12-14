@@ -280,4 +280,19 @@ final class AppModel {
 
     /// Blur NSFW media unless the signed-in user turned blurring off on their instance.
     var blurNSFW: Bool { me?.blurNSFW ?? true }
+
+    // MARK: Custom emojis
+
+    /// The instance's own emojis, fetched once per account when a composer first asks.
+    private(set) var customEmojis: [CustomEmoji] = []
+    private var emojisLoadedFor: String?
+
+    func loadCustomEmojis() async {
+        let session = sessionID
+        guard emojisLoadedFor != session, let client else { return }
+        emojisLoadedFor = session
+        let emojis = (try? await client.customEmojis()) ?? []
+        // The account may have changed while this was loading.
+        if sessionID == session { customEmojis = emojis }
+    }
 }

@@ -120,6 +120,7 @@ enum V4 {
         let community_actions: CommunityActions?
         let creator_is_admin: Bool?
         let creator_is_moderator: Bool?
+        let tags: [Tag]?
 
         var model: OpenLemmyKit.Post {
             var creator = creator.model
@@ -146,7 +147,8 @@ enum V4 {
                 myVote: Vote(isUpvote: post_actions?.vote_is_upvote),
                 isSaved: post_actions?.saved_at != nil, isRead: post_actions?.read_at != nil,
                 isHidden: post_actions?.hidden_at != nil,
-                subscription: SubscriptionState(v4: community_actions)
+                subscription: SubscriptionState(v4: community_actions),
+                tags: (tags ?? []).filter { $0.deleted != true }.map(\.model)
             )
         }
     }
@@ -399,6 +401,7 @@ enum V4 {
         struct View: Decodable {
             let community: Community
             let community_actions: CommunityActions?
+            let tags: [Tag]?
         }
         struct ModeratorView: Decodable { let moderator: Person }
         let community_view: View
@@ -422,21 +425,20 @@ enum V4 {
                 subscription: SubscriptionState(v4: actions) ?? .notSubscribed,
                 isBlocked: actions?.blocked_at != nil,
                 isBanned: actions?.received_ban_at != nil,
-                postingRestrictedToMods: community.posting_restricted_to_mods ?? false
+                postingRestrictedToMods: community.posting_restricted_to_mods ?? false,
+                tags: (community_view.tags ?? []).filter { $0.deleted != true }.map(\.model)
             )
         }
     }
 
     struct SearchResponse: Decodable {
-        /// The object an address in the search term points to. Only people are used here.
-        struct Resolved: Decodable {
-            let type_: String?
-            let person: Person?
-        }
         let communities: [CommunityView]?
         let posts: [PostView]?
+        let comments: [CommentView]?
         let persons: [PersonDetailsResponse.PersonView]?
-        let resolve: Resolved?
+        /// The object an address or link in the search term points to.
+        let resolve: ResolvedView?
+        let next_page: String?
     }
     struct UploadImageResponse: Decodable {
         let image_url: String

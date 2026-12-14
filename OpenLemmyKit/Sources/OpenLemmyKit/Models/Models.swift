@@ -131,6 +131,8 @@ public struct Post: Identifiable, Hashable, Sendable {
     public var isRead: Bool
     public var isHidden: Bool
     public var subscription: SubscriptionState?
+    /// Lemmy 1.0 and later.
+    public var tags: [PostTag]
 
     public init(
         id: Int, title: String, body: String? = nil, url: URL? = nil, thumbnailURL: URL? = nil,
@@ -142,7 +144,7 @@ public struct Post: Identifiable, Hashable, Sendable {
         creator: Person, community: Community, score: Int = 0, upvotes: Int = 0,
         downvotes: Int = 0, commentCount: Int = 0, unreadComments: Int? = nil,
         myVote: Vote = .none, isSaved: Bool = false, isRead: Bool = false,
-        isHidden: Bool = false, subscription: SubscriptionState? = nil
+        isHidden: Bool = false, subscription: SubscriptionState? = nil, tags: [PostTag] = []
     ) {
         self.id = id
         self.title = title
@@ -176,6 +178,7 @@ public struct Post: Identifiable, Hashable, Sendable {
         self.isRead = isRead
         self.isHidden = isHidden
         self.subscription = subscription
+        self.tags = tags
     }
 
     /// NSFW if either the post or its community is marked so.

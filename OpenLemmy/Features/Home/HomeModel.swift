@@ -16,6 +16,16 @@ enum HomeRoute: Hashable {
     case communitySearch(Community)
     /// The directory of communities, to find new ones.
     case exploreCommunities
+    /// A comment with its replies, inside its post.
+    case commentThread(Comment)
+    /// A Lemmy link from a post or comment, opened in the app.
+    case link(URL)
+    case multiCommunity(MultiCommunity)
+    case multiCommunities
+    case people
+    case instances
+    /// The moderation log, of one community or the whole instance.
+    case modlog(Community?)
 }
 
 /// State shared by the Home tab, the side menu and the tab bar.
