@@ -21,6 +21,11 @@ struct SettingsMenu: View {
                         } label: {
                             Label("Saved", systemImage: "bookmark")
                         }
+                        NavigationLink {
+                            DeletedContentView()
+                        } label: {
+                            Label("Recently deleted", systemImage: "trash")
+                        }
                         Button(action: onEditProfile) {
                             Label("Edit profile", systemImage: "person.text.rectangle")
                         }

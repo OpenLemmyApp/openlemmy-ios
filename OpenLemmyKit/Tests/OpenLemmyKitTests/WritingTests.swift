@@ -400,3 +400,53 @@ struct EditingRequestTests {
         #expect(body["body"] as? String == "")
     }
 }
+
+@Suite("Erasing")
+struct ErasingTests {
+    @Test func v3ErasePostOverwritesThenDeletes() async throws {
+        let source = "erase-source.v3.test"
+        FakeServer.respond(on: source, json: try wrapped("post_view", fixture: "v3_posts", list: "posts"))
+        let post = try await LemmyV3Client(host: source, token: "t", session: FakeServer.session).post(id: 1)
+        #expect(!post.isDeleted, "the fixture is a live post")
+
+        let host = "erase-post.v3.test"
+        FakeServer.respond(on: host, json: try wrapped("post_view", fixture: "v3_posts", list: "posts"))
+        let client = LemmyV3Client(host: host, token: "t", session: FakeServer.session)
+        _ = try await client.erasePost(post)
+
+        let requests = FakeServer.requests(on: host)
+        #expect(requests.map(\.method) == ["PUT", "POST"])
+        let edit = try jsonBody(requests[0])
+        #expect(edit["post_id"] as? Int == post.id)
+        #expect(edit["name"] as? String == Erased.placeholder)
+        #expect(edit["body"] as? String == "", "an empty string clears the text")
+        #expect(edit["url"] as? String == "", "an empty string clears the link")
+        #expect(requests[1].url.path() == "/api/v3/post/delete")
+        #expect(try jsonBody(requests[1])["deleted"] as? Bool == true)
+    }
+
+    @Test func v3EraseCommentOverwritesTheText() async throws {
+        let source = "erase-comment-source.v3.test"
+        FakeServer.respond(on: source, json: try wrapped("comment_view", fixture: "v3_comments", list: "comments"))
+        let comment = try await LemmyV3Client(host: source, token: "t", session: FakeServer.session)
+            .editComment(id: 1, content: "x")
+
+        let host = "erase-comment.v3.test"
+        FakeServer.respond(on: host, json: try wrapped("comment_view", fixture: "v3_comments", list: "comments"))
+        _ = try await LemmyV3Client(host: host, token: "t", session: FakeServer.session).eraseComment(comment)
+
+        let requests = FakeServer.requests(on: host)
+        let edit = try jsonBody(try #require(requests.first))
+        #expect(edit["content"] as? String == Erased.placeholder)
+        #expect(requests.last?.url.path() == "/api/v3/comment/delete")
+    }
+
+    @Test func erasedIsRecognised() {
+        let community = Community(id: 1, name: "c", title: "c")
+        let person = Person(id: 1, name: "p")
+        var post = Post(id: 1, title: Erased.placeholder, published: .now, creator: person, community: community)
+        #expect(post.isErased)
+        post.body = "still here"
+        #expect(!post.isErased)
+    }
+}

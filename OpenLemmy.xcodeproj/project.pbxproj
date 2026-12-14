@@ -40,6 +40,7 @@
 		9502A77F3D50BE2FCA4D4664 /* CommunityRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A658BDA7457D426DBEA97C5C /* CommunityRow.swift */; };
 		9F2CF32225A6D3F7C608DEF8 /* CommunityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 310674A8EF24B4A661601246 /* CommunityView.swift */; };
 		A402BC29E8231F00E3E9D0FB /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C272E4D63904463C30E8FDF9 /* HomeView.swift */; };
+		AD17F72828C54A620E1227FC /* DeletedContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E003226D5890C31E144BE75 /* DeletedContentView.swift */; };
 		AE5F4C0DF33B1A02A1C77EB0 /* OnboardingFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26BD6FBEBD0F6CF6B982A677 /* OnboardingFlow.swift */; };
 		B0B228B1493262FD1C56E752 /* MarkdownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11E6B599108E1EC3204FF4A1 /* MarkdownView.swift */; };
 		B24BB3340A769B4889ED681F /* SideMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8010F932B50B1CB64FA6A7F /* SideMenu.swift */; };
@@ -70,6 +71,7 @@
 		48340B612F46A8C07CCA8BAE /* FeedModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedModel.swift; sourceTree = "<group>"; };
 		487F088FEFC4B6EFB8357DC4 /* MenuChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuChip.swift; sourceTree = "<group>"; };
 		4C666A8741619D3D562D2ED0 /* Formatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatting.swift; sourceTree = "<group>"; };
+		4E003226D5890C31E144BE75 /* DeletedContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeletedContentView.swift; sourceTree = "<group>"; };
 		53E1D86F284B49FB96203E3F /* OpenLemmy.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OpenLemmy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5548F3ED6F8E509F934EFDFB /* OpenLemmyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenLemmyApp.swift; sourceTree = "<group>"; };
 		65590BB9AF0FDE07578DD7C8 /* OpenLemmyKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = OpenLemmyKit; path = OpenLemmyKit; sourceTree = SOURCE_ROOT; };
@@ -145,6 +147,7 @@
 		3DF90AE2FDA6BCB2B866AEDD /* Profile */ = {
 			isa = PBXGroup;
 			children = (
+				4E003226D5890C31E144BE75 /* DeletedContentView.swift */,
 				16AAEE3E2AEBBBDF837EBF5E /* EditProfileView.swift */,
 				9C102B4A9F9EF205F36E0298 /* PersonProfileView.swift */,
 				07FAC21910ABD16CBCE23B97 /* ProfileModel.swift */,
@@ -381,6 +384,7 @@
 				9502A77F3D50BE2FCA4D4664 /* CommunityRow.swift in Sources */,
 				9F2CF32225A6D3F7C608DEF8 /* CommunityView.swift in Sources */,
 				2E503C94FF37907A92D2D659 /* ConversationView.swift in Sources */,
+				AD17F72828C54A620E1227FC /* DeletedContentView.swift in Sources */,
 				6F57FD085E64E15A6DFD6F44 /* EditProfileView.swift in Sources */,
 				BB7B63FCD98AA2D5A373667C /* ExploreCommunitiesView.swift in Sources */,
 				C38E5E06DE88DB3059DACAD3 /* FeedModel.swift in Sources */,
