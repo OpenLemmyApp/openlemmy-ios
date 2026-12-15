@@ -25,6 +25,8 @@ public protocol LemmyClient: Sendable {
     func startTwoFactorSetup() async throws -> TwoFactorSetup
     /// Turns two-factor on or off; both need a current code. Returns what it is now.
     func setTwoFactor(_ enabled: Bool, code: String) async throws -> Bool
+    /// Apps and browsers signed in to this account, newest first. Lemmy can't end a single one.
+    func logins() async throws -> [LoginSession]
 
     // Reading
     func posts(_ query: PostQuery) async throws -> Page<Post>

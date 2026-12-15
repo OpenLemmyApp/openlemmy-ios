@@ -34,6 +34,11 @@ struct AccountSettingsView: View {
                             Label("Two-factor sign-in", systemImage: "lock.shield")
                         }
                         NavigationLink {
+                            SignedInDevicesView()
+                        } label: {
+                            Label("Signed-in devices", systemImage: "laptopcomputer.and.iphone")
+                        }
+                        NavigationLink {
                             BlockedView()
                         } label: {
                             Label("Blocked people and communities", systemImage: "hand.raised")

@@ -60,6 +60,7 @@
 		C9C4AEFB151413D88C0F294B /* CommunityPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 902E0418D652AF1F43B77B93 /* CommunityPicker.swift */; };
 		CBDCD074EFA6C7C85C1F6FC2 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1840950D9D53F41B613ABA3 /* HistoryView.swift */; };
 		CD4BE0930C7797D274593EF0 /* ChangePasswordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 925E8E505EA234D7B1296AF5 /* ChangePasswordView.swift */; };
+		D7C5D4E06B5EA5BFACE4E53E /* SignedInDevicesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AF30BFEC2C77848DD1681B6 /* SignedInDevicesView.swift */; };
 		D8C7618527D819B51BD10A7E /* PagedList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B67B4242666CBEB2178BFA2 /* PagedList.swift */; };
 		D9B27343402F7F6FB401CE58 /* PostTags.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EC0B2911AE9EE710876B017 /* PostTags.swift */; };
 		DB1794EB7DACD520AE6365CD /* SettingsMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAD6CADDFA4775F0E32F4BE1 /* SettingsMenu.swift */; };
@@ -71,6 +72,7 @@
 
 /* Begin PBXFileReference section */
 		07FAC21910ABD16CBCE23B97 /* ProfileModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileModel.swift; sourceTree = "<group>"; };
+		0AF30BFEC2C77848DD1681B6 /* SignedInDevicesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignedInDevicesView.swift; sourceTree = "<group>"; };
 		0D9D70471092BAA1587FFB02 /* PostDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostDetailView.swift; sourceTree = "<group>"; };
 		0DA63421F0177845810625CB /* AccountPreferencesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountPreferencesView.swift; sourceTree = "<group>"; };
 		0FCE397FD8CEC50DCE2ABF38 /* CommentComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommentComposer.swift; sourceTree = "<group>"; };
@@ -309,6 +311,7 @@
 				0DA63421F0177845810625CB /* AccountPreferencesView.swift */,
 				A5213B3BAB925D1605180FA4 /* AccountView.swift */,
 				925E8E505EA234D7B1296AF5 /* ChangePasswordView.swift */,
+				0AF30BFEC2C77848DD1681B6 /* SignedInDevicesView.swift */,
 				DDF6E2CCE596B26862919FE7 /* TwoFactorView.swift */,
 			);
 			path = Account;
@@ -478,6 +481,7 @@
 				C313C81550603AF8190B5FE3 /* SearchView.swift in Sources */,
 				DB1794EB7DACD520AE6365CD /* SettingsMenu.swift in Sources */,
 				B24BB3340A769B4889ED681F /* SideMenu.swift in Sources */,
+				D7C5D4E06B5EA5BFACE4E53E /* SignedInDevicesView.swift in Sources */,
 				69FA230E6B6631F337186A4E /* TwoFactorView.swift in Sources */,
 				45E6CF8C2C7AEA1923AC8DBC /* UnderlineTabBar.swift in Sources */,
 				5356BB6743602B203A73A499 /* YouView.swift in Sources */,

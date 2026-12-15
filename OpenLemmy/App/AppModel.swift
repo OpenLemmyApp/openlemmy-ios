@@ -174,8 +174,9 @@ final class AppModel {
     // MARK: Removing accounts
 
     func signOut(_ account: Account) async {
-        if account.id == activeAccount?.id, let client, client.isAuthenticated {
-            try? await client.logout()
+        // Also for an account that isn't active: Lemmy can't end a login later without its token.
+        if let token = tokens.token(for: account.id) {
+            try? await connector.client(host: account.host, apiVersion: account.apiVersion, token: token).logout()
         }
         try? tokens.setToken(nil, for: account.id)
         ErasedComments.forget(accountID: account.id, in: defaults)
