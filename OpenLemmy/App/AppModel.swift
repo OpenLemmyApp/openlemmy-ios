@@ -80,9 +80,16 @@ final class AppModel {
                 accounts.upsert(updated)
                 accounts.save(to: defaults)
             }
-            client = fresh
+            // The account may have changed while this was loading, or its token, when the
+            // password was changed. Never go back to the old one.
+            guard activeAccount?.id == account.id else { return }
+            let current = tokens.token(for: account.id)
+            let session = current == token ? fresh : fresh.authenticated(with: current)
+            client = session
             instance = info
-            me = try await fresh.myUser()
+            let user = try await session.myUser()
+            guard activeAccount?.id == account.id else { return }
+            me = user
             if let me {
                 var updated = accounts.active ?? account
                 updated.displayName = me.person.displayName
@@ -144,6 +151,24 @@ final class AppModel {
         self.me = me
         phase = .ready
         return .signedIn
+    }
+
+    // MARK: Password
+
+    enum PasswordOutcome: Equatable {
+        case staysSignedIn
+        /// The password changed, but the new login could not be kept on this device.
+        case signInAgain
+    }
+
+    /// Changes the password and moves this device to the new login the instance returns.
+    func changePassword(from old: String, to new: String) async throws -> PasswordOutcome {
+        guard let account = activeAccount, let client else { throw LemmyError.notLoggedIn }
+        guard let token = try await client.changePassword(from: old, to: new) else { return .signInAgain }
+        // From here on the password has changed: a storage problem must not look like a failure.
+        let stored = (try? tokens.setToken(token, for: account.id)) != nil
+        if activeAccount?.id == account.id { self.client = client.authenticated(with: token) }
+        return stored ? .staysSignedIn : .signInAgain
     }
 
     // MARK: Removing accounts

@@ -7,6 +7,7 @@ struct AccountSettingsView: View {
     @Environment(AppModel.self) private var app
     @State private var confirmingSignOut = false
     @State private var deletingAccount = false
+    @State private var changingPassword = false
 
     var body: some View {
         List {
@@ -21,6 +22,12 @@ struct AccountSettingsView: View {
 
                 if !account.isGuest {
                     Section {
+                        Button {
+                            changingPassword = true
+                        } label: {
+                            Label("Change password", systemImage: "key")
+                        }
+                        .tint(.primary)
                         NavigationLink {
                             BlockedView()
                         } label: {
@@ -57,6 +64,9 @@ struct AccountSettingsView: View {
         .navigationTitle("Account settings")
         .sheet(isPresented: $deletingAccount) {
             DeleteAccountView()
+        }
+        .sheet(isPresented: $changingPassword) {
+            ChangePasswordView()
         }
     }
 }

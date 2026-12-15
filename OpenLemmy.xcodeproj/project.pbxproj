@@ -58,6 +58,7 @@
 		C8289CD362BD8C3C0FD30620 /* ModlogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26CBA40B2AC1518ADD813A03 /* ModlogView.swift */; };
 		C9C4AEFB151413D88C0F294B /* CommunityPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 902E0418D652AF1F43B77B93 /* CommunityPicker.swift */; };
 		CBDCD074EFA6C7C85C1F6FC2 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1840950D9D53F41B613ABA3 /* HistoryView.swift */; };
+		CD4BE0930C7797D274593EF0 /* ChangePasswordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 925E8E505EA234D7B1296AF5 /* ChangePasswordView.swift */; };
 		D8C7618527D819B51BD10A7E /* PagedList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B67B4242666CBEB2178BFA2 /* PagedList.swift */; };
 		D9B27343402F7F6FB401CE58 /* PostTags.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EC0B2911AE9EE710876B017 /* PostTags.swift */; };
 		DB1794EB7DACD520AE6365CD /* SettingsMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAD6CADDFA4775F0E32F4BE1 /* SettingsMenu.swift */; };
@@ -100,6 +101,7 @@
 		8D9A33547E6D08D5352E15C0 /* InstancePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstancePickerView.swift; sourceTree = "<group>"; };
 		902E0418D652AF1F43B77B93 /* CommunityPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityPicker.swift; sourceTree = "<group>"; };
 		91A67F972C4CE056EB2F12E4 /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
+		925E8E505EA234D7B1296AF5 /* ChangePasswordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangePasswordView.swift; sourceTree = "<group>"; };
 		9C102B4A9F9EF205F36E0298 /* PersonProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonProfileView.swift; sourceTree = "<group>"; };
 		A5213B3BAB925D1605180FA4 /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
 		A658BDA7457D426DBEA97C5C /* CommunityRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityRow.swift; sourceTree = "<group>"; };
@@ -304,6 +306,7 @@
 			children = (
 				0DA63421F0177845810625CB /* AccountPreferencesView.swift */,
 				A5213B3BAB925D1605180FA4 /* AccountView.swift */,
+				925E8E505EA234D7B1296AF5 /* ChangePasswordView.swift */,
 			);
 			path = Account;
 			sourceTree = "<group>";
@@ -423,6 +426,7 @@
 				42CC6DEB1F82C1D87FEE58F8 /* AppModel.swift in Sources */,
 				175DE31545DE650DF6BD0BD4 /* AvatarView.swift in Sources */,
 				326B61147168894330DDA2BE /* BlockedView.swift in Sources */,
+				CD4BE0930C7797D274593EF0 /* ChangePasswordView.swift in Sources */,
 				7E31B98BF3F21C76DFFB35C4 /* CommentComposer.swift in Sources */,
 				02DC28301D725D4C5943872E /* CommentPageModel.swift in Sources */,
 				C9C4AEFB151413D88C0F294B /* CommunityPicker.swift in Sources */,

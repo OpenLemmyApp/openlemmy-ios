@@ -56,7 +56,7 @@ comment list/create/edit/delete/vote/save, follow community, image upload/delete
 | ⬜ Sign up (captcha, application answer) | `user/register`, `user/get_captcha` | `account/auth/register`, `account/auth/get_captcha` |
 | ⬜ Verify email, resend | `user/verify_email` | + `account/auth/resend_verification_email` |
 | ⬜ Forgot password | `user/password_reset`, `user/password_change` | `account/auth/password_reset`, `…/password_change` |
-| ⬜ Change password | `user/change_password` | `account/auth/change_password` |
+| ✅ Change password: keeps this device signed in with the new token, every other login ends | `user/change_password` | `account/auth/change_password` |
 | ⬜ Two-factor (TOTP) setup | `user/totp/generate`, `user/totp/update` | `account/auth/totp/*` |
 | ✅ Account settings: NSFW, blur, bots, bot account, languages, email and email notifications, web defaults (feed, sort; comment sort v4); v4 also private messages on/off and hide posts with media | `user/save_user_settings` | `account/settings/save` |
 | ⬜ Other settings: show scores, show avatars, collapse bot comments, keyword blocks (v4), time range and page size (v4). Score and avatar switches need the app to follow them first; read posts stay the app's own switch under Feeds | `user/save_user_settings` | `account/settings/save` |

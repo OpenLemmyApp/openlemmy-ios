@@ -55,6 +55,10 @@ extension LemmyError: LocalizedError {
         switch code {
         case "incorrect_login", "couldnt_find_that_username_or_email":
             String(localized: "Wrong username or password.")
+        case "invalid_password":
+            String(localized: "The password must be 10 to 60 characters.")
+        case "passwords_do_not_match":
+            String(localized: "The new passwords don't match.")
         case "missing_totp_token":
             String(localized: "Enter your two-factor code.")
         case "incorrect_totp_token":

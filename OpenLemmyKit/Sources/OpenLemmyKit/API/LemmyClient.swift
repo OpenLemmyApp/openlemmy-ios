@@ -18,6 +18,9 @@ public protocol LemmyClient: Sendable {
     func login(username: String, password: String, totp: String?) async throws -> LoginResult
     func logout() async throws
     func deleteAccount(password: String, deleteContent: Bool) async throws
+    /// Changes the password. The instance then ends every login of this account, this one
+    /// too, and returns the token of a new one. Store it, or the user is signed out.
+    func changePassword(from old: String, to new: String) async throws -> String?
 
     // Reading
     func posts(_ query: PostQuery) async throws -> Page<Post>
