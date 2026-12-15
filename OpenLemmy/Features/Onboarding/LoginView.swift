@@ -21,7 +21,7 @@ struct LoginView: View {
     private var canSubmit: Bool {
         !working && !username.isEmpty && !password.isEmpty
             && (presetHost != nil || (try? LemmyConnector.normalizeHost(host)) != nil)
-            && (!needsTOTP || totp.count >= 6)
+            && (!needsTOTP || TwoFactorCode.digits(in: totp) != nil)
     }
 
     var body: some View {
@@ -99,7 +99,7 @@ struct LoginView: View {
                 host: presetHost ?? host,
                 username: username,
                 password: password,
-                totp: needsTOTP ? totp : nil
+                totp: needsTOTP ? TwoFactorCode.digits(in: totp) : nil
             )
             switch outcome {
             case .signedIn:

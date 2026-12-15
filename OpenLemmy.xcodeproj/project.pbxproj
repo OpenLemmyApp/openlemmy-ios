@@ -33,6 +33,7 @@
 		5654633EA43B742697936E47 /* OpenLemmyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5548F3ED6F8E509F934EFDFB /* OpenLemmyApp.swift */; };
 		5BEC6178A0897E5D747D8353 /* MarkdownEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F752AD2976ED2A6B93E70A17 /* MarkdownEditor.swift */; };
 		5D9ED57EB7F54588136A3BD1 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5213B3BAB925D1605180FA4 /* AccountView.swift */; };
+		69FA230E6B6631F337186A4E /* TwoFactorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDF6E2CCE596B26862919FE7 /* TwoFactorView.swift */; };
 		6EC0613505003BD4A6FFB1E3 /* HomeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCC13C336D32B4323C86881E /* HomeModel.swift */; };
 		6F57FD085E64E15A6DFD6F44 /* EditProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16AAEE3E2AEBBBDF837EBF5E /* EditProfileView.swift */; };
 		743468F07E9884917554045C /* PostCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F190ACC0F16F108F3F622365 /* PostCard.swift */; };
@@ -123,6 +124,7 @@
 		DADB9C6FC17C90C314AD649A /* Glass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glass.swift; sourceTree = "<group>"; };
 		DB018792649A24FCE46523D4 /* PostComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostComposer.swift; sourceTree = "<group>"; };
 		DBB57049640D50DA7D30AE89 /* InboxModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxModel.swift; sourceTree = "<group>"; };
+		DDF6E2CCE596B26862919FE7 /* TwoFactorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoFactorView.swift; sourceTree = "<group>"; };
 		E542B909CEB3CCEB6A93DD59 /* RowSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RowSheets.swift; sourceTree = "<group>"; };
 		E554EE496869661B3CFC5E52 /* DeleteChoices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteChoices.swift; sourceTree = "<group>"; };
 		F190ACC0F16F108F3F622365 /* PostCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostCard.swift; sourceTree = "<group>"; };
@@ -307,6 +309,7 @@
 				0DA63421F0177845810625CB /* AccountPreferencesView.swift */,
 				A5213B3BAB925D1605180FA4 /* AccountView.swift */,
 				925E8E505EA234D7B1296AF5 /* ChangePasswordView.swift */,
+				DDF6E2CCE596B26862919FE7 /* TwoFactorView.swift */,
 			);
 			path = Account;
 			sourceTree = "<group>";
@@ -475,6 +478,7 @@
 				C313C81550603AF8190B5FE3 /* SearchView.swift in Sources */,
 				DB1794EB7DACD520AE6365CD /* SettingsMenu.swift in Sources */,
 				B24BB3340A769B4889ED681F /* SideMenu.swift in Sources */,
+				69FA230E6B6631F337186A4E /* TwoFactorView.swift in Sources */,
 				45E6CF8C2C7AEA1923AC8DBC /* UnderlineTabBar.swift in Sources */,
 				5356BB6743602B203A73A499 /* YouView.swift in Sources */,
 			);

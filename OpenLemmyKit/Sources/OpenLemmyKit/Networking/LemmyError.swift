@@ -63,6 +63,10 @@ extension LemmyError: LocalizedError {
             String(localized: "Enter your two-factor code.")
         case "incorrect_totp_token":
             String(localized: "That two-factor code is not right.")
+        case "totp_already_enabled":
+            String(localized: "Two-factor sign-in is already on.")
+        case "missing_totp_secret":
+            String(localized: "The setup is no longer valid. Start it again.")
         case "email_not_verified":
             String(localized: "Verify your email address first.")
         case "registration_application_is_pending", "registration_application_pending":

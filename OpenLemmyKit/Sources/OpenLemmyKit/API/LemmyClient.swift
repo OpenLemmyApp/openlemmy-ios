@@ -21,6 +21,10 @@ public protocol LemmyClient: Sendable {
     /// Changes the password. The instance then ends every login of this account, this one
     /// too, and returns the token of a new one. Store it, or the user is signed out.
     func changePassword(from old: String, to new: String) async throws -> String?
+    /// Makes a new two-factor key. Nothing is on until `setTwoFactor` gets a code made with it.
+    func startTwoFactorSetup() async throws -> TwoFactorSetup
+    /// Turns two-factor on or off; both need a current code. Returns what it is now.
+    func setTwoFactor(_ enabled: Bool, code: String) async throws -> Bool
 
     // Reading
     func posts(_ query: PostQuery) async throws -> Page<Post>

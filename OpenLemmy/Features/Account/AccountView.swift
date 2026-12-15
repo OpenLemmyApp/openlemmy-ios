@@ -29,6 +29,11 @@ struct AccountSettingsView: View {
                         }
                         .tint(.primary)
                         NavigationLink {
+                            TwoFactorView()
+                        } label: {
+                            Label("Two-factor sign-in", systemImage: "lock.shield")
+                        }
+                        NavigationLink {
                             BlockedView()
                         } label: {
                             Label("Blocked people and communities", systemImage: "hand.raised")

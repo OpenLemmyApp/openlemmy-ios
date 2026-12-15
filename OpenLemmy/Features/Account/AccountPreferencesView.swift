@@ -65,7 +65,7 @@ struct AccountPreferencesView: View {
                 feedsSection(settings)
                 if isV4 { messagesSection(settings) }
                 emailSection(settings)
-                accountSection(settings)
+                accountSection()
                 webDefaultsSection(settings)
             } else if let error = model.loadError {
                 ContentUnavailableView {
@@ -238,12 +238,11 @@ struct AccountPreferencesView: View {
     }
 
     @ViewBuilder
-    private func accountSection(_ settings: AccountSettings) -> some View {
+    private func accountSection() -> some View {
         Section {
             if let bot = setting(\.isBotAccount) {
                 Toggle("This is a bot account", isOn: bot)
             }
-            LabeledContent("Two-factor sign-in", value: settings.twoFactorEnabled ? String(localized: "On") : String(localized: "Off"))
         } header: {
             Text("Account")
         } footer: {
