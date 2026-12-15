@@ -229,10 +229,19 @@ final class AppModel {
 
     // MARK: Report and block
 
-    /// Posts from people and communities you blocked stay out of every list, at once.
-    func isHidden(_ post: Post) -> Bool {
-        guard let me else { return false }
-        return me.blockedPersonIDs.contains(post.creator.id) || me.blockedCommunityIDs.contains(post.community.id)
+    /// Posts from people, communities and instances you blocked stay out of every list, at once.
+    func isHidden(_ post: Post) -> Bool { me?.hides(post) ?? false }
+
+    /// Whether a block hides what this person writes: their own, or one of their instance.
+    func isHidden(_ person: Person) -> Bool { me?.hides(person) ?? false }
+
+    /// The instance to offer for blocking. Nil for the one you are on, which Lemmy won't
+    /// block, and for one that is blocked already.
+    func blockableInstance(id: Int?, host: String?) -> BlockedInstance? {
+        guard let id, let host, let account = activeAccount,
+              host.lowercased() != account.host.lowercased(),
+              me?.blockedInstances.contains(where: { $0.id == id }) != true else { return nil }
+        return BlockedInstance(id: id, host: host, on: account.apiVersion)
     }
 
     func isBlocked(_ person: Person) -> Bool {
@@ -283,6 +292,28 @@ final class AppModel {
         guard let client else { throw LemmyError.notLoggedIn }
         try await client.block(communityID: community.id, false)
         me?.blockedCommunities.removeAll { $0.id == community.id }
+    }
+
+    func block(_ instance: BlockedInstance) async throws {
+        try await setBlock(instance, true)
+        me?.blockedInstances.removeAll { $0.id == instance.id }
+        me?.blockedInstances.append(instance)
+    }
+
+    func unblock(_ instance: BlockedInstance) async throws {
+        try await setBlock(instance, false)
+        me?.blockedInstances.removeAll { $0.id == instance.id }
+    }
+
+    private func setBlock(_ instance: BlockedInstance, _ block: Bool) async throws {
+        guard let client else { throw LemmyError.notLoggedIn }
+        do {
+            try await client.block(instanceID: instance.id, block)
+        } catch {
+            // It can take two requests, so half of it may have worked: read what is blocked now.
+            await refreshSession()
+            throw error
+        }
     }
 
     // MARK: Inbox

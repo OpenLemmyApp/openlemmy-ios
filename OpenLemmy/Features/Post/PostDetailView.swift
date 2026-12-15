@@ -457,14 +457,14 @@ struct CommentRow: View {
                             Text("Removed by a moderator").italic()
                         } else if comment.isDeleted {
                             Text("Deleted by its author").italic()
-                        } else if app.isBlocked(comment.creator) {
+                        } else if app.isHidden(comment.creator) {
                             Text("From someone you blocked").italic()
                         } else {
                             MarkdownView(comment.content, font: .subheadline)
                         }
                     }
                     .font(.subheadline)
-                    .foregroundStyle(comment.isRemoved || comment.isDeleted || app.isBlocked(comment.creator) ? .secondary : .primary)
+                    .foregroundStyle(comment.isRemoved || comment.isDeleted || app.isHidden(comment.creator) ? .secondary : .primary)
                     .fixedSize(horizontal: false, vertical: true)
 
                     HStack(spacing: 18) {

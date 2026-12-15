@@ -29,6 +29,12 @@ struct PersonProfileView: View {
                                 if app.requireSignIn() { blocking = .person(person) }
                             }
                         }
+                        // Not where blocking the instance would leave this person visible.
+                        if let instance = app.blockableInstance(id: person.instanceID, host: person.host), instance.hidesPeople {
+                            Button("Block \(instance.host)", systemImage: "server.rack", role: .destructive) {
+                                if app.requireSignIn() { blocking = .instance(instance) }
+                            }
+                        }
                     } label: {
                         Image(systemName: "ellipsis")
                             .font(.system(size: 17, weight: .semibold))

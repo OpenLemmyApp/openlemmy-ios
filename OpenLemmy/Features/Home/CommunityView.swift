@@ -23,6 +23,8 @@ struct CommunityView: View {
     /// The freshest copy: the one from the community page once it has loaded.
     private var shown: Community { model.details?.community ?? community }
     private var isBlocked: Bool { app.me?.blockedCommunityIDs.contains(community.id) ?? false }
+    /// The block of the whole instance that hides this community, if there is one.
+    private var instanceBlock: BlockedInstance? { app.me?.instanceBlock(hiding: shown) }
 
     var body: some View {
         List {
@@ -148,6 +150,13 @@ struct CommunityView: View {
                 if app.requireSignIn() { blocking = .community(shown) }
             }
         }
+        if let instanceBlock {
+            Button("Unblock \(instanceBlock.host)", systemImage: "server.rack") { unblock(instanceBlock) }
+        } else if let instance = app.blockableInstance(id: shown.instanceID, host: shown.host) {
+            Button("Block \(instance.host)", systemImage: "server.rack", role: .destructive) {
+                if app.requireSignIn() { blocking = .instance(instance) }
+            }
+        }
     }
 
     // MARK: Tabs
@@ -162,6 +171,15 @@ struct CommunityView: View {
                 Text("Its posts are hidden everywhere in the app.")
             } actions: {
                 Button("Unblock") { unblock() }
+            }
+            .listRowSeparator(.hidden)
+        } else if let instanceBlock {
+            ContentUnavailableView {
+                Label("You blocked \(instanceBlock.host)", systemImage: "server.rack")
+            } description: {
+                Text("This community is on that instance, so its posts are hidden.")
+            } actions: {
+                Button("Unblock \(instanceBlock.host)") { unblock(instanceBlock) }
             }
             .listRowSeparator(.hidden)
         } else {
@@ -242,6 +260,17 @@ struct CommunityView: View {
         Task {
             do {
                 try await model.setFollow(follow, community: shown, app: app)
+            } catch {
+                self.error = error.localizedDescription
+            }
+        }
+    }
+
+    private func unblock(_ instance: BlockedInstance) {
+        Task {
+            do {
+                try await app.unblock(instance)
+                await model.feed.reload(using: app.client)
             } catch {
                 self.error = error.localizedDescription
             }

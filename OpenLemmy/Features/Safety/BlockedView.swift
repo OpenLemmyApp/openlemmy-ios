@@ -1,9 +1,9 @@
 import SwiftUI
 import OpenLemmyKit
 
-/// The people and communities you blocked, each with a way back.
+/// The people, communities and instances you blocked, each with a way back.
 struct BlockedView: View {
-    enum Kind: Hashable { case people, communities }
+    enum Kind: Hashable { case people, communities, instances }
 
     @Environment(AppModel.self) private var app
     @State private var kind: Kind = .people
@@ -12,9 +12,20 @@ struct BlockedView: View {
 
     private var people: [Person] { app.me?.blockedPeople ?? [] }
     private var communities: [Community] { app.me?.blockedCommunities ?? [] }
+    private var instances: [BlockedInstance] { app.me?.blockedInstances ?? [] }
 
     var body: some View {
         List {
+            Section {
+                Picker("Show", selection: $kind) {
+                    Text("People").tag(Kind.people)
+                    Text("Communities").tag(Kind.communities)
+                    Text("Instances").tag(Kind.instances)
+                }
+                .pickerStyle(.segmented)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
             switch kind {
             case .people:
                 if people.isEmpty {
@@ -42,20 +53,25 @@ struct BlockedView: View {
                         unblockButton(key: "c\(community.id)") { try await app.unblock(community) }
                     }
                 }
+            case .instances:
+                if instances.isEmpty {
+                    empty("No blocked instances", image: "server.rack")
+                }
+                ForEach(instances) { instance in
+                    HStack(spacing: 12) {
+                        AvatarView(url: nil, name: instance.host, size: 32)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: instance.host).lineLimit(1)
+                            Text(scope(of: instance)).font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        unblockButton(key: "i\(instance.id)") { try await app.unblock(instance) }
+                    }
+                }
             }
         }
         .navigationTitle("Blocked")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                Picker("Show", selection: $kind) {
-                    Text("People").tag(Kind.people)
-                    Text("Communities").tag(Kind.communities)
-                }
-                .pickerStyle(.segmented)
-                .frame(width: 240)
-            }
-        }
         // Blocks made on the website or another app show up too.
         .refreshable { await app.refreshSession() }
         .alert("Couldn't unblock", isPresented: .init(get: { error != nil }, set: { if !$0 { error = nil } })) {
@@ -65,8 +81,16 @@ struct BlockedView: View {
         }
     }
 
+    private func scope(of instance: BlockedInstance) -> LocalizedStringKey {
+        switch (instance.hidesCommunities, instance.hidesPeople) {
+        case (true, true): "Communities and people"
+        case (false, true): "People"
+        default: "Communities"
+        }
+    }
+
     private func empty(_ title: LocalizedStringKey, image: String) -> some View {
-        ContentUnavailableView(title, systemImage: image, description: Text("Anyone you block shows up here, so you can undo it."))
+        ContentUnavailableView(title, systemImage: image, description: Text("What you block shows up here, so you can undo it."))
             .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
     }

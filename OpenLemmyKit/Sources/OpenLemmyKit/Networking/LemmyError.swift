@@ -87,6 +87,8 @@ extension LemmyError: LocalizedError {
             String(localized: "Only moderators can post in this community.")
         case "banned_from_community", "person_is_banned_from_community":
             String(localized: "You are banned from this community.")
+        case "cant_block_local_instance":
+            String(localized: "You can't block the instance your account is on.")
         case "rate_limit_error":
             String(localized: "Too many requests. Wait a moment and try again.")
         case "not_logged_in", "incorrect_login_token":

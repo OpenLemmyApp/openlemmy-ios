@@ -197,11 +197,13 @@ struct ReportSheet: View {
 enum BlockTarget: Identifiable {
     case person(Person)
     case community(Community)
+    case instance(BlockedInstance)
 
     var id: String {
         switch self {
         case let .person(person): "person-\(person.id)"
         case let .community(community): "community-\(community.id)"
+        case let .instance(instance): "instance-\(instance.id)"
         }
     }
 
@@ -209,6 +211,7 @@ enum BlockTarget: Identifiable {
         switch self {
         case let .person(person): String(localized: "Block u/\(person.name)?")
         case let .community(community): String(localized: "Block c/\(community.name)?")
+        case let .instance(instance): String(localized: "Block all of \(instance.host)?")
         }
     }
 
@@ -216,6 +219,10 @@ enum BlockTarget: Identifiable {
         switch self {
         case .person: "You won't see their posts or comments any more."
         case .community: "You won't see posts from this community any more."
+        case let .instance(instance):
+            instance.hidesPeople
+                ? "You won't see posts and comments from its communities or its people. Communities you joined there still show."
+                : "You won't see its communities, not even the ones you joined, or private messages from its people. What its people write in other communities still shows: this Lemmy version can't hide that."
         }
     }
 }
@@ -235,6 +242,7 @@ extension View {
                         switch request {
                         case let .person(person): try await app.block(person)
                         case let .community(community): try await app.block(community)
+                        case let .instance(instance): try await app.block(instance)
                         }
                     } catch {
                         onError(error.localizedDescription)

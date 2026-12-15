@@ -41,7 +41,7 @@ struct AccountSettingsView: View {
                         NavigationLink {
                             BlockedView()
                         } label: {
-                            Label("Blocked people and communities", systemImage: "hand.raised")
+                            Label("Blocked", systemImage: "hand.raised")
                         }
                     }
                 }

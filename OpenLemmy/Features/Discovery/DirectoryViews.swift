@@ -114,6 +114,8 @@ struct KnownInstancesView: View {
     @Environment(\.openURL) private var openURL
     @State private var kind: FederationKind = .linked
     @State private var term = ""
+    @State private var blocking: BlockTarget?
+    @State private var error: String?
     @State private var model = PagedListModel<KnownInstance> { _, _ in Page(items: [], nextCursor: nil) }
 
     private struct Filters: Hashable {
@@ -141,9 +143,11 @@ struct KnownInstancesView: View {
                 Button {
                     if let url = URL(string: "https://\(instance.domain)") { openURL(url) }
                 } label: {
-                    KnownInstanceRow(instance: instance)
+                    KnownInstanceRow(instance: instance, isBlocked: block(of: instance) != nil)
                 }
                 .buttonStyle(.plain)
+                .swipeActions { blockButton(instance) }
+                .contextMenu { blockButton(instance) }
                 .task { await model.loadMoreIfNeeded(current: instance, using: app.client) }
             }
             PagedListFooter(
@@ -157,6 +161,12 @@ struct KnownInstancesView: View {
         .scrollDismissesKeyboard(.immediately)
         .navigationTitle("Instances")
         .navigationBarTitleDisplayMode(.inline)
+        .blockConfirmation($blocking, app: app) { error = $0 }
+        .alert("Something went wrong", isPresented: .init(get: { error != nil }, set: { if !$0 { error = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(error ?? "")
+        }
         .refreshable { await model.reload(using: app.client) }
         .task(id: Filters(kind: kind, term: term.trimmingCharacters(in: .whitespaces))) {
             if !term.isEmpty { try? await Task.sleep(for: .milliseconds(300)) }
@@ -167,10 +177,33 @@ struct KnownInstancesView: View {
             await model.reload(using: app.client)
         }
     }
+
+    private func block(of instance: KnownInstance) -> BlockedInstance? {
+        app.me?.blockedInstances.first { $0.id == instance.id }
+    }
+
+    @ViewBuilder
+    private func blockButton(_ instance: KnownInstance) -> some View {
+        if let block = block(of: instance) {
+            Button("Unblock", systemImage: "eye") {
+                Task {
+                    do { try await app.unblock(block) } catch { self.error = error.localizedDescription }
+                }
+            }
+        } else if let target = app.blockableInstance(id: instance.id, host: instance.domain) {
+            // Red by tint: the destructive role would make the row slide away.
+            Button("Block", systemImage: "nosign") {
+                if app.requireSignIn() { blocking = .instance(target) }
+            }
+            .tint(.red)
+        }
+    }
 }
 
 private struct KnownInstanceRow: View {
     let instance: KnownInstance
+    /// Blocked by you, not by the instance.
+    let isBlocked: Bool
 
     var body: some View {
         HStack(spacing: 12) {
@@ -182,6 +215,9 @@ private struct KnownInstanceRow: View {
                 }
             }
             Spacer(minLength: 0)
+            if isBlocked {
+                Text("Blocked by you").font(.caption).foregroundStyle(.red)
+            }
             Image(systemName: "arrow.up.right.square").font(.caption).foregroundStyle(.tertiary)
         }
         .padding(.vertical, 2)

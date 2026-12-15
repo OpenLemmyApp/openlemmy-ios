@@ -17,12 +17,14 @@ enum V3 {
         let published: Date?
         let matrix_user_id: String?
         let banned: Bool?
+        let instance_id: Int?
 
         var model: OpenLemmyKit.Person {
             .init(
                 id: id, name: name, displayName: display_name.nilIfBlank,
                 avatarURL: avatar.nonEmptyURL, actorID: actor_id.nonEmptyURL,
-                isLocal: local ?? false, isBot: bot_account ?? false
+                isLocal: local ?? false, isBot: bot_account ?? false,
+                instanceID: instance_id
             )
         }
     }
@@ -39,13 +41,14 @@ enum V3 {
         let local: Bool?
         let published: Date?
         let posting_restricted_to_mods: Bool?
+        let instance_id: Int?
 
         func model(subscribers: Int? = nil) -> OpenLemmyKit.Community {
             .init(
                 id: id, name: name, title: title.nilIfBlank ?? name, summary: description.nilIfBlank,
                 iconURL: icon.nonEmptyURL, bannerURL: banner.nonEmptyURL,
                 actorID: actor_id.nonEmptyURL, isNSFW: nsfw ?? false, isLocal: local ?? false,
-                subscribers: subscribers
+                subscribers: subscribers, instanceID: instance_id
             )
         }
     }
@@ -272,12 +275,17 @@ enum V3 {
             }
             struct CommunityRef: Decodable { let community: Community? }
             struct PersonBlock: Decodable { let target: Person? }
+            struct InstanceBlock: Decodable {
+                struct Instance: Decodable { let id: Int; let domain: String }
+                let instance: Instance?
+            }
 
             let local_user_view: LocalUserView
             let follows: [CommunityRef]?
             let moderates: [CommunityRef]?
             let community_blocks: [CommunityRef]?
             let person_blocks: [PersonBlock]?
+            let instance_blocks: [InstanceBlock]?
 
             var model: MyUser {
                 let admin = local_user_view.local_user?.admin ?? false
@@ -290,7 +298,10 @@ enum V3 {
                     follows: (follows ?? []).compactMap { $0.community?.model() },
                     moderates: (moderates ?? []).compactMap { $0.community?.model() },
                     blockedCommunities: (community_blocks ?? []).compactMap { $0.community?.model() },
-                    blockedPeople: (person_blocks ?? []).compactMap { $0.target?.model }
+                    blockedPeople: (person_blocks ?? []).compactMap { $0.target?.model },
+                    blockedInstances: (instance_blocks ?? []).compactMap {
+                        $0.instance.map { BlockedInstance(id: $0.id, host: $0.domain, on: .v3) }
+                    }
                 )
             }
         }
@@ -337,6 +348,7 @@ enum V3 {
     struct FollowBody: Encodable { let community_id: Int; let follow: Bool }
     struct BlockPersonBody: Encodable { let person_id: Int; let block: Bool }
     struct BlockCommunityBody: Encodable { let community_id: Int; let block: Bool }
+    struct BlockInstanceBody: Encodable { let instance_id: Int; let block: Bool }
     struct PostReportBody: Encodable { let post_id: Int; let reason: String }
     struct CommentReportBody: Encodable { let comment_id: Int; let reason: String }
     struct CreatePostBody: Encodable {

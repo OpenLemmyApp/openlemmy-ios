@@ -125,6 +125,9 @@ public protocol LemmyClient: Sendable {
     // Safety: required by App Store guideline 1.2 for apps with user content
     func block(personID: Int, _ block: Bool) async throws
     func block(communityID: Int, _ block: Bool) async throws
+    /// Blocks a whole instance; see `BlockedInstance` for what that hides. On Lemmy 1.0 this
+    /// takes two requests, so after a failure read `myUser()` to learn what is blocked now.
+    func block(instanceID: Int, _ block: Bool) async throws
     func report(postID: Int, reason: String) async throws
     func report(commentID: Int, reason: String) async throws
     func report(messageID: Int, reason: String) async throws

@@ -22,12 +22,14 @@ enum V4 {
         let matrix_user_id: String?
         let post_count: Int?
         let comment_count: Int?
+        let instance_id: Int?
 
         var model: OpenLemmyKit.Person {
             .init(
                 id: id, name: name, displayName: display_name.nilIfBlank,
                 avatarURL: avatar.nonEmptyURL, actorID: ap_id.nonEmptyURL,
-                isLocal: local ?? false, isBot: bot_account ?? false
+                isLocal: local ?? false, isBot: bot_account ?? false,
+                instanceID: instance_id
             )
         }
     }
@@ -53,6 +55,7 @@ enum V4 {
         let users_active_half_year: Int?
         let published_at: Date?
         let posting_restricted_to_mods: Bool?
+        let instance_id: Int?
 
         var model: OpenLemmyKit.Community {
             .init(
@@ -60,7 +63,7 @@ enum V4 {
                 summary: summary.nilIfBlank ?? sidebar.nilIfBlank,
                 iconURL: icon.nonEmptyURL, bannerURL: banner.nonEmptyURL,
                 actorID: ap_id.nonEmptyURL, isNSFW: nsfw ?? false, isLocal: local ?? false,
-                subscribers: subscribers
+                subscribers: subscribers, instanceID: instance_id
             )
         }
     }
@@ -304,12 +307,35 @@ enum V4 {
             let local_user: LocalUser?
         }
         struct CommunityRef: Decodable { let community: Community? }
+        struct Instance: Decodable { let id: Int; let domain: String }
 
         let local_user_view: LocalUserView
         let follows: [CommunityRef]?
         let moderates: [CommunityRef]?
         let community_blocks: [Community]?
         let person_blocks: [Person]?
+        let instance_communities_blocks: [Instance]?
+        let instance_persons_blocks: [Instance]?
+
+        /// One entry per instance, whichever of the two lists it is in.
+        private var blockedInstances: [BlockedInstance] {
+            var blocks: [BlockedInstance] = []
+            for instance in instance_communities_blocks ?? [] {
+                blocks.append(.init(
+                    id: instance.id, host: instance.domain, hidesCommunities: true,
+                    hidesPeople: false, keepsJoinedCommunities: true))
+            }
+            for instance in instance_persons_blocks ?? [] {
+                if let index = blocks.firstIndex(where: { $0.id == instance.id }) {
+                    blocks[index].hidesPeople = true
+                } else {
+                    blocks.append(.init(
+                        id: instance.id, host: instance.domain, hidesCommunities: false,
+                        hidesPeople: true, keepsJoinedCommunities: true))
+                }
+            }
+            return blocks
+        }
 
         var model: MyUser {
             let admin = local_user_view.local_user?.admin ?? false
@@ -322,7 +348,8 @@ enum V4 {
                 follows: (follows ?? []).compactMap { $0.community?.model },
                 moderates: (moderates ?? []).compactMap { $0.community?.model },
                 blockedCommunities: (community_blocks ?? []).map(\.model),
-                blockedPeople: (person_blocks ?? []).map(\.model)
+                blockedPeople: (person_blocks ?? []).map(\.model),
+                blockedInstances: blockedInstances
             )
         }
     }
@@ -351,6 +378,7 @@ enum V4 {
     struct FollowBody: Encodable { let community_id: Int; let follow: Bool }
     struct BlockPersonBody: Encodable { let person_id: Int; let block: Bool }
     struct BlockCommunityBody: Encodable { let community_id: Int; let block: Bool }
+    struct BlockInstanceBody: Encodable { let instance_id: Int; let block: Bool }
     struct PostReportBody: Encodable { let post_id: Int; let reason: String }
     struct CommentReportBody: Encodable { let comment_id: Int; let reason: String }
     struct CreatePostBody: Encodable {

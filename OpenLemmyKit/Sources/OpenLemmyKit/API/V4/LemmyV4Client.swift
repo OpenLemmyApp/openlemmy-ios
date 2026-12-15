@@ -359,6 +359,13 @@ public struct LemmyV4Client: LemmyClient {
             .post, "account/block/community", body: V4.BlockCommunityBody(community_id: communityID, block: block))
     }
 
+    public func block(instanceID: Int, _ block: Bool) async throws {
+        try requireAuth()
+        let body = V4.BlockInstanceBody(instance_id: instanceID, block: block)
+        let _: IgnoredResponse = try await http.send(.post, "account/block/instance/communities", body: body)
+        let _: IgnoredResponse = try await http.send(.post, "account/block/instance/persons", body: body)
+    }
+
     public func report(postID: Int, reason: String) async throws {
         try requireAuth()
         let _: IgnoredResponse = try await http.send(

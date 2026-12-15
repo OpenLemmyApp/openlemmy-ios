@@ -401,6 +401,12 @@ public struct LemmyV3Client: LemmyClient {
             .post, "community/block", body: V3.BlockCommunityBody(community_id: communityID, block: block))
     }
 
+    public func block(instanceID: Int, _ block: Bool) async throws {
+        try requireAuth()
+        let _: IgnoredResponse = try await http.send(
+            .post, "site/block", body: V3.BlockInstanceBody(instance_id: instanceID, block: block))
+    }
+
     public func report(postID: Int, reason: String) async throws {
         try requireAuth()
         let _: IgnoredResponse = try await http.send(

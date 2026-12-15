@@ -70,6 +70,11 @@ struct PostMenu: View {
                 Button("Block c/\(post.community.name)", systemImage: "nosign", role: .destructive) {
                     if app.requireSignIn() { blocking = .community(post.community) }
                 }
+                if let instance = app.blockableInstance(id: post.community.instanceID, host: post.community.host) {
+                    Button("Block \(instance.host)", systemImage: "server.rack", role: .destructive) {
+                        if app.requireSignIn() { blocking = .instance(instance) }
+                    }
+                }
             }
         } label: {
             Group {
