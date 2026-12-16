@@ -306,12 +306,13 @@ public struct Comment: Identifiable, Hashable, Sendable {
 }
 
 public enum RegistrationMode: String, Sendable, Codable, Hashable {
-    case open, requireApplication, closed, unknown
+    case open, requireApplication, requireInvitation, closed, unknown
 
     init(raw: String?) {
         switch raw?.lowercased().replacingOccurrences(of: "_", with: "") {
         case "open": self = .open
         case "requireapplication": self = .requireApplication
+        case "requireinvitation": self = .requireInvitation
         case "closed": self = .closed
         default: self = .unknown
         }
@@ -334,13 +335,16 @@ public struct InstanceInfo: Hashable, Sendable {
     public var emailVerificationRequired: Bool
     public var applicationQuestion: String?
     public var activeUsersMonth: Int?
+    /// How long a username may be here.
+    public var usernameLength: ClosedRange<Int>
 
     public init(
         host: String, name: String, summary: String? = nil, sidebar: String? = nil,
         iconURL: URL? = nil, bannerURL: URL? = nil, version: String, apiVersion: APIVersion,
         registrationMode: RegistrationMode = .unknown, allowsNSFW: Bool = false,
         captchaEnabled: Bool = false, emailVerificationRequired: Bool = false,
-        applicationQuestion: String? = nil, activeUsersMonth: Int? = nil
+        applicationQuestion: String? = nil, activeUsersMonth: Int? = nil,
+        usernameLength: ClosedRange<Int> = 3...20
     ) {
         self.host = host
         self.name = name
@@ -356,6 +360,7 @@ public struct InstanceInfo: Hashable, Sendable {
         self.emailVerificationRequired = emailVerificationRequired
         self.applicationQuestion = applicationQuestion
         self.activeUsersMonth = activeUsersMonth
+        self.usernameLength = usernameLength
     }
 }
 

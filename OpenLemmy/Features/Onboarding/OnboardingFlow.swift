@@ -17,6 +17,8 @@ struct OnboardingFlow: View {
                         InstanceDetailView(host: host, onFinish: onFinish)
                     case let .login(host):
                         LoginView(presetHost: host, onFinish: onFinish)
+                    case let .signUp(info):
+                        SignUpView(info: info, onFinish: onFinish)
                     }
                 }
         }
@@ -27,6 +29,7 @@ enum OnboardingRoute: Hashable {
     case pickInstance
     case instance(String)
     case login(String?)
+    case signUp(InstanceInfo)
 }
 
 struct WelcomeView: View {

@@ -34,6 +34,8 @@ extension LemmyError: LocalizedError {
         switch self {
         case let .invalidInstance(host):
             return String(localized: "“\(host)” is not a valid instance address.")
+        case let .server(code: "registration_denied", message: reason?, _) where !reason.isEmpty:
+            return String(localized: "The instance's admins turned down your application: \(reason)")
         case let .server(code, message, _):
             return Self.describe(code: code) ?? message ?? code.replacingOccurrences(of: "_", with: " ")
         case .http(status: 413):
@@ -67,6 +69,30 @@ extension LemmyError: LocalizedError {
             String(localized: "Two-factor sign-in is already on.")
         case "missing_totp_secret":
             String(localized: "The setup is no longer valid. Start it again.")
+        case "registration_closed":
+            String(localized: "This instance does not take new accounts right now.")
+        case "registration_application_answer_required":
+            String(localized: "Answer the instance's question first.")
+        case "registration_denied":
+            String(localized: "The instance's admins turned down your application.")
+        case "captcha_incorrect":
+            String(localized: "Those were not the right characters. Try the new picture.")
+        case "user_already_exists", "username_already_taken":
+            String(localized: "Somebody already has this username here.")
+        case "email_already_exists", "email_already_taken":
+            String(localized: "There is already an account with this email address here.")
+        case "email_required":
+            String(localized: "This instance needs your email address.")
+        case "invalid_email_address":
+            String(localized: "That is not a valid email address.")
+        case "invalid_name":
+            String(localized: "The instance does not accept this name. Use letters, digits and _ only.")
+        case "slurs":
+            String(localized: "The instance blocks a word you used.")
+        case "missing_invite_token", "invalid_invite_token":
+            String(localized: "You need a valid invite code for this instance.")
+        case "email_send_failed", "no_email_setup":
+            String(localized: "The instance could not send its email. Its admins have to fix that.")
         case "email_not_verified":
             String(localized: "Verify your email address first.")
         case "registration_application_is_pending", "registration_application_pending":

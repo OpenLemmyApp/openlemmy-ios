@@ -291,7 +291,8 @@ enum V4 {
                 captchaEnabled: captcha_enabled ?? false,
                 emailVerificationRequired: local?.email_verification_required ?? false,
                 applicationQuestion: local?.application_question.nilIfBlank,
-                activeUsersMonth: local?.users_active_month
+                activeUsersMonth: local?.users_active_month,
+                usernameLength: 2...20
             )
         }
     }

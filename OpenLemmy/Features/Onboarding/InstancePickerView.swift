@@ -127,6 +127,7 @@ struct RegistrationBadge: View {
         switch mode {
         case .open: "Open sign-up"
         case .requireApplication: "Application needed"
+        case .requireInvitation: "Invite needed"
         case .closed: "Sign-up closed"
         case .unknown: nil
         }
@@ -136,6 +137,7 @@ struct RegistrationBadge: View {
         switch mode {
         case .open: "door.left.hand.open"
         case .requireApplication: "envelope.open"
+        case .requireInvitation: "ticket"
         case .closed: "lock"
         case .unknown: "questionmark"
         }

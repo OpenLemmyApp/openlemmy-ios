@@ -254,6 +254,7 @@ enum V3 {
                 let captcha_enabled: Bool?
                 let require_email_verification: Bool?
                 let application_question: String?
+                let actor_name_max_length: Int?
             }
             struct Counts: Decodable {
                 let users_active_month: Int?
@@ -321,7 +322,8 @@ enum V3 {
                 allowsNSFW: local?.enable_nsfw ?? false, captchaEnabled: local?.captcha_enabled ?? false,
                 emailVerificationRequired: local?.require_email_verification ?? false,
                 applicationQuestion: local?.application_question.nilIfBlank,
-                activeUsersMonth: site_view.counts?.users_active_month
+                activeUsersMonth: site_view.counts?.users_active_month,
+                usernameLength: 3...max(3, local?.actor_name_max_length ?? 20)
             )
         }
     }

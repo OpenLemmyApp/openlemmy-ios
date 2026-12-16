@@ -6,7 +6,6 @@ struct InstanceDetailView: View {
     var onFinish: (() -> Void)?
 
     @Environment(AppModel.self) private var model
-    @Environment(\.openURL) private var openURL
     @State private var info: InstanceInfo?
     @State private var error: String?
     @State private var joiningAsGuest = false
@@ -37,9 +36,7 @@ struct InstanceDetailView: View {
                         Label("Sign in", systemImage: "person.crop.circle")
                     }
                     if info.registrationMode != .closed {
-                        Button {
-                            if let url = URL(string: "https://\(info.host)/signup") { openURL(url) }
-                        } label: {
+                        NavigationLink(value: OnboardingRoute.signUp(info)) {
                             Label("Create an account", systemImage: "person.crop.circle.badge.plus")
                         }
                     }

@@ -53,8 +53,8 @@ comment list/create/edit/delete/vote/save, follow community, image upload/delete
 
 | Feature | v3 | v4 |
 |---|---|---|
-| ⬜ Sign up (captcha, application answer) | `user/register`, `user/get_captcha` | `account/auth/register`, `account/auth/get_captcha` |
-| ⬜ Verify email, resend | `user/verify_email` | + `account/auth/resend_verification_email` |
+| ✅ Sign up: captcha (picture and sound), application answer, invite code (v4), random usernames | `user/register`, `user/get_captcha` | `account/auth/register`, `account/auth/get_captcha` |
+| ✅ Verify email: the link in the email opens the instance's website; resend (v4) | `user/verify_email` | + `account/auth/resend_verification_email` |
 | ⬜ Forgot password | `user/password_reset`, `user/password_change` | `account/auth/password_reset`, `…/password_change` |
 | ✅ Change password: keeps this device signed in with the new token, every other login ends | `user/change_password` | `account/auth/change_password` |
 | ✅ Two-factor (TOTP): set up with a link, QR code or key, turn off (both need a code) | `user/totp/generate`, `user/totp/update` | `account/auth/totp/generate`, `account/auth/totp/edit` |

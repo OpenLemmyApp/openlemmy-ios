@@ -33,6 +33,7 @@
 		5654633EA43B742697936E47 /* OpenLemmyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5548F3ED6F8E509F934EFDFB /* OpenLemmyApp.swift */; };
 		5BEC6178A0897E5D747D8353 /* MarkdownEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F752AD2976ED2A6B93E70A17 /* MarkdownEditor.swift */; };
 		5D9ED57EB7F54588136A3BD1 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5213B3BAB925D1605180FA4 /* AccountView.swift */; };
+		640DE3B614CCC71109B68E57 /* SignUpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 326DF4B815A313C3C4EE5E76 /* SignUpView.swift */; };
 		69FA230E6B6631F337186A4E /* TwoFactorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDF6E2CCE596B26862919FE7 /* TwoFactorView.swift */; };
 		6EC0613505003BD4A6FFB1E3 /* HomeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCC13C336D32B4323C86881E /* HomeModel.swift */; };
 		6F57FD085E64E15A6DFD6F44 /* EditProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16AAEE3E2AEBBBDF837EBF5E /* EditProfileView.swift */; };
@@ -84,6 +85,7 @@
 		26BD6FBEBD0F6CF6B982A677 /* OnboardingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlow.swift; sourceTree = "<group>"; };
 		26CBA40B2AC1518ADD813A03 /* ModlogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModlogView.swift; sourceTree = "<group>"; };
 		310674A8EF24B4A661601246 /* CommunityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityView.swift; sourceTree = "<group>"; };
+		326DF4B815A313C3C4EE5E76 /* SignUpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignUpView.swift; sourceTree = "<group>"; };
 		3BDB2FD0897550265BDE4D4B /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		3D8A2757088231DBB968A0D5 /* HomeRoutes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeRoutes.swift; sourceTree = "<group>"; };
 		426BA348B2BDC9B8665148CF /* UnderlineTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnderlineTabBar.swift; sourceTree = "<group>"; };
@@ -236,6 +238,7 @@
 				8D9A33547E6D08D5352E15C0 /* InstancePickerView.swift */,
 				3BDB2FD0897550265BDE4D4B /* LoginView.swift */,
 				26BD6FBEBD0F6CF6B982A677 /* OnboardingFlow.swift */,
+				326DF4B815A313C3C4EE5E76 /* SignUpView.swift */,
 			);
 			path = Onboarding;
 			sourceTree = "<group>";
@@ -481,6 +484,7 @@
 				C313C81550603AF8190B5FE3 /* SearchView.swift in Sources */,
 				DB1794EB7DACD520AE6365CD /* SettingsMenu.swift in Sources */,
 				B24BB3340A769B4889ED681F /* SideMenu.swift in Sources */,
+				640DE3B614CCC71109B68E57 /* SignUpView.swift in Sources */,
 				D7C5D4E06B5EA5BFACE4E53E /* SignedInDevicesView.swift in Sources */,
 				69FA230E6B6631F337186A4E /* TwoFactorView.swift in Sources */,
 				45E6CF8C2C7AEA1923AC8DBC /* UnderlineTabBar.swift in Sources */,

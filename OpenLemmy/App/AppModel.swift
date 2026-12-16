@@ -135,6 +135,40 @@ final class AppModel {
 
         let client = anonymous.authenticated(with: token)
         let me = try await client.myUser()
+        try enter(client, info: info, me: me, username: username, token: token)
+        return .signedIn
+    }
+
+    enum SignUpOutcome: Equatable {
+        case signedIn
+        /// The account exists, but the instance wants one or both of these first.
+        case waiting(verifyEmail: Bool, approval: Bool)
+        /// The account exists, but this device could not keep its login.
+        case signInAgain
+    }
+
+    /// Makes an account and, where the instance allows it, signs in to it at once.
+    func signUp(on info: InstanceInfo, _ form: SignUpForm) async throws -> SignUpOutcome {
+        let anonymous = connector.client(host: info.host, apiVersion: info.apiVersion, token: nil)
+        let result = try await anonymous.signUp(form)
+        guard let token = result.token else {
+            return .waiting(verifyEmail: result.verifyEmailSent, approval: result.registrationCreated)
+        }
+        // From here on the account exists: nothing below may look like a failed sign-up.
+        let client = anonymous.authenticated(with: token)
+        let me = try? await client.myUser()
+        do {
+            try enter(client, info: info, me: me, username: form.username, token: token)
+            return .signedIn
+        } catch {
+            return .signInAgain
+        }
+    }
+
+    /// Stores a new login and switches to it.
+    private func enter(
+        _ client: any LemmyClient, info: InstanceInfo, me: MyUser?, username: String, token: String
+    ) throws {
         let account = Account(
             host: info.host,
             username: me?.person.name ?? username,
@@ -150,7 +184,6 @@ final class AppModel {
         self.instance = info
         self.me = me
         phase = .ready
-        return .signedIn
     }
 
     // MARK: Password

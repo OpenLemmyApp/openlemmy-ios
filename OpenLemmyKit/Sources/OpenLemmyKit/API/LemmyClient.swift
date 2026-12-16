@@ -16,6 +16,14 @@ public protocol LemmyClient: Sendable {
     func instanceInfo() async throws -> InstanceInfo
     func myUser() async throws -> MyUser?
     func login(username: String, password: String, totp: String?) async throws -> LoginResult
+    /// The letters to type over when signing up. Nil when the instance does not ask for any.
+    func captcha() async throws -> Captcha?
+    /// Makes an account. The result has a token when the account can be used at once.
+    func signUp(_ form: SignUpForm) async throws -> LoginResult
+    /// True only when the instance is sure somebody has this name.
+    func isUsernameTaken(_ username: String) async -> Bool
+    /// Lemmy 1.0 and later. Says nothing about whether the address is known.
+    func resendVerificationEmail(to email: String) async throws
     func logout() async throws
     func deleteAccount(password: String, deleteContent: Bool) async throws
     /// Changes the password. The instance then ends every login of this account, this one

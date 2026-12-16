@@ -9,7 +9,7 @@ A native iOS client for [Lemmy](https://join-lemmy.org), the federated link aggr
 Early development (v0.1). Working today:
 
 - Works with both **Lemmy 0.19 (API v3)** and **Lemmy 1.0+ (API v4)**; the version is detected per instance
-- Instance suggestions with live sign-up mode and activity, guest browsing, sign-in with two-factor codes
+- Instance suggestions with live sign-up mode and activity, guest browsing, sign-up, sign-in with two-factor codes
 - Multiple accounts, tokens kept in the Keychain
 - Feed with Subscribed / Local / All, every sort including Top windows, cursor paging
 - Card-style posts, image previews, link cards, NSFW blur, voting and saving
@@ -79,9 +79,8 @@ The UI only sees the `LemmyClient` protocol. Each API version has its own wire t
 
 1. Community page: banner, icon and description, with Liquid Glass buttons over the banner (back; search in the community, post, share, and a menu for block, contact moderators, about)
 2. Inbox and notifications
-3. Reporting and blocking in the UI, in-app sign-up
-4. Reddit-style swipe gestures; app settings (themes, defaults), drafts and reading history in the settings menu
-5. Optional privacy mode: connect through an embedded Tor client
+3. Reddit-style swipe gestures; app settings (themes, defaults), drafts and reading history in the settings menu
+4. Optional privacy mode: connect through an embedded Tor client
 
 ## License
 

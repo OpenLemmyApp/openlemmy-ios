@@ -77,7 +77,7 @@ both features must be there from the first screen, not added after an account ex
 
 ### Random username generator (sign up)
 
-Comes with sign up (`user/register`, still ⬜ in `API_COVERAGE.md`).
+✅ Done with sign up (2026-12-16).
 
 - A "Generate" button next to the username field, and a fresh suggestion already filled in
   when the user picks "Private account" at the start of sign up.
