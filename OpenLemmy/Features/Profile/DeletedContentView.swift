@@ -67,7 +67,7 @@ struct DeletedContentView: View {
         .confirmationDialog("Erase this post for good?", isPresented: present($erasingPost), titleVisibility: .visible, presenting: erasingPost) { post in
             Button("Erase", role: .destructive) { run { try await model.erase(post, using: app.client) } }
         } message: { _ in
-            Text("Its title, text and link are replaced, here and on other instances that follow the change. The old text can't be brought back. Images you uploaded stay on the server.")
+            Text("Its title, text and link are replaced, here and on other instances that follow the change. The old text can't be brought back. Images you uploaded stay on the server; delete them under My uploads.")
         }
         .confirmationDialog("Erase this comment for good?", isPresented: present($erasingComment), titleVisibility: .visible, presenting: erasingComment) { comment in
             Button("Erase", role: .destructive) { run { try await model.erase(comment, accountID: app.activeAccount?.id, using: app.client) } }

@@ -62,8 +62,10 @@ public protocol LemmyClient: Sendable {
     func deleteComment(id: Int, _ deleted: Bool) async throws -> Comment
     /// Uploads an image to the instance.
     func uploadImage(_ data: Data, filename: String, mimeType: String) async throws -> UploadedImage
-    /// Removes an upload that was never used, so it does not stay on the server.
+    /// Removes an upload from the instance for good. Posts that show it keep a broken image.
     func deleteImage(_ image: UploadedImage) async throws
+    /// A page of your uploads. The screen uses `allUploads`, which says why.
+    func uploads(cursor: String?) async throws -> Page<Upload>
     func searchCommunities(_ term: String, limit: Int) async throws -> [Community]
     func searchPosts(_ term: String, limit: Int) async throws -> [Post]
     /// Posts matching the term inside one community.

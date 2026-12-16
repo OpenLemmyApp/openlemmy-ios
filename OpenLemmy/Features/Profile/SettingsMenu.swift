@@ -33,6 +33,11 @@ struct SettingsMenu: View {
                         } label: {
                             Label("Recently deleted", systemImage: "trash")
                         }
+                        NavigationLink {
+                            UploadsView()
+                        } label: {
+                            Label("My uploads", systemImage: "photo.on.rectangle")
+                        }
                         Button(action: onEditProfile) {
                             Label("Edit profile", systemImage: "person.text.rectangle")
                         }

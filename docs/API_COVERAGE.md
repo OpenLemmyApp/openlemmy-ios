@@ -62,7 +62,7 @@ comment list/create/edit/delete/vote/save, follow community, image upload/delete
 | ⬜ Other settings: show scores, show avatars, collapse bot comments, keyword blocks (v4), time range and page size (v4). Score and avatar switches need the app to follow them first; read posts stay the app's own switch under Feeds | `user/save_user_settings` | `account/settings/save` |
 | ⬜ Export / import settings | `user/export_settings`, `user/import_settings` | `account/settings/export`, `…/import` |
 | ✅ Signed-in devices: list only, Lemmy can't end a single login; changing the password ends all others | `user/list_logins` | `account/login/list` |
-| ⬜ My uploads, delete them | `account/list_media` | `account/media/list`, `account/media` |
+| ✅ My uploads: see and delete them, one at a time (Lemmy 0.19.4 and later); profile picture and banner are marked, v4 also its link previews | `account/list_media` | `account/media/list`, `account/media` |
 | ✅ Block an instance: from a post, a community, the instance list; v3 hides its communities and messages, v4 its people too (two requests) | `site/block` | `account/block/instance/*` |
 | ⬜ Private notes on users | – | `person/note` |
 | ⬜ Notification settings per post / community | – | `post/notifications`, `community/notifications` |
