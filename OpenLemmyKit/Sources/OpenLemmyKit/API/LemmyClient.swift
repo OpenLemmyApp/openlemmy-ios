@@ -24,6 +24,11 @@ public protocol LemmyClient: Sendable {
     func isUsernameTaken(_ username: String) async -> Bool
     /// Lemmy 1.0 and later. Says nothing about whether the address is known.
     func resendVerificationEmail(to email: String) async throws
+    /// Asks the instance to email a reset link. Lemmy 1.0 never says whether the address is known.
+    func requestPasswordReset(email: String) async throws
+    /// Sets a new password with the code from that email, and ends every login of the account.
+    /// The code is used up even when the instance refuses the password.
+    func resetPassword(code: String, to new: String) async throws
     func logout() async throws
     func deleteAccount(password: String, deleteContent: Bool) async throws
     /// Changes the password. The instance then ends every login of this account, this one

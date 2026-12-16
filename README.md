@@ -9,7 +9,7 @@ A native iOS client for [Lemmy](https://join-lemmy.org), the federated link aggr
 Early development (v0.1). Working today:
 
 - Works with both **Lemmy 0.19 (API v3)** and **Lemmy 1.0+ (API v4)**; the version is detected per instance
-- Instance suggestions with live sign-up mode and activity, guest browsing, sign-up, sign-in with two-factor codes
+- Instance suggestions with live sign-up mode and activity, guest browsing, sign-up, sign-in with two-factor codes, password reset by email
 - Multiple accounts, tokens kept in the Keychain
 - Feed with Subscribed / Local / All, every sort including Top windows, cursor paging
 - Card-style posts, image previews, link cards, NSFW blur, voting and saving

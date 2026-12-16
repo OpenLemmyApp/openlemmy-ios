@@ -14,6 +14,15 @@ struct LoginView: View {
     @State private var working = false
     @State private var message: String?
     @State private var isError = false
+    @State private var reset: ResetRequest?
+
+    /// What was typed when "Forgot password?" was tapped. A plain flag would open the sheet
+    /// with old values, because the body does not always read these fields.
+    private struct ResetRequest: Identifiable {
+        let id = UUID()
+        let host: String
+        let username: String
+    }
 
     private enum Field { case host, username, password, totp }
     @FocusState private var focus: Field?
@@ -82,6 +91,17 @@ struct LoginView: View {
                     }
                 }
                 .disabled(!canSubmit)
+                Button("Forgot password?") { reset = ResetRequest(host: host, username: username) }
+                    .disabled(working)
+            }
+        }
+        .sheet(item: $reset) { request in
+            ForgotPasswordView(presetHost: presetHost, host: request.host, username: request.username) { result in
+                if presetHost == nil { host = result.host }
+                if !result.email.isEmpty { username = result.email }
+                password = result.password
+                isError = false
+                message = String(localized: "Your password was changed. Sign in with the new one.")
             }
         }
         .navigationTitle(presetHost.map { "Sign in to \($0)" } ?? String(localized: "Sign in"))
