@@ -43,6 +43,11 @@ struct AccountSettingsView: View {
                         } label: {
                             Label("Blocked", systemImage: "hand.raised")
                         }
+                        NavigationLink {
+                            SettingsBackupView()
+                        } label: {
+                            Label("Back up and restore", systemImage: "externaldrive")
+                        }
                     }
                 }
 

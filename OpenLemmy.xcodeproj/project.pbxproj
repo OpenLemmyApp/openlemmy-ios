@@ -14,6 +14,7 @@
 		100232A4C77946151B48DFDB /* HomeRoutes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D8A2757088231DBB968A0D5 /* HomeRoutes.swift */; };
 		14650ADB7FCBA157DAE08D8F /* NSFWPrefs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45293F3AC3C46EFF54CDE9C8 /* NSFWPrefs.swift */; };
 		175DE31545DE650DF6BD0BD4 /* AvatarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B0FE61E26F74184C2E6E075 /* AvatarView.swift */; };
+		17E362A1C5452B5A2329E9A3 /* SettingsBackupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 163D23819888DCCDFBF29F1E /* SettingsBackupView.swift */; };
 		1941F794CDDECF417B4AAAAF /* InboxModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBB57049640D50DA7D30AE89 /* InboxModel.swift */; };
 		2474B242F6910B6541895528 /* Glass.swift in Sources */ = {isa = PBXBuildFile; fileRef = DADB9C6FC17C90C314AD649A /* Glass.swift */; };
 		25DC08B327501CA555560FEE /* PersonProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C102B4A9F9EF205F36E0298 /* PersonProfileView.swift */; };
@@ -81,6 +82,7 @@
 		0EA71105B863E02F93373D3B /* ForgotPasswordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgotPasswordView.swift; sourceTree = "<group>"; };
 		0FCE397FD8CEC50DCE2ABF38 /* CommentComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommentComposer.swift; sourceTree = "<group>"; };
 		11E6B599108E1EC3204FF4A1 /* MarkdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownView.swift; sourceTree = "<group>"; };
+		163D23819888DCCDFBF29F1E /* SettingsBackupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsBackupView.swift; sourceTree = "<group>"; };
 		16AAEE3E2AEBBBDF837EBF5E /* EditProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditProfileView.swift; sourceTree = "<group>"; };
 		17BEA279FCA26C0F841D5F9A /* BlockedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedView.swift; sourceTree = "<group>"; };
 		1B67B4242666CBEB2178BFA2 /* PagedList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PagedList.swift; sourceTree = "<group>"; };
@@ -320,6 +322,7 @@
 				0DA63421F0177845810625CB /* AccountPreferencesView.swift */,
 				A5213B3BAB925D1605180FA4 /* AccountView.swift */,
 				925E8E505EA234D7B1296AF5 /* ChangePasswordView.swift */,
+				163D23819888DCCDFBF29F1E /* SettingsBackupView.swift */,
 				0AF30BFEC2C77848DD1681B6 /* SignedInDevicesView.swift */,
 				DDF6E2CCE596B26862919FE7 /* TwoFactorView.swift */,
 			);
@@ -489,6 +492,7 @@
 				0A5BB38CE0164B6D851475A0 /* ReportSheet.swift in Sources */,
 				FD8FD8F5362A7322B49CAE0B /* RowSheets.swift in Sources */,
 				C313C81550603AF8190B5FE3 /* SearchView.swift in Sources */,
+				17E362A1C5452B5A2329E9A3 /* SettingsBackupView.swift in Sources */,
 				DB1794EB7DACD520AE6365CD /* SettingsMenu.swift in Sources */,
 				B24BB3340A769B4889ED681F /* SideMenu.swift in Sources */,
 				640DE3B614CCC71109B68E57 /* SignUpView.swift in Sources */,

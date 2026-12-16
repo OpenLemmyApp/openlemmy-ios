@@ -19,6 +19,7 @@ Early development (v0.1). Working today:
 - Writing: comments and replies, new posts (link, image or text) with a community picker, Markdown preview, editing and deleting your own posts and comments
 - Image upload to your own instance, with location and camera metadata removed first
 - My uploads: every picture you have on your instance, with a way to delete it
+- Backup: save settings, follows, saved items and blocks to a file, and restore all or some of it on any account
 - Account deletion (App Store requirement)
 - Home / Inbox / You tabs; menu, search bar and "+" on top; a side menu with feeds and your communities
 - Search for posts and communities

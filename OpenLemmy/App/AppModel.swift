@@ -421,6 +421,28 @@ final class AppModel {
         if reloadFeeds { feedSettingsVersion += 1 }
     }
 
+    // MARK: Settings backup
+
+    struct HeldBackup {
+        let backup: SettingsBackup
+        let date: Date
+    }
+
+    /// The last backup made of each account since the app opened. Instances often allow only
+    /// one a day, so it is not thrown away when the save sheet is closed.
+    private var heldBackups: [String: HeldBackup] = [:]
+    var heldBackup: HeldBackup? { activeAccount.flatMap { heldBackups[$0.id] } }
+
+    func holdBackup(_ backup: SettingsBackup, for account: Account) {
+        heldBackups[account.id] = HeldBackup(backup: backup, date: .now)
+    }
+
+    /// Picks up what a restore changed at once. The lists follow later, on the next refresh.
+    func settingsRestored() async {
+        await refreshSession()
+        feedSettingsVersion += 1
+    }
+
     // MARK: Custom emojis
 
     /// The instance's own emojis, fetched once per account when a composer first asks.

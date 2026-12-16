@@ -122,6 +122,12 @@ public protocol LemmyClient: Sendable {
     func accountSettings() async throws -> AccountSettingsInfo
     /// Saves what differs between `old` and `new`, and nothing else.
     func saveAccountSettings(_ new: AccountSettings, from old: AccountSettings) async throws
+    /// A copy of the profile, settings, follows, saved items and blocks. Instances limit this
+    /// and `importSettings` together, usually to one a day.
+    func exportSettings() async throws -> SettingsBackup
+    /// Adds what is in the backup to this account; nothing is unfollowed or unblocked. The
+    /// instance works through the lists after it has answered, and never says what failed.
+    func importSettings(_ backup: SettingsBackup, parts: Set<SettingsBackup.Part>) async throws
     func setProfileImage(_ kind: ProfileImageKind, data: Data, filename: String, mimeType: String) async throws
     func removeProfileImage(_ kind: ProfileImageKind) async throws
 

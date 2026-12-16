@@ -60,7 +60,7 @@ comment list/create/edit/delete/vote/save, follow community, image upload/delete
 | ✅ Two-factor (TOTP): set up with a link, QR code or key, turn off (both need a code) | `user/totp/generate`, `user/totp/update` | `account/auth/totp/generate`, `account/auth/totp/edit` |
 | ✅ Account settings: NSFW, blur, bots, bot account, languages, email and email notifications, web defaults (feed, sort; comment sort v4); v4 also private messages on/off and hide posts with media | `user/save_user_settings` | `account/settings/save` |
 | ⬜ Other settings: show scores, show avatars, collapse bot comments, keyword blocks (v4), time range and page size (v4). Score and avatar switches need the app to follow them first; read posts stay the app's own switch under Feeds | `user/save_user_settings` | `account/settings/save` |
-| ⬜ Export / import settings | `user/export_settings`, `user/import_settings` | `account/settings/export`, `…/import` |
+| ✅ Export / import settings: to and from a file, choosing the parts, also between v3 and v4; the email address is left out; instances usually allow one of either a day | `user/export_settings`, `user/import_settings` | `account/settings/export`, `…/import` |
 | ✅ Signed-in devices: list only, Lemmy can't end a single login; changing the password ends all others | `user/list_logins` | `account/login/list` |
 | ✅ My uploads: see and delete them, one at a time (Lemmy 0.19.4 and later); profile picture and banner are marked, v4 also its link previews | `account/list_media` | `account/media/list`, `account/media` |
 | ✅ Block an instance: from a post, a community, the instance list; v3 hides its communities and messages, v4 its people too (two requests) | `site/block` | `account/block/instance/*` |
