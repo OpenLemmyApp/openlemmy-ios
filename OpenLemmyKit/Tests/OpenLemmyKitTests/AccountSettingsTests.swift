@@ -146,6 +146,59 @@ struct AccountSettingsTests {
         #expect(sent["discussion_languages"] as? [Int] == [37])
     }
 
+    @Test func readsDisplayPreferences() throws {
+        func v3(_ extra: String) throws -> DisplayPreferences {
+            let json = #"{"my_user":{"local_user_view":{"local_user":{"show_avatars":false,"collapse_bot_comments":true},"person":{"id":1,"name":"me"}\#(extra)}}}"#
+            let site = try LemmyJSON.decoder.decode(V3.SettingsSiteResponse.self, from: Data(json.utf8))
+            return try site.model().settings.display
+        }
+        // What a new 0.19 account has: no score, but both counts.
+        #expect(try v3(#","local_user_vote_display_mode":{"score":false,"upvotes":true,"downvotes":true}"#)
+            == DisplayPreferences(showScores: true, showAvatars: false, collapseBotComments: true))
+        #expect(try v3(#","local_user_vote_display_mode":{"score":false,"upvotes":false}"#).showScores == false)
+        #expect(try v3("").showScores == nil)
+
+        let json = #"{"local_user_view":{"local_user":{"show_score":false,"show_upvotes":false,"show_avatars":true},"person":{"id":1,"name":"me"}},"keyword_blocks":["spoiler"]}"#
+        let v4 = try LemmyJSON.decoder.decode(V4.SettingsAccountResponse.self, from: Data(json.utf8)).model
+        #expect(v4.display == DisplayPreferences(showScores: false))
+        #expect(v4.blockedKeywords == ["spoiler"])
+    }
+
+    @Test func savesDisplayPreferences() async throws {
+        let v3 = LemmyV3Client(host: "settings-display.v3.test", token: "t", session: FakeServer.session)
+        let v4 = LemmyV4Client(host: "settings-display.v4.test", token: "t", session: FakeServer.session)
+        var old = AccountSettings(display: DisplayPreferences(showScores: true), blockedKeywords: ["a b c"])
+        var new = old
+        new.display = DisplayPreferences(showScores: false, showAvatars: false, collapseBotComments: true)
+        new.blockedKeywords = []
+        for client in [v3, v4] as [any LemmyClient] {
+            FakeServer.respond(on: client.host, json: Data("{}".utf8))
+            try await client.saveAccountSettings(new, from: old)
+        }
+        let sent3 = try body(try #require(FakeServer.requests(on: v3.host).first))
+        #expect(Set(sent3.keys) == [
+            "show_avatars", "collapse_bot_comments", "show_scores", "show_upvotes", "show_downvotes", "show_upvote_percentage",
+        ])
+        #expect(sent3["show_downvotes"] as? Bool == false)
+        let sent4 = try body(try #require(FakeServer.requests(on: v4.host).first))
+        #expect(sent4["show_downvotes"] as? String == "hide")
+        #expect(sent4["blocking_keywords"] as? [String] == [], "an empty list clears them")
+
+        old.display.showScores = false
+        new = old
+        new.display.showScores = true
+        try await v3.saveAccountSettings(new, from: old)
+        let back = try body(try #require(FakeServer.requests(on: v3.host).last))
+        #expect(Set(back.keys) == ["show_upvotes", "show_downvotes"])
+    }
+
+    @Test func cleansKeywords() {
+        #expect(BlockedKeyword.cleaned("  Spoiler \n", existing: []) == "Spoiler")
+        #expect(BlockedKeyword.cleaned("spoiler", existing: ["Spoiler"]) == nil)
+        #expect(BlockedKeyword.cleaned("ab", existing: []) == nil)
+        #expect(BlockedKeyword.cleaned(String(repeating: "a", count: 51), existing: []) == nil)
+    }
+
     @Test func nothingChangedSendsNothing() async throws {
         let host = "settings-none.v3.test"
         FakeServer.respond(on: host, json: Data("{}".utf8))

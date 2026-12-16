@@ -277,6 +277,8 @@ struct VoteControl: View {
     let vote: Vote
     let onVote: (Vote) -> Void
 
+    @Environment(AppModel.self) private var app
+
     var body: some View {
         HStack(spacing: 6) {
             Button { onVote(.up) } label: {
@@ -285,10 +287,12 @@ struct VoteControl: View {
             }
             .accessibilityLabel("Upvote")
 
-            Text(score.compact)
-                .font(.subheadline.weight(.semibold).monospacedDigit())
-                .foregroundStyle(vote == .up ? Color.upvote : vote == .down ? Color.downvote : .primary)
-                .contentTransition(.numericText(value: Double(score)))
+            if app.showsScores {
+                Text(score.compact)
+                    .font(.subheadline.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(vote == .up ? Color.upvote : vote == .down ? Color.downvote : .primary)
+                    .contentTransition(.numericText(value: Double(score)))
+            }
 
             // One pill, split like Reddit's: up and score on one side, down on the other.
             Rectangle()

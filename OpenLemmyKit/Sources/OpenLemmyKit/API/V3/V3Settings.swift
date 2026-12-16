@@ -11,6 +11,14 @@ extension V3 {
         var model: Language { Language(id: id, code: code, name: name) }
     }
 
+    /// Which vote numbers the website shows (0.19.4 and later).
+    struct VoteDisplayMode: Decodable {
+        let score: Bool?
+        let upvotes: Bool?
+
+        var showsNumbers: Bool { score ?? false || upvotes ?? false }
+    }
+
     /// Only the parts of `GET site` the settings screen needs.
     struct SettingsSiteResponse: Decodable {
         struct MyUser: Decodable {
@@ -25,12 +33,15 @@ extension V3 {
                     let email_verified: Bool?
                     let send_notifications_to_email: Bool?
                     let totp_2fa_enabled: Bool?
+                    let show_avatars: Bool?
+                    let collapse_bot_comments: Bool?
                 }
                 struct Person: Decodable {
                     let bot_account: Bool?
                 }
                 let local_user: LocalUser
                 let person: Person
+                let local_user_vote_display_mode: VoteDisplayMode?
             }
             let local_user_view: LocalUserView
             let discussion_languages: [Int]?
@@ -55,7 +66,11 @@ extension V3 {
                 emailVerified: user.email_verified ?? false,
                 sendNotificationsToEmail: user.send_notifications_to_email ?? false,
                 discussionLanguages: my_user.discussion_languages ?? [],
-                twoFactorEnabled: user.totp_2fa_enabled ?? false
+                twoFactorEnabled: user.totp_2fa_enabled ?? false,
+                display: DisplayPreferences(
+                    showScores: my_user.local_user_view.local_user_vote_display_mode?.showsNumbers,
+                    showAvatars: user.show_avatars ?? true,
+                    collapseBotComments: user.collapse_bot_comments ?? false)
             )
             return AccountSettingsInfo(
                 settings: settings,
@@ -74,6 +89,12 @@ extension V3 {
         var email: String?
         var send_notifications_to_email: Bool?
         var discussion_languages: [Int]?
+        var show_avatars: Bool?
+        var collapse_bot_comments: Bool?
+        var show_scores: Bool?
+        var show_upvotes: Bool?
+        var show_downvotes: Bool?
+        var show_upvote_percentage: Bool?
 
         init(_ changes: AccountSettingsChanges) {
             show_nsfw = changes.showNSFW
@@ -85,6 +106,17 @@ extension V3 {
             email = changes.email
             send_notifications_to_email = changes.sendNotificationsToEmail
             discussion_languages = changes.discussionLanguages
+            show_avatars = changes.showAvatars
+            collapse_bot_comments = changes.collapseBotComments
+            if let show = changes.showScores {
+                // On means what a new account has: both counts, without a separate score.
+                show_upvotes = show
+                show_downvotes = show
+                if !show {
+                    show_scores = false
+                    show_upvote_percentage = false
+                }
+            }
         }
     }
 }
@@ -110,7 +142,7 @@ extension LemmyV3Client {
         guard isAuthenticated else { throw LemmyError.notLoggedIn }
         let changes = AccountSettingsChanges(from: old, to: new)
         guard !changes.isEmpty else { return }
-        // 0.19 has no comment sort, message switch or media filter in its settings.
+        // 0.19 has no comment sort, message switch, media filter or keywords in its settings.
         let _: IgnoredResponse = try await http.send(
             .put, "user/save_user_settings", body: V3.SaveAccountSettingsBody(changes))
     }

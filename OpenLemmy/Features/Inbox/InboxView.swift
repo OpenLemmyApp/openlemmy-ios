@@ -305,7 +305,7 @@ struct InboxRow: View {
         }
         return ZStack(alignment: .bottomTrailing) {
             if let creator = item.creator {
-                AvatarView(url: creator.avatarURL, name: creator.name, size: 36)
+                PersonAvatarView(person: creator, size: 36)
             } else {
                 Circle().fill(color.opacity(0.15)).frame(width: 36, height: 36)
             }
@@ -391,7 +391,7 @@ struct ConversationRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            AvatarView(url: conversation.person.avatarURL, name: conversation.person.name, size: 44)
+            PersonAvatarView(person: conversation.person, size: 44)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(conversation.person.displayName ?? conversation.person.name)

@@ -296,6 +296,8 @@ extension SearchKind {
 struct SearchPostRow: View {
     let post: Post
 
+    @Environment(AppModel.self) private var app
+
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
@@ -305,7 +307,7 @@ struct SearchPostRow: View {
             }
             Text(post.title).font(.subheadline.weight(.medium)).lineLimit(3)
             HStack(spacing: 12) {
-                Label(post.score.compact, systemImage: "arrowshape.up")
+                if app.showsScores { Label(post.score.compact, systemImage: "arrowshape.up") }
                 Label(post.commentCount.compact, systemImage: "bubble.left")
                 if post.isNSFW { Text("NSFW").foregroundStyle(.red).bold() }
             }
@@ -322,7 +324,7 @@ struct SearchPersonRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            AvatarView(url: person.avatarURL, name: person.name, size: 36)
+            PersonAvatarView(person: person, size: 36)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     Text(person.displayName ?? person.name).font(.subheadline.weight(.medium)).lineLimit(1)

@@ -1,4 +1,5 @@
 import SwiftUI
+import OpenLemmyKit
 
 /// A round avatar or community icon, with initials when there is no picture.
 struct AvatarView: View {
@@ -33,5 +34,20 @@ struct AvatarView: View {
         let palette: [Color] = [.blue, .indigo, .teal, .cyan, .mint, .purple, .orange, .pink]
         let hash = name.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF }
         return palette[hash % palette.count]
+    }
+}
+
+/// Somebody's profile picture, or their initial when the account hides profile pictures.
+/// Your own always shows.
+struct PersonAvatarView: View {
+    let person: Person
+    var size: CGFloat = 24
+
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        AvatarView(
+            url: app.display.showAvatars || app.isMe(person) ? person.avatarURL : nil,
+            name: person.name, size: size)
     }
 }

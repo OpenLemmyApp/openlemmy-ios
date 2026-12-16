@@ -414,10 +414,15 @@ final class AppModel {
         return "\(me != nil)|\(policy.accountShowsNSFW)|\(policy.feedMode)|\(feedSettingsVersion)"
     }
 
+    /// How the account wants things to look; Lemmy's defaults for guests.
+    var display: DisplayPreferences { me?.display ?? DisplayPreferences() }
+    var showsScores: Bool { display.showScores ?? true }
+
     /// Takes in settings saved on the instance, so the app follows them at once.
     func accountSettingsSaved(_ settings: AccountSettings, reloadFeeds: Bool) {
         me?.showNSFW = settings.showNSFW
         me?.blurNSFW = settings.blurNSFW
+        me?.display = settings.display
         if reloadFeeds { feedSettingsVersion += 1 }
     }
 

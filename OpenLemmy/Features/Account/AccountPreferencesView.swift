@@ -63,6 +63,7 @@ struct AccountPreferencesView: View {
                 }
                 nsfwSection(settings)
                 feedsSection(settings)
+                displaySection(settings)
                 if isV4 { messagesSection(settings) }
                 emailSection(settings)
                 accountSection()
@@ -172,10 +173,39 @@ struct AccountPreferencesView: View {
             } label: {
                 LabeledContent("Languages", value: languageSummary(settings))
             }
+            if let keywords = settings.blockedKeywords {
+                NavigationLink {
+                    BlockedKeywordsView(model: model)
+                } label: {
+                    LabeledContent("Blocked keywords", value: keywords.isEmpty ? String(localized: "None") : "\(keywords.count)")
+                }
+            }
         } header: {
             Text("Feeds")
         } footer: {
             Text("Posts in languages you didn't choose are left out of feeds. Keep “Undetermined” to see posts without a language.")
+        }
+    }
+
+    @ViewBuilder
+    private func displaySection(_ settings: AccountSettings) -> some View {
+        Section {
+            if settings.display.showScores != nil {
+                Toggle("Show vote counts", isOn: Binding(
+                    get: { model.settings?.display.showScores ?? true },
+                    set: { value in Task { await model.change(using: app) { $0.display.showScores = value } } }
+                ))
+            }
+            if let avatars = setting(\.display.showAvatars) {
+                Toggle("Show profile pictures", isOn: avatars)
+            }
+            if let collapse = setting(\.display.collapseBotComments) {
+                Toggle("Collapse comments by bots", isOn: collapse)
+            }
+        } header: {
+            Text("Display")
+        } footer: {
+            Text("Saved on your account, so these apply on the web too. You can still vote when counts are hidden. Community pictures always show. Tap a collapsed comment to open it.")
         }
     }
 
@@ -282,6 +312,65 @@ struct AccountPreferencesView: View {
         } footer: {
             Text("What Lemmy's website, and apps that follow it, open with. OpenLemmy opens on All and keeps the sort you pick in the feed.")
         }
+    }
+}
+
+/// Words that keep a post out of your feeds. Lemmy 1.0 and later.
+struct BlockedKeywordsView: View {
+    let model: AccountPreferencesModel
+
+    @Environment(AppModel.self) private var app
+    @State private var text = ""
+
+    private var keywords: [String] { model.settings?.blockedKeywords ?? [] }
+    private var cleaned: String? { BlockedKeyword.cleaned(text, existing: keywords) }
+
+    var body: some View {
+        List {
+            if let message = model.saveError {
+                Section { Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+            }
+            Section {
+                HStack {
+                    TextField("Add a keyword", text: $text)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .submitLabel(.done)
+                        .onSubmit(add)
+                    Button("Add", action: add).disabled(cleaned == nil)
+                }
+            } footer: {
+                Text("Posts with a keyword in their title, link or text are left out of feeds. 3 to 50 characters each.")
+            }
+            Section {
+                ForEach(keywords.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }, id: \.self) { keyword in
+                    HStack {
+                        // Verbatim: it is the user's own text.
+                        Text(verbatim: keyword)
+                        Spacer()
+                        Button { save(keywords.filter { $0 != keyword }) } label: {
+                            Image(systemName: "minus.circle.fill").foregroundStyle(.red)
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel("Remove \(keyword)")
+                    }
+                }
+            }
+        }
+        // Each save sends the whole list, so they go one after another.
+        .disabled(model.savingCount > 0)
+        .navigationTitle("Blocked keywords")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func add() {
+        guard let cleaned else { return }
+        text = ""
+        save(keywords + [cleaned])
+    }
+
+    private func save(_ list: [String]) {
+        Task { await model.change(using: app, reloadFeeds: true) { $0.blockedKeywords = list } }
     }
 }
 

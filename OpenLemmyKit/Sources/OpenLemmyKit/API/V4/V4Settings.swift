@@ -12,6 +12,10 @@ extension V4 {
         var model: Language { Language(id: id, code: code, name: name) }
     }
 
+    static func showsNumbers(score: Bool?, upvotes: Bool?) -> Bool? {
+        score == nil && upvotes == nil ? nil : score ?? false || upvotes ?? false
+    }
+
     struct SettingsAccountResponse: Decodable {
         struct LocalUserView: Decodable {
             struct LocalUser: Decodable {
@@ -28,6 +32,10 @@ extension V4 {
                 let totp_2fa_enabled: Bool?
                 let private_messages_enabled: Bool?
                 let hide_posts_with_media: Bool?
+                let show_avatars: Bool?
+                let collapse_bot_comments: Bool?
+                let show_score: Bool?
+                let show_upvotes: Bool?
             }
             struct Person: Decodable {
                 let bot_account: Bool?
@@ -37,6 +45,7 @@ extension V4 {
         }
         let local_user_view: LocalUserView
         let discussion_languages: [Int]?
+        let keyword_blocks: [String]?
 
         var model: AccountSettings {
             let user = local_user_view.local_user
@@ -54,7 +63,12 @@ extension V4 {
                 twoFactorEnabled: user.totp_2fa_enabled ?? false,
                 defaultCommentSort: CommentSort(lemmy: user.default_comment_sort_type),
                 privateMessagesEnabled: user.private_messages_enabled ?? true,
-                hidePostsWithMedia: user.hide_posts_with_media ?? false
+                hidePostsWithMedia: user.hide_posts_with_media ?? false,
+                display: DisplayPreferences(
+                    showScores: V4.showsNumbers(score: user.show_score, upvotes: user.show_upvotes),
+                    showAvatars: user.show_avatars ?? true,
+                    collapseBotComments: user.collapse_bot_comments ?? false),
+                blockedKeywords: keyword_blocks ?? []
             )
         }
     }
@@ -79,6 +93,13 @@ extension V4 {
         var discussion_languages: [Int]?
         var private_messages_enabled: Bool?
         var hide_posts_with_media: Bool?
+        var show_avatars: Bool?
+        var collapse_bot_comments: Bool?
+        var show_score: Bool?
+        var show_upvotes: Bool?
+        var show_downvotes: String?
+        var show_upvote_percentage: Bool?
+        var blocking_keywords: [String]?
 
         init(_ changes: AccountSettingsChanges) {
             show_nsfw = changes.showNSFW
@@ -96,6 +117,17 @@ extension V4 {
             discussion_languages = changes.discussionLanguages
             private_messages_enabled = changes.privateMessagesEnabled
             hide_posts_with_media = changes.hidePostsWithMedia
+            show_avatars = changes.showAvatars
+            collapse_bot_comments = changes.collapseBotComments
+            if let show = changes.showScores {
+                show_upvotes = show
+                show_downvotes = show ? "show" : "hide"
+                if !show {
+                    show_score = false
+                    show_upvote_percentage = false
+                }
+            }
+            blocking_keywords = changes.blockedKeywords
         }
     }
 }

@@ -29,6 +29,22 @@ final class PostDetailModel {
         await load(using: client)
     }
 
+    /// Set before loading, from the account's settings.
+    var collapsesBots = false
+    /// Bot comments that were collapsed once; opening one keeps it open.
+    private var seenBotComments: Set<Int> = []
+
+    private func rebuildTree() {
+        if collapsesBots {
+            // What you opened this thread for stays readable, with everything above it.
+            let kept = Set(focus?.path ?? [])
+            for comment in collection.comments where comment.creator.isBot && !kept.contains(comment.id) {
+                if seenBotComments.insert(comment.id).inserted { collapsed.insert(comment.id) }
+            }
+        }
+        tree = collection.tree
+    }
+
     var visibleComments: [CommentNode] {
         CommentTree.flatten(tree, collapsed: collapsed)
     }
@@ -54,7 +70,7 @@ final class PostDetailModel {
                 post = try await fresh
                 collection = CommentCollection(try await comments)
             }
-            tree = collection.tree
+            rebuildTree()
         } catch {
             self.error = error.localizedDescription
         }
@@ -123,7 +139,7 @@ final class PostDetailModel {
             collection.merge(replies)
             if collection.comments.count == before { exhausted.insert(comment.id) }
             collapsed.remove(comment.id)
-            tree = collection.tree
+            rebuildTree()
         } catch {
             self.error = error.localizedDescription
         }
@@ -131,15 +147,16 @@ final class PostDetailModel {
 
     func update(_ comment: Comment) {
         collection.replace(comment)
-        tree = collection.tree
+        rebuildTree()
     }
 
     /// Shows a comment the user just posted, with its parent thread expanded.
     func add(_ comment: Comment) {
         collection.insertNew(comment)
+        seenBotComments.insert(comment.id)
         comment.path.dropLast().forEach { collapsed.remove($0) }
         post.commentCount += 1
-        tree = collection.tree
+        rebuildTree()
     }
 
     /// Comments being deleted (erasing takes two requests, so it can take a moment).
@@ -194,6 +211,11 @@ struct PostDetailView: View {
     init(post: Post, focus: Comment? = nil, onChange: @escaping (Post) -> Void) {
         self.onChange = onChange
         _model = State(initialValue: PostDetailModel(post: post, focus: focus))
+    }
+
+    private func load() async {
+        model.collapsesBots = app.display.collapseBotComments
+        await model.load(using: app.client)
     }
 
     var body: some View {
@@ -333,8 +355,8 @@ struct PostDetailView: View {
                 }
             }
         }
-        .refreshable { await model.load(using: app.client) }
-        .task(id: model.sort) { await model.load(using: app.client) }
+        .refreshable { await load() }
+        .task(id: model.sort) { await load() }
         .onChange(of: model.post) { _, post in onChange(post) }
         // Changes made from the post's "…" menu (hide, mark read) arrive through Home.
         .onChange(of: home.updatedPost) { _, post in
@@ -437,18 +459,30 @@ struct CommentRow: View {
                     if comment.creator.isAdmin {
                         Image(systemName: "checkmark.seal.fill").font(.caption2).foregroundStyle(.red)
                     }
+                    if comment.creator.isBot {
+                        Image(systemName: "cpu").font(.caption2).foregroundStyle(.secondary)
+                            .accessibilityLabel("Bot")
+                    }
                     Text("· \(comment.published.shortAge)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer()
                     if isCollapsed {
-                        Text("+\(node.descendantCount)")
-                            .font(.caption.bold())
-                            .foregroundStyle(.secondary)
+                        Group {
+                            if node.descendantCount > 0 {
+                                Text("+\(node.descendantCount)")
+                            } else {
+                                Image(systemName: "chevron.down").accessibilityLabel("Collapsed")
+                            }
+                        }
+                        .font(.caption.bold())
+                        .foregroundStyle(.secondary)
                     }
-                    Text(comment.score.compact)
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(comment.myVote == .up ? Color.upvote : comment.myVote == .down ? Color.downvote : .secondary)
+                    if app.showsScores {
+                        Text(comment.score.compact)
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(comment.myVote == .up ? Color.upvote : comment.myVote == .down ? Color.downvote : .secondary)
+                    }
                 }
 
                 if !isCollapsed {

@@ -303,6 +303,10 @@ enum V4 {
                 let show_nsfw: Bool?
                 let blur_nsfw: Bool?
                 let admin: Bool?
+                let show_avatars: Bool?
+                let collapse_bot_comments: Bool?
+                let show_score: Bool?
+                let show_upvotes: Bool?
             }
             let person: Person
             let local_user: LocalUser?
@@ -350,7 +354,12 @@ enum V4 {
                 moderates: (moderates ?? []).compactMap { $0.community?.model },
                 blockedCommunities: (community_blocks ?? []).map(\.model),
                 blockedPeople: (person_blocks ?? []).map(\.model),
-                blockedInstances: blockedInstances
+                blockedInstances: blockedInstances,
+                display: DisplayPreferences(
+                    showScores: V4.showsNumbers(
+                        score: local_user_view.local_user?.show_score, upvotes: local_user_view.local_user?.show_upvotes),
+                    showAvatars: local_user_view.local_user?.show_avatars ?? true,
+                    collapseBotComments: local_user_view.local_user?.collapse_bot_comments ?? false)
             )
         }
     }

@@ -125,13 +125,15 @@ struct ProfileHeader: View {
     let onEdit: () -> Void
     let onSelectTab: (ProfileModel.Tab) -> Void
 
+    @Environment(AppModel.self) private var app
+
     private var person: Person? { profile?.person ?? fallback }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             banner
             VStack(alignment: .leading, spacing: 12) {
-                AvatarView(url: person?.avatarURL, name: person?.name ?? "?", size: 88)
+                AvatarView(url: isMe || app.display.showAvatars ? person?.avatarURL : nil, name: person?.name ?? "?", size: 88)
                     .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 4))
                     .padding(.top, -56)
 
@@ -243,6 +245,8 @@ struct ProfileTabBar: View {
 struct ProfileCommentRow: View {
     let comment: Comment
 
+    @Environment(AppModel.self) private var app
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let context = comment.context {
@@ -267,7 +271,7 @@ struct ProfileCommentRow: View {
             }
             .lineLimit(8)
             HStack(spacing: 12) {
-                Label(comment.score.compact, systemImage: "arrowshape.up")
+                if app.showsScores { Label(comment.score.compact, systemImage: "arrowshape.up") }
                 Text(comment.published.shortAge)
             }
             .font(.caption)

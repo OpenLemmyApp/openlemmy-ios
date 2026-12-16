@@ -270,9 +270,12 @@ enum V3 {
                     let show_nsfw: Bool?
                     let blur_nsfw: Bool?
                     let admin: Bool?
+                    let show_avatars: Bool?
+                    let collapse_bot_comments: Bool?
                 }
                 let person: Person
                 let local_user: LocalUser?
+                let local_user_vote_display_mode: VoteDisplayMode?
             }
             struct CommunityRef: Decodable { let community: Community? }
             struct PersonBlock: Decodable { let target: Person? }
@@ -302,7 +305,11 @@ enum V3 {
                     blockedPeople: (person_blocks ?? []).compactMap { $0.target?.model },
                     blockedInstances: (instance_blocks ?? []).compactMap {
                         $0.instance.map { BlockedInstance(id: $0.id, host: $0.domain, on: .v3) }
-                    }
+                    },
+                    display: DisplayPreferences(
+                        showScores: local_user_view.local_user_vote_display_mode?.showsNumbers,
+                        showAvatars: local_user_view.local_user?.show_avatars ?? true,
+                        collapseBotComments: local_user_view.local_user?.collapse_bot_comments ?? false)
                 )
             }
         }

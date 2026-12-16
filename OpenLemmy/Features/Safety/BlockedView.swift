@@ -33,7 +33,7 @@ struct BlockedView: View {
                 }
                 ForEach(people) { person in
                     HStack(spacing: 12) {
-                        AvatarView(url: person.avatarURL, name: person.name, size: 32)
+                        PersonAvatarView(person: person, size: 32)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(person.displayName ?? person.name).lineLimit(1)
                             Text("u/\(person.fullName)").font(.caption).foregroundStyle(.secondary).lineLimit(1)

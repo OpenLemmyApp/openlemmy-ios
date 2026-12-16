@@ -519,7 +519,7 @@ struct CommunityAbout: View {
                     ForEach(details.moderators) { moderator in
                         NavigationLink(value: HomeRoute.person(moderator)) {
                             HStack(spacing: 10) {
-                                AvatarView(url: moderator.avatarURL, name: moderator.name, size: 32)
+                                PersonAvatarView(person: moderator, size: 32)
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(moderator.shownName).font(.subheadline.weight(.medium))
                                     Text(verbatim: "u/\(moderator.fullName)")

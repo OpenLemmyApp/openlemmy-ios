@@ -18,6 +18,37 @@ public struct Language: Identifiable, Hashable, Sendable {
     }
 }
 
+/// How the account wants posts and comments to look. Comes with `MyUser` too, so the app can
+/// follow it without opening the settings.
+public struct DisplayPreferences: Hashable, Sendable {
+    /// Vote numbers. Lemmy has separate switches for the score, upvotes, downvotes and the
+    /// percentage; this is on when any number the app can show is. `nil` before 0.19.4.
+    public var showScores: Bool?
+    /// Other people's profile pictures.
+    public var showAvatars: Bool
+    /// Comments by bots start collapsed.
+    public var collapseBotComments: Bool
+
+    public init(showScores: Bool? = nil, showAvatars: Bool = true, collapseBotComments: Bool = false) {
+        self.showScores = showScores
+        self.showAvatars = showAvatars
+        self.collapseBotComments = collapseBotComments
+    }
+}
+
+/// What Lemmy accepts as a blocked keyword.
+public enum BlockedKeyword {
+    public static let length = 3...50
+
+    /// The keyword as it would be saved, or nil when it is too short, too long or already there.
+    public static func cleaned(_ text: String, existing: [String]) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard length.contains(trimmed.count),
+              !existing.contains(where: { $0.caseInsensitiveCompare(trimmed) == .orderedSame }) else { return nil }
+        return trimmed
+    }
+}
+
 /// The signed-in user's settings that live on the instance, so they apply on the web and
 /// in other apps too. Only what the app shows or what changes what the server sends.
 public struct AccountSettings: Hashable, Sendable {
@@ -38,6 +69,7 @@ public struct AccountSettings: Hashable, Sendable {
     public var discussionLanguages: [Int]
     /// Read only here: two-factor sign-in is turned on elsewhere.
     public var twoFactorEnabled: Bool
+    public var display: DisplayPreferences
 
     // Lemmy 1.0 and later; `nil` on 0.19.
 
@@ -46,6 +78,8 @@ public struct AccountSettings: Hashable, Sendable {
     public var privateMessagesEnabled: Bool?
     /// Leaves posts with images or video out of feeds.
     public var hidePostsWithMedia: Bool?
+    /// Posts with one of these in the title, link or text are left out of feeds.
+    public var blockedKeywords: [String]?
 
     public init(
         showNSFW: Bool = false, blurNSFW: Bool = true, showBotAccounts: Bool = true,
@@ -53,7 +87,8 @@ public struct AccountSettings: Hashable, Sendable {
         email: String = "", emailVerified: Bool = false, sendNotificationsToEmail: Bool = false,
         discussionLanguages: [Int] = [], twoFactorEnabled: Bool = false,
         defaultCommentSort: CommentSort? = nil, privateMessagesEnabled: Bool? = nil,
-        hidePostsWithMedia: Bool? = nil
+        hidePostsWithMedia: Bool? = nil, display: DisplayPreferences = DisplayPreferences(),
+        blockedKeywords: [String]? = nil
     ) {
         self.showNSFW = showNSFW
         self.blurNSFW = blurNSFW
@@ -69,6 +104,8 @@ public struct AccountSettings: Hashable, Sendable {
         self.defaultCommentSort = defaultCommentSort
         self.privateMessagesEnabled = privateMessagesEnabled
         self.hidePostsWithMedia = hidePostsWithMedia
+        self.display = display
+        self.blockedKeywords = blockedKeywords
     }
 }
 
@@ -99,6 +136,11 @@ struct AccountSettingsChanges: Equatable {
     var defaultCommentSort: CommentSort?
     var privateMessagesEnabled: Bool?
     var hidePostsWithMedia: Bool?
+    var showScores: Bool?
+    var showAvatars: Bool?
+    var collapseBotComments: Bool?
+    /// The whole list: Lemmy replaces the old one with it.
+    var blockedKeywords: [String]?
 
     init(from old: AccountSettings, to new: AccountSettings) {
         func changed<T: Equatable>(_ path: KeyPath<AccountSettings, T>) -> T? {
@@ -118,6 +160,10 @@ struct AccountSettingsChanges: Equatable {
         defaultCommentSort = changed(\.defaultCommentSort) ?? nil
         privateMessagesEnabled = changed(\.privateMessagesEnabled) ?? nil
         hidePostsWithMedia = changed(\.hidePostsWithMedia) ?? nil
+        showScores = changed(\.display.showScores) ?? nil
+        showAvatars = changed(\.display.showAvatars)
+        collapseBotComments = changed(\.display.collapseBotComments)
+        blockedKeywords = changed(\.blockedKeywords) ?? nil
     }
 
     var isEmpty: Bool {
