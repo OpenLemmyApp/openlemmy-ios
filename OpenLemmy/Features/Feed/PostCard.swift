@@ -23,7 +23,7 @@ struct PostCard: View {
                 PostTagList(tags: post.tags)
             }
 
-            if post.needsNSFWGuard || post.isFeaturedInCommunity || post.isLocked {
+            if post.needsNSFWGuard || post.isFeaturedInCommunity || post.isLocked || post.isRemoved {
                 PostFlags(post: post)
             }
 
@@ -118,6 +118,9 @@ private struct PostFlags: View {
 
     var body: some View {
         HStack(spacing: 6) {
+            if post.isRemoved {
+                tag("Removed", color: .red)
+            }
             if post.needsNSFWGuard {
                 tag("NSFW", color: .red)
             }

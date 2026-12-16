@@ -56,6 +56,8 @@ struct CommunityView: View {
         .refreshable { await model.load(using: app.client) }
         .task { await model.loadIfNeeded(using: app.client) }
         .onChange(of: home.updatedPost) { _, post in if let post { model.feed.replace(post) } }
+        .onChange(of: home.updatedBan) { _, ban in if let ban { model.feed.apply(ban) } }
+        .onChange(of: home.communityChanges) { Task { await model.loadDetails(using: app.client) } }
         .sheet(isPresented: $isComposing) {
             PostComposer(community: shown) { _ in Task { await model.feed.reload(using: app.client) } }
         }
@@ -121,6 +123,9 @@ struct CommunityView: View {
             Button("Join community", systemImage: "plus.circle") { toggleFollow() }
         }
 
+        if app.canModerate(shown) {
+            Button("Moderator tools", systemImage: "shield") { openRoute(.manageCommunity(shown)) }
+        }
         Button("About this community", systemImage: "info.circle") {
             withAnimation(.snappy) { model.tab = .about }
         }
@@ -354,6 +359,11 @@ final class CommunityPageModel {
             self.error = error.localizedDescription
         }
         await posts
+    }
+
+    /// Only the details; a failure keeps what is shown.
+    func loadDetails(using client: (any LemmyClient)?) async {
+        if let fresh = try? await client?.community(id: communityID) { details = fresh }
     }
 
     func setNotifications(_ mode: CommunityNotifications, community: Community, app: AppModel) async throws {

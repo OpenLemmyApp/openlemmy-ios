@@ -31,6 +31,8 @@ public struct Person: Identifiable, Hashable, Sendable {
     public var instanceID: Int?
     /// Your private note about this person (Lemmy 1.0 and later).
     public var note: String?
+    /// Banned from the community of the post or comment this came with.
+    public var isBannedFromCommunity = false
 
     public init(
         id: Int, name: String, displayName: String? = nil, avatarURL: URL? = nil,

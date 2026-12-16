@@ -150,6 +150,25 @@ final class PostDetailModel {
         rebuildTree()
     }
 
+    func apply(_ ban: CommunityBan) {
+        guard post.community.id == ban.communityID else { return }
+        if post.creator.id == ban.personID { post.creator.isBannedFromCommunity = ban.isBanned }
+        for var comment in collection.comments where comment.creator.id == ban.personID {
+            comment.creator.isBannedFromCommunity = ban.isBanned
+            collection.replace(comment)
+        }
+        rebuildTree()
+    }
+
+    func distinguish(_ comment: Comment, using client: (any LemmyClient)?) async {
+        guard let client else { return }
+        do {
+            update(try await client.distinguish(commentID: comment.id, !comment.isDistinguished))
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
     /// Shows a comment the user just posted, with its parent thread expanded.
     func add(_ comment: Comment) {
         collection.insertNew(comment)
@@ -281,6 +300,7 @@ struct PostDetailView: View {
                     canLoadReplies: !model.exhausted.contains(node.id),
                     isMine: isMine(node.comment.creator),
                     canReply: !model.post.isLocked,
+                    moderates: app.canModerate(model.post.community) ? model.post.community : nil,
                     isDeleting: model.deleting.contains(node.id),
                     onReply: { if app.requireSignIn() { composer = .replyToComment(node.comment) } },
                     onEdit: { composer = .edit(node.comment) },
@@ -292,6 +312,7 @@ struct PostDetailView: View {
                             Task { await model.vote(comment: node.comment, vote, using: app.client) }
                         }
                     },
+                    onDistinguish: { Task { await model.distinguish(node.comment, using: app.client) } },
                     onLoadReplies: { Task { await model.loadReplies(to: node.comment, using: app.client) } }
                 )
                 .contentShape(Rectangle())
@@ -362,6 +383,8 @@ struct PostDetailView: View {
         .onChange(of: home.updatedPost) { _, post in
             if let post, post.id == model.post.id, post != model.post { model.post = post }
         }
+        .onChange(of: home.updatedComment) { _, comment in if let comment { model.update(comment) } }
+        .onChange(of: home.updatedBan) { _, ban in if let ban { model.apply(ban) } }
         .alert(
             "Something went wrong",
             isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.clearError() } }),
@@ -417,6 +440,8 @@ struct CommentRow: View {
     let canLoadReplies: Bool
     let isMine: Bool
     let canReply: Bool
+    /// The community, when you moderate it.
+    var moderates: Community? = nil
     /// True while the delete (or erase) request is on its way.
     var isDeleting = false
     let onReply: () -> Void
@@ -424,6 +449,8 @@ struct CommentRow: View {
     /// Called once the person confirms, with whether to erase the text too.
     let onDelete: (_ erase: Bool) -> Void
     let onVote: (Vote) -> Void
+    /// Marks or unmarks your own comment as written as a moderator.
+    var onDistinguish: () -> Void = {}
     let onLoadReplies: () -> Void
 
     // The row asks, not the list: on iOS 26 the question opens beside the view that asks.
@@ -489,7 +516,13 @@ struct CommentRow: View {
                 if !isCollapsed {
                     Group {
                         if comment.isRemoved {
-                            Text("Removed by a moderator").italic()
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Removed by a moderator").italic()
+                                // The instance still sends the text to moderators.
+                                if moderates != nil, !comment.content.isEmpty {
+                                    MarkdownView(comment.content, font: .subheadline)
+                                }
+                            }
                         } else if comment.isDeleted {
                             Text("Deleted by its author").italic()
                         } else if app.isHidden(comment.creator) {
@@ -557,6 +590,22 @@ struct CommentRow: View {
                     Divider()
                     Button("Edit", systemImage: "pencil", action: onEdit)
                     Button("Delete", systemImage: "trash", role: .destructive) { isConfirmingDelete = true }
+                }
+                if let moderates, let presentRowSheet {
+                    Divider()
+                    if isMine && !comment.isDeleted && !comment.isRemoved {
+                        Button(comment.isDistinguished ? "Unmark as moderator" : "Mark as moderator",
+                               systemImage: comment.isDistinguished ? "shield.slash" : "shield", action: onDistinguish)
+                    }
+                    // Your own comments you delete instead.
+                    if !comment.isDeleted, !isMine || comment.isRemoved {
+                        Button(comment.isRemoved ? "Restore…" : "Remove…",
+                               systemImage: comment.isRemoved ? "arrow.uturn.backward" : "xmark.bin",
+                               role: comment.isRemoved ? nil : .destructive) { presentRowSheet(.remove(.comment(comment))) }
+                    }
+                    if !isMine {
+                        BanButton(person: comment.creator, community: moderates) { presentRowSheet(.ban($0)) }
+                    }
                 }
                 if !isMine && !comment.isDeleted && !comment.isRemoved {
                     Divider()

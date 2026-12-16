@@ -23,6 +23,11 @@ public enum LemmyError: Error, Sendable, Equatable {
         return nil
     }
 
+    /// True when a community with the wanted name exists.
+    public var isAlreadyTaken: Bool {
+        code == "already_exists" || code == "community_already_exists"
+    }
+
     /// True when the server wants a two-factor code before it lets the user in.
     public var needsTOTP: Bool {
         code == "missing_totp_token" || code == "incorrect_totp_token"
@@ -119,6 +124,22 @@ extension LemmyError: LocalizedError {
             String(localized: "Too many requests. Wait a moment and try again.")
         case "block_keyword_too_short", "block_keyword_too_long":
             String(localized: "A blocked keyword must be 3 to 50 characters.")
+        case "not_a_moderator", "not_a_mod_or_admin":
+            String(localized: "Only moderators of this community can do this.")
+        case "not_higher_mod":
+            String(localized: "This person moderates here too, and has been a moderator longer than you. Only those above them can do this.")
+        case "not_top_mod", "not_an_admin":
+            String(localized: "Only the community's top moderator or an admin can do this.")
+        case "cannot_leave_mod":
+            String(localized: "You are the only moderator. Add somebody else first.")
+        case "community_user_already_banned":
+            String(localized: "This person is already banned here.")
+        case "community_moderator_already_exists":
+            String(localized: "This person already moderates the community.")
+        case "only_admins_can_create_communities":
+            String(localized: "On this instance only admins can make communities.")
+        case "community_already_exists":
+            String(localized: "There is already a community with this name here.")
         case "too_many_invites":
             String(localized: "You have as many invites as this instance allows. Delete one first; expired ones count too.")
         case "settings_backup_limit":

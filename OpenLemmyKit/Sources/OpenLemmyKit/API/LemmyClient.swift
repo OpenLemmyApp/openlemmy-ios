@@ -142,6 +142,32 @@ public protocol LemmyClient: Sendable {
     func createInvite(maxUses: Int?, expires: Date?) async throws -> Invite
     func revokeInvite(_ token: String) async throws
 
+    // Moderating. The instance refuses these unless you moderate the community or are an admin.
+    /// The reason is public: it goes into the moderation log.
+    func remove(postID: Int, _ removed: Bool, reason: String) async throws -> Post
+    func remove(commentID: Int, _ removed: Bool, reason: String) async throws -> Comment
+    func lock(postID: Int, _ locked: Bool) async throws -> Post
+    func pin(postID: Int, _ pinned: Bool, in place: PinPlace) async throws -> Post
+    /// Marks your own comment as written as a moderator.
+    func distinguish(commentID: Int, _ distinguished: Bool) async throws -> Comment
+    func setBan(_ ban: CommunityBan) async throws
+    /// Returns the moderators as they are now, the highest first.
+    func setModerator(personID: Int, communityID: Int, _ added: Bool) async throws -> [Person]
+    /// Makes another moderator the highest one. Only the highest one (or an admin) can.
+    func transferCommunity(id: Int, to personID: Int) async throws
+    /// Reports from every community you moderate, or from one.
+    func reports(communityID: Int?, unresolvedOnly: Bool, cursor: String?) async throws -> Page<Report>
+    /// Reports waiting for you.
+    func reportCount() async throws -> Int
+    func resolve(_ report: Report, _ resolved: Bool) async throws
+    func createCommunity(_ draft: CommunityDraft) async throws -> Community
+    /// Saves what differs between `old` and `new`, and nothing else.
+    func editCommunity(id: Int, _ new: CommunityDraft, from old: CommunityDraft) async throws
+    func deleteCommunity(id: Int, _ deleted: Bool) async throws
+    func setCommunityImage(
+        _ kind: CommunityImageKind, communityID: Int, data: Data, filename: String, mimeType: String) async throws
+    func removeCommunityImage(_ kind: CommunityImageKind, communityID: Int) async throws
+
     // Inbox
     /// Replies, mentions and private messages, newest first.
     func inbox(_ filter: InboxFilter, unreadOnly: Bool, cursor: String?) async throws -> Page<InboxItem>

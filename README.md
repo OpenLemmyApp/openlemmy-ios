@@ -22,6 +22,7 @@ Early development (v0.1). Working today:
 - Backup: save settings, follows, saved items and blocks to a file, and restore all or some of it on any account
 - Display settings from your account: hide vote counts or profile pictures, collapse comments by bots; blocked keywords on Lemmy 1.0
 - On Lemmy 1.0: private notes about people, notification settings per post and community, invite links
+- Moderating: a report queue, removing and restoring with a reason, locking, pinning, community bans with a length, marking your comments as a moderator's; make, edit, delete and hand over communities, and manage their moderators
 - Account deletion (App Store requirement)
 - Home / Inbox / You tabs; menu, search bar and "+" on top; a side menu with feeds and your communities
 - Search for posts and communities

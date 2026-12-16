@@ -41,6 +41,8 @@ enum V3 {
         let local: Bool?
         let published: Date?
         let posting_restricted_to_mods: Bool?
+        let deleted: Bool?
+        let removed: Bool?
         let instance_id: Int?
 
         func model(subscribers: Int? = nil) -> OpenLemmyKit.Community {
@@ -100,12 +102,14 @@ enum V3 {
         let my_vote: Int?
         let creator_is_admin: Bool?
         let creator_is_moderator: Bool?
+        let creator_banned_from_community: Bool?
         let unread_comments: Int?
 
         var model: OpenLemmyKit.Post {
             var creator = creator.model
             creator.isAdmin = creator_is_admin ?? false
             creator.isModerator = creator_is_moderator ?? false
+            creator.isBannedFromCommunity = creator_banned_from_community ?? false
             let size = image_details.flatMap { details -> ImageSize? in
                 guard let w = details.width, let h = details.height, w > 0, h > 0 else { return nil }
                 return ImageSize(width: w, height: h)
@@ -174,11 +178,13 @@ enum V3 {
         let my_vote: Int?
         let creator_is_admin: Bool?
         let creator_is_moderator: Bool?
+        let creator_banned_from_community: Bool?
 
         var model: OpenLemmyKit.Comment {
             var creator = creator.model
             creator.isAdmin = creator_is_admin ?? false
             creator.isModerator = creator_is_moderator ?? false
+            creator.isBannedFromCommunity = creator_banned_from_community ?? false
             return .init(
                 id: comment.id, postID: comment.post_id, content: comment.content,
                 path: OpenLemmyKit.Comment.parsePath(comment.path), published: comment.published,
@@ -428,7 +434,12 @@ enum V3 {
                 subscription: SubscriptionState(v3: view.subscribed) ?? .notSubscribed,
                 isBlocked: view.blocked ?? false,
                 isBanned: view.banned_from_community ?? false,
-                postingRestrictedToMods: view.community.posting_restricted_to_mods ?? false
+                postingRestrictedToMods: view.community.posting_restricted_to_mods ?? false,
+                isDeleted: view.community.deleted ?? false, isRemoved: view.community.removed ?? false,
+                draft: CommunityDraft(
+                    name: view.community.name, title: view.community.title ?? "",
+                    sidebar: view.community.description ?? "", isNSFW: view.community.nsfw ?? false,
+                    postingRestrictedToMods: view.community.posting_restricted_to_mods ?? false)
             )
         }
     }

@@ -167,5 +167,12 @@ final class FeedModel {
         }
     }
 
+    /// Marks or unmarks somebody as banned on the posts shown.
+    func apply(_ ban: CommunityBan) {
+        for index in posts.indices where posts[index].community.id == ban.communityID && posts[index].creator.id == ban.personID {
+            posts[index].creator.isBannedFromCommunity = ban.isBanned
+        }
+    }
+
     func clearError() { error = nil }
 }

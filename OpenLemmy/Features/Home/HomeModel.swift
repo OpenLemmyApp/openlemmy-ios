@@ -26,6 +26,10 @@ enum HomeRoute: Hashable {
     case instances
     /// The moderation log, of one community or the whole instance.
     case modlog(Community?)
+    /// What people reported, in one community or all you moderate.
+    case reports(Community?)
+    case manageCommunity(Community)
+    case moderators(Community)
 }
 
 /// State shared by the Home tab, the side menu and the tab bar.
@@ -66,6 +70,19 @@ final class HomeModel {
         feed.replace(post)
         updatedPost = post
     }
+
+    /// The last comment a moderator changed, and the last ban, for the pages showing them.
+    private(set) var updatedComment: Comment?
+    private(set) var updatedBan: CommunityBan?
+    /// Goes up when a community's details change, so its page reads them again.
+    private(set) var communityChanges = 0
+
+    func commentChanged(_ comment: Comment) { updatedComment = comment }
+    func banChanged(_ ban: CommunityBan) {
+        feed.apply(ban)
+        updatedBan = ban
+    }
+    func communityChanged() { communityChanges += 1 }
 
     /// Opens a route on Home from anywhere, for example from the side menu.
     func open(_ route: HomeRoute) {

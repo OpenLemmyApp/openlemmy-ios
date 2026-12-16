@@ -7,6 +7,7 @@ struct SideMenu: View {
     @Environment(HomeModel.self) private var home
     @State private var isPickingRandom = false
     @State private var randomError: String?
+    @State private var isCreatingCommunity = false
 
     private var isSignedIn: Bool { app.activeAccount?.isGuest == false }
 
@@ -37,8 +38,23 @@ struct SideMenu: View {
                     }
                 }
 
-                if let me = app.me, !me.moderates.isEmpty {
+                if let me = app.me, app.isModerator {
                     section("Moderating") {
+                        menuRow {
+                            home.open(.reports(nil))
+                        } label: {
+                            Label("Reports", systemImage: "flag")
+                            Spacer()
+                            if app.reportCount > 0 {
+                                Text(app.reportCount.compact)
+                                    .font(.caption.bold())
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 2)
+                                    .foregroundStyle(.white)
+                                    .background(.red, in: Capsule())
+                                    .accessibilityLabel("\(app.reportCount) waiting")
+                            }
+                        }
                         ForEach(sorted(me.moderates)) { communityRow($0) }
                     }
                 }
@@ -89,6 +105,14 @@ struct SideMenu: View {
                 }
 
                 section("Your communities") {
+                    if isSignedIn {
+                        menuRow {
+                            isCreatingCommunity = true
+                        } label: {
+                            Label("New community", systemImage: "plus")
+                            Spacer()
+                        }
+                    }
                     if let me = app.me, !me.follows.isEmpty {
                         ForEach(sorted(me.follows)) { communityRow($0) }
                     } else if isSignedIn {
@@ -107,6 +131,15 @@ struct SideMenu: View {
             .padding(.vertical, 16)
         }
         .scrollIndicators(.hidden)
+        .task(id: app.sessionID) { await app.refreshReportCount() }
+        .sheet(isPresented: $isCreatingCommunity) {
+            CommunityEditor { community in
+                guard let community else { return }
+                home.open(.community(community))
+                // Lemmy makes you its moderator and member.
+                Task { await app.refreshSession() }
+            }
+        }
         .alert("Couldn't pick a community", isPresented: Binding(get: { randomError != nil }, set: { if !$0 { randomError = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {

@@ -92,6 +92,12 @@ private struct HomeRouteView: View {
             KnownInstancesView()
         case let .modlog(community):
             ModlogView(community: community)
+        case let .reports(community):
+            ReportsView(community: community)
+        case let .manageCommunity(community):
+            ManageCommunityView(community: community)
+        case let .moderators(community):
+            ModeratorsView(community: community)
         }
     }
 }

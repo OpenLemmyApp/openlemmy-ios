@@ -17,6 +17,8 @@ struct PostMenu: View {
     @State private var isDeleting = false
     @AppStorage(DeleteChoices.alwaysEraseKey) private var alwaysErase = false
     @State private var reporting: ReportTarget?
+    @State private var removing: RemovalTarget?
+    @State private var banning: BanTarget?
     @State private var blocking: BlockTarget?
     @State private var error: String?
 
@@ -73,6 +75,10 @@ struct PostMenu: View {
                 Button("Edit post", systemImage: "pencil") { show(.editPost(post)) }
                 Button("Delete post", systemImage: "trash", role: .destructive) { isConfirmingDelete = true }
             }
+            if app.canModerate(post.community) {
+                Divider()
+                moderatorMenu
+            }
             if !isMine {
                 Divider()
                 Button("Report", systemImage: "flag", role: .destructive) {
@@ -118,11 +124,44 @@ struct PostMenu: View {
             PostComposer(editing: post) { saved in home.postChanged(saved) }
         }
         .sheet(item: $reporting) { ReportSheet(target: $0) }
+        .sheet(item: $removing) { RemoveSheet(target: $0) }
+        .sheet(item: $banning) { BanSheet(target: $0) }
         .blockConfirmation($blocking, app: app) { error = $0 }
         .alert("Something went wrong", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK") { error = nil }
         } message: {
             Text(error ?? "")
+        }
+    }
+
+    private var moderatorMenu: some View {
+        Menu {
+            if !post.isDeleted {
+                Button(post.isLocked ? "Unlock comments" : "Lock comments", systemImage: post.isLocked ? "lock.open" : "lock") {
+                    update { try await $0.lock(postID: post.id, !post.isLocked) }
+                }
+                Button(post.isFeaturedInCommunity ? "Unpin from community" : "Pin in community",
+                       systemImage: post.isFeaturedInCommunity ? "pin.slash" : "pin") {
+                    update { try await $0.pin(postID: post.id, !post.isFeaturedInCommunity, in: .community) }
+                }
+                if app.me?.isAdmin == true {
+                    Button(post.isFeaturedOnInstance ? "Unpin from front page" : "Pin on front page",
+                           systemImage: post.isFeaturedOnInstance ? "pin.slash" : "pin.circle") {
+                        update { try await $0.pin(postID: post.id, !post.isFeaturedOnInstance, in: .instance) }
+                    }
+                }
+            }
+            // Your own posts you delete instead.
+            if !isMine || post.isRemoved {
+                Button(post.isRemoved ? "Restore post…" : "Remove post…",
+                       systemImage: post.isRemoved ? "arrow.uturn.backward" : "trash",
+                       role: post.isRemoved ? nil : .destructive) { show(.remove(.post(post))) }
+            }
+            if !isMine {
+                BanButton(person: post.creator, community: post.community) { show(.ban($0)) }
+            }
+        } label: {
+            Label("Moderate", systemImage: "shield")
         }
     }
 
@@ -132,6 +171,8 @@ struct PostMenu: View {
         switch sheet {
         case let .editPost(post): editing = post
         case let .report(target): reporting = target
+        case let .remove(target): removing = target
+        case let .ban(target): banning = target
         }
     }
 

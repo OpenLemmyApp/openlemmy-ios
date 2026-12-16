@@ -92,6 +92,7 @@ struct MainTabView: View {
             guard scenePhase == .active else { return }
             while !Task.isCancelled {
                 await app.refreshUnread()
+                await app.refreshReportCount()
                 try? await Task.sleep(for: Self.unreadInterval)
             }
         }

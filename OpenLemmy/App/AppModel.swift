@@ -369,6 +369,26 @@ final class AppModel {
         if let counts = try? await client.unreadCounts() { unread = counts }
     }
 
+    /// Reports waiting in the communities you moderate.
+    private(set) var reportCount = 0
+
+    /// Whether you can remove, lock and ban here: as one of its moderators, or as an admin.
+    func canModerate(_ community: Community) -> Bool {
+        me?.canModerate(communityID: community.id) ?? false
+    }
+
+    var isModerator: Bool { me.map { $0.isAdmin || !$0.moderates.isEmpty } ?? false }
+
+    func refreshReportCount() async {
+        guard let client, isModerator else {
+            reportCount = 0
+            return
+        }
+        let session = sessionID
+        // A failed check keeps the last count.
+        if let count = try? await client.reportCount(), sessionID == session { reportCount = count }
+    }
+
     /// Lowers the badge at once when items are read here; the next refresh corrects it.
     func noteRead(_ count: Int) {
         unread.total = max(0, unread.total - count)

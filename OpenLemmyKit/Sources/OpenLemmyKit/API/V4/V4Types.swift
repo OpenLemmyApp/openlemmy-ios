@@ -55,6 +55,8 @@ enum V4 {
         let users_active_half_year: Int?
         let published_at: Date?
         let posting_restricted_to_mods: Bool?
+        let deleted: Bool?
+        let removed: Bool?
         let instance_id: Int?
 
         var model: OpenLemmyKit.Community {
@@ -126,12 +128,14 @@ enum V4 {
         let person_actions: PersonActions?
         let creator_is_admin: Bool?
         let creator_is_moderator: Bool?
+        let creator_banned_from_community: Bool?
         let tags: [Tag]?
 
         var model: OpenLemmyKit.Post {
             var creator = creator.model
             creator.isAdmin = creator_is_admin ?? false
             creator.isModerator = creator_is_moderator ?? false
+            creator.isBannedFromCommunity = creator_banned_from_community ?? false
             creator.note = person_actions?.note.nilIfBlank
             let size = image_details.flatMap { details -> ImageSize? in
                 guard let w = details.width, let h = details.height, w > 0, h > 0 else { return nil }
@@ -206,11 +210,13 @@ enum V4 {
         let person_actions: PersonActions?
         let creator_is_admin: Bool?
         let creator_is_moderator: Bool?
+        let creator_banned_from_community: Bool?
 
         var model: OpenLemmyKit.Comment {
             var creator = creator.model
             creator.isAdmin = creator_is_admin ?? false
             creator.isModerator = creator_is_moderator ?? false
+            creator.isBannedFromCommunity = creator_banned_from_community ?? false
             creator.note = person_actions?.note.nilIfBlank
             return .init(
                 id: comment.id, postID: comment.post_id, content: comment.content,
@@ -474,7 +480,12 @@ enum V4 {
                 isBanned: actions?.received_ban_at != nil,
                 postingRestrictedToMods: community.posting_restricted_to_mods ?? false,
                 tags: (community_view.tags ?? []).filter { $0.deleted != true }.map(\.model),
-                notifications: actions?.notifications.flatMap(CommunityNotifications.init) ?? .repliesAndMentions
+                notifications: actions?.notifications.flatMap(CommunityNotifications.init) ?? .repliesAndMentions,
+                isDeleted: community.deleted ?? false, isRemoved: community.removed ?? false,
+                draft: CommunityDraft(
+                    name: community.name, title: community.title ?? "", summary: community.summary ?? "",
+                    sidebar: community.sidebar ?? "", isNSFW: community.nsfw ?? false,
+                    postingRestrictedToMods: community.posting_restricted_to_mods ?? false)
             )
         }
     }

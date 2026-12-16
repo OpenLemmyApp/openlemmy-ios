@@ -46,12 +46,19 @@ public struct CommunityDetails: Sendable {
     public var tags: [PostTag]
     /// Lemmy 1.0 and later.
     public var notifications: CommunityNotifications
+    /// Deleted by its moderators, who can bring it back.
+    public var isDeleted: Bool
+    /// Removed by the instance's admins.
+    public var isRemoved: Bool
+    /// The texts and switches as stored, for editing.
+    public var draft: CommunityDraft
 
     public init(
         community: Community, sidebar: String? = nil, stats: Stats = .init(), created: Date? = nil,
         moderators: [Person] = [], subscription: SubscriptionState = .notSubscribed,
         isBlocked: Bool = false, isBanned: Bool = false, postingRestrictedToMods: Bool = false,
-        tags: [PostTag] = [], notifications: CommunityNotifications = .repliesAndMentions
+        tags: [PostTag] = [], notifications: CommunityNotifications = .repliesAndMentions,
+        isDeleted: Bool = false, isRemoved: Bool = false, draft: CommunityDraft = CommunityDraft()
     ) {
         self.community = community
         self.sidebar = sidebar
@@ -64,5 +71,8 @@ public struct CommunityDetails: Sendable {
         self.postingRestrictedToMods = postingRestrictedToMods
         self.tags = tags
         self.notifications = notifications
+        self.isDeleted = isDeleted
+        self.isRemoved = isRemoved
+        self.draft = draft
     }
 }

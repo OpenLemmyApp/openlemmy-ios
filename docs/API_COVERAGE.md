@@ -73,14 +73,16 @@ comment list/create/edit/delete/vote/save, follow community, image upload/delete
 
 | Feature | v3 | v4 |
 |---|---|---|
-| ⬜ Create, edit, delete a community; icon and banner | `community` (POST/PUT), `community/delete` | + `community/icon`, `community/banner` |
-| ⬜ Add or remove moderators, transfer | `community/mod`, `community/transfer` | same |
-| ⬜ Ban from community | `community/ban_user` | same |
-| ⬜ Remove / restore posts and comments | `post/remove`, `comment/remove` | same |
-| ⬜ Lock post, lock comment | `post/lock` | + `comment/lock` |
-| ⬜ Pin post (community / instance) | `post/feature` | same |
-| ⬜ Distinguish comment | `comment/distinguish` | same |
-| ⬜ Report queue, resolve reports | `post/report/list`, `comment/report/list`, `private_message/report/list`, `*/resolve`, `user/report_count` | `report/list`, `*/resolve`, `community/report*` |
+| ✅ Create, edit, delete a community; icon and banner | `community` (POST/PUT), `community/delete` | + `community/icon`, `community/banner` |
+| ✅ Add or remove moderators, transfer | `community/mod`, `community/transfer` | same |
+| ✅ Ban from community | `community/ban_user` | same |
+| ✅ Remove / restore posts and comments | `post/remove`, `comment/remove` | same |
+| ✅ Lock post | `post/lock` | same |
+| ⬜ Lock comment | – | `comment/lock` |
+| ✅ Pin post (community / instance) | `post/feature` | same |
+| ✅ Distinguish comment | `comment/distinguish` | same |
+| ✅ Report queue, resolve reports (posts and comments) | `post/report/list`, `comment/report/list`, `*/resolve`, `user/report_count` | `report/list`, `*/resolve` |
+| ⬜ Reports about messages and communities (admins) | `private_message/report/*` | `report/list`, `community/report/resolve` |
 | ⬜ See who voted | `post/like/list`, `comment/like/list` | same |
 | ⬜ Edit a post as moderator, warn | – | `post/mod_edit`, `post/warn`, `comment/warn` |
 | ⬜ Approve followers of private communities | – | `community/pending_follows/*` |

@@ -1,15 +1,19 @@
 import SwiftUI
 import OpenLemmyKit
 
-/// A sheet that a list row asks for: editing your post, or reporting something.
+/// A sheet that a list row asks for: editing your post, reporting something, or moderating.
 enum RowSheet: Identifiable {
     case editPost(Post)
     case report(ReportTarget)
+    case remove(RemovalTarget)
+    case ban(BanTarget)
 
     var id: String {
         switch self {
         case let .editPost(post): "edit-\(post.id)"
         case let .report(target): "report-\(target.id)"
+        case let .remove(target): "remove-\(target.id)"
+        case let .ban(target): "ban-\(target.id)"
         }
     }
 }
@@ -43,6 +47,10 @@ private struct RowSheetsModifier: ViewModifier {
                     PostComposer(editing: post) { saved in home.postChanged(saved) }
                 case let .report(target):
                     ReportSheet(target: target)
+                case let .remove(target):
+                    RemoveSheet(target: target)
+                case let .ban(target):
+                    BanSheet(target: target)
                 }
             }
     }
