@@ -119,6 +119,8 @@ extension LemmyError: LocalizedError {
             String(localized: "Too many requests. Wait a moment and try again.")
         case "block_keyword_too_short", "block_keyword_too_long":
             String(localized: "A blocked keyword must be 3 to 50 characters.")
+        case "too_many_invites":
+            String(localized: "You have as many invites as this instance allows. Delete one first; expired ones count too.")
         case "settings_backup_limit":
             String(localized: "The instance allows this only rarely, usually once a day, and saving and restoring count together. Try again tomorrow.")
         case "not_logged_in", "incorrect_login_token":

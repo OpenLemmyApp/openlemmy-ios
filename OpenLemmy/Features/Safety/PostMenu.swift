@@ -53,6 +53,20 @@ struct PostMenu: View {
                         return changed
                     }
                 }
+                if app.client?.hasNotificationSettings == true {
+                    NotificationsMenu(
+                        modes: PostNotifications.allCases, current: post.notifications, title: \.title,
+                        joins: !post.community.isLocal && post.subscription == .notSubscribed
+                    ) { mode in
+                        update { client in
+                            try await client.setNotifications(mode, postID: post.id)
+                            if mode.joinsRemoteCommunity { app.joinedForNotifications(post.community) }
+                            var changed = post
+                            changed.notifications = mode
+                            return changed
+                        }
+                    }
+                }
             }
             if isMine, offersOwnerActions, !post.isDeleted {
                 Divider()

@@ -21,7 +21,7 @@ struct YouView: View {
                     ProfileView(
                         personID: myID, isMe: true, reloadToken: reloadToken,
                         onEdit: { isEditingProfile = true },
-                        topBar: { topBar }
+                        topBar: { _ in topBar }
                     )
                     .id(myID)
                 } else {

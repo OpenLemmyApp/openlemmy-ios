@@ -100,6 +100,7 @@ enum V4 {
         let hidden_at: Date?
         let read_comments_amount: Int?
         let vote_is_upvote: Bool?
+        let notifications: String?
     }
 
     struct CommunityActions: Decodable {
@@ -107,6 +108,7 @@ enum V4 {
         let follow_state: String?
         let blocked_at: Date?
         let received_ban_at: Date?
+        let notifications: String?
     }
 
     struct ImageDetails: Decodable {
@@ -121,6 +123,7 @@ enum V4 {
         let image_details: ImageDetails?
         let post_actions: PostActions?
         let community_actions: CommunityActions?
+        let person_actions: PersonActions?
         let creator_is_admin: Bool?
         let creator_is_moderator: Bool?
         let tags: [Tag]?
@@ -129,6 +132,7 @@ enum V4 {
             var creator = creator.model
             creator.isAdmin = creator_is_admin ?? false
             creator.isModerator = creator_is_moderator ?? false
+            creator.note = person_actions?.note.nilIfBlank
             let size = image_details.flatMap { details -> ImageSize? in
                 guard let w = details.width, let h = details.height, w > 0, h > 0 else { return nil }
                 return ImageSize(width: w, height: h)
@@ -151,7 +155,8 @@ enum V4 {
                 isSaved: post_actions?.saved_at != nil, isRead: post_actions?.read_at != nil,
                 isHidden: post_actions?.hidden_at != nil,
                 subscription: SubscriptionState(v4: community_actions),
-                tags: (tags ?? []).filter { $0.deleted != true }.map(\.model)
+                tags: (tags ?? []).filter { $0.deleted != true }.map(\.model),
+                notifications: post_actions?.notifications.flatMap(PostNotifications.init) ?? .repliesAndMentions
             )
         }
     }
@@ -198,6 +203,7 @@ enum V4 {
         let post: PostRef?
         let community: Community?
         let comment_actions: CommentActions?
+        let person_actions: PersonActions?
         let creator_is_admin: Bool?
         let creator_is_moderator: Bool?
 
@@ -205,6 +211,7 @@ enum V4 {
             var creator = creator.model
             creator.isAdmin = creator_is_admin ?? false
             creator.isModerator = creator_is_moderator ?? false
+            creator.note = person_actions?.note.nilIfBlank
             return .init(
                 id: comment.id, postID: comment.post_id, content: comment.content,
                 path: OpenLemmyKit.Comment.parsePath(comment.path), published: comment.published_at,
@@ -224,6 +231,7 @@ enum V4 {
             let person: Person
             let is_admin: Bool?
             let banned: Bool?
+            let person_actions: PersonActions?
         }
         struct ModeratorView: Decodable { let community: Community }
 
@@ -234,6 +242,7 @@ enum V4 {
             let raw = person_view.person
             var person = raw.model
             person.isAdmin = person_view.is_admin ?? false
+            person.note = person_view.person_actions?.note.nilIfBlank
             return PersonProfile(
                 person: person, bio: raw.bio.nilIfBlank, bannerURL: raw.banner.nonEmptyURL,
                 joined: raw.published_at, postCount: raw.post_count ?? 0,
@@ -464,7 +473,8 @@ enum V4 {
                 isBlocked: actions?.blocked_at != nil,
                 isBanned: actions?.received_ban_at != nil,
                 postingRestrictedToMods: community.posting_restricted_to_mods ?? false,
-                tags: (community_view.tags ?? []).filter { $0.deleted != true }.map(\.model)
+                tags: (community_view.tags ?? []).filter { $0.deleted != true }.map(\.model),
+                notifications: actions?.notifications.flatMap(CommunityNotifications.init) ?? .repliesAndMentions
             )
         }
     }

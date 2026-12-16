@@ -44,12 +44,14 @@ public struct CommunityDetails: Sendable {
     public var postingRestrictedToMods: Bool
     /// The tags its moderators made for posts (Lemmy 1.0 and later).
     public var tags: [PostTag]
+    /// Lemmy 1.0 and later.
+    public var notifications: CommunityNotifications
 
     public init(
         community: Community, sidebar: String? = nil, stats: Stats = .init(), created: Date? = nil,
         moderators: [Person] = [], subscription: SubscriptionState = .notSubscribed,
         isBlocked: Bool = false, isBanned: Bool = false, postingRestrictedToMods: Bool = false,
-        tags: [PostTag] = []
+        tags: [PostTag] = [], notifications: CommunityNotifications = .repliesAndMentions
     ) {
         self.community = community
         self.sidebar = sidebar
@@ -61,5 +63,6 @@ public struct CommunityDetails: Sendable {
         self.isBanned = isBanned
         self.postingRestrictedToMods = postingRestrictedToMods
         self.tags = tags
+        self.notifications = notifications
     }
 }

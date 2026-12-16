@@ -443,4 +443,7 @@ public extension LemmyClient {
     var hasMultiCommunities: Bool { apiVersion == .v4 }
     var hasPostTags: Bool { apiVersion == .v4 }
     var hasReadAndHiddenHistory: Bool { apiVersion == .v4 }
+    var hasPersonNotes: Bool { apiVersion == .v4 }
+    var hasNotificationSettings: Bool { apiVersion == .v4 }
+    var hasInvites: Bool { apiVersion == .v4 }
 }

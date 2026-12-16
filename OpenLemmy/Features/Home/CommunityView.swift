@@ -128,6 +128,14 @@ struct CommunityView: View {
             openRoute(.modlog(shown))
         }
 
+        if app.client?.hasNotificationSettings == true, app.activeAccount?.isGuest == false, let details = model.details {
+            NotificationsMenu(
+                modes: CommunityNotifications.allCases, current: details.notifications, title: \.title,
+                joins: !shown.isLocal && details.subscription == .notSubscribed,
+                onPick: setNotifications
+            )
+        }
+
         if let moderators = model.details?.moderators, !moderators.isEmpty {
             // Lemmy has no shared moderator inbox; a message goes to one moderator.
             Menu {
@@ -266,6 +274,16 @@ struct CommunityView: View {
         }
     }
 
+    private func setNotifications(_ mode: CommunityNotifications) {
+        Task {
+            do {
+                try await model.setNotifications(mode, community: shown, app: app)
+            } catch {
+                self.error = error.localizedDescription
+            }
+        }
+    }
+
     private func unblock(_ instance: BlockedInstance) {
         Task {
             do {
@@ -336,6 +354,17 @@ final class CommunityPageModel {
             self.error = error.localizedDescription
         }
         await posts
+    }
+
+    func setNotifications(_ mode: CommunityNotifications, community: Community, app: AppModel) async throws {
+        guard let client = app.client else { throw LemmyError.notLoggedIn }
+        try await client.setNotifications(mode, communityID: communityID)
+        details?.notifications = mode
+        if mode.joinsRemoteCommunity {
+            app.joinedForNotifications(community)
+            // The instance may have joined it just now.
+            if let fresh = try? await client.community(id: communityID) { details = fresh }
+        }
     }
 
     func setFollow(_ follow: Bool, community: Community, app: AppModel) async throws {

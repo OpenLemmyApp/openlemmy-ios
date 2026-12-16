@@ -29,11 +29,13 @@ public struct Person: Identifiable, Hashable, Sendable {
     public var isAdmin: Bool
     public var isModerator: Bool
     public var instanceID: Int?
+    /// Your private note about this person (Lemmy 1.0 and later).
+    public var note: String?
 
     public init(
         id: Int, name: String, displayName: String? = nil, avatarURL: URL? = nil,
         actorID: URL? = nil, isLocal: Bool = true, isBot: Bool = false,
-        isAdmin: Bool = false, isModerator: Bool = false, instanceID: Int? = nil
+        isAdmin: Bool = false, isModerator: Bool = false, instanceID: Int? = nil, note: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -45,6 +47,7 @@ public struct Person: Identifiable, Hashable, Sendable {
         self.isAdmin = isAdmin
         self.isModerator = isModerator
         self.instanceID = instanceID
+        self.note = note
     }
 
     public var host: String? { actorID?.host() }
@@ -137,6 +140,7 @@ public struct Post: Identifiable, Hashable, Sendable {
     public var subscription: SubscriptionState?
     /// Lemmy 1.0 and later.
     public var tags: [PostTag]
+    public var notifications: PostNotifications
 
     public init(
         id: Int, title: String, body: String? = nil, url: URL? = nil, thumbnailURL: URL? = nil,
@@ -148,7 +152,8 @@ public struct Post: Identifiable, Hashable, Sendable {
         creator: Person, community: Community, score: Int = 0, upvotes: Int = 0,
         downvotes: Int = 0, commentCount: Int = 0, unreadComments: Int? = nil,
         myVote: Vote = .none, isSaved: Bool = false, isRead: Bool = false,
-        isHidden: Bool = false, subscription: SubscriptionState? = nil, tags: [PostTag] = []
+        isHidden: Bool = false, subscription: SubscriptionState? = nil, tags: [PostTag] = [],
+        notifications: PostNotifications = .repliesAndMentions
     ) {
         self.id = id
         self.title = title
@@ -183,6 +188,7 @@ public struct Post: Identifiable, Hashable, Sendable {
         self.isHidden = isHidden
         self.subscription = subscription
         self.tags = tags
+        self.notifications = notifications
     }
 
     /// NSFW if either the post or its community is marked so.

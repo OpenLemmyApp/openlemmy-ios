@@ -13,6 +13,8 @@ final class ProfileModel {
     private(set) var profile: PersonProfile?
     private(set) var error: String?
     var tab: Tab = .posts
+    /// Set to open the note editor.
+    var editingNote: PersonNoteTarget?
     let posts: FeedModel
     let comments: CommentPageModel
 
@@ -35,17 +37,26 @@ final class ProfileModel {
     func load(using client: (any LemmyClient)?) async {
         guard let client else { return }
         error = nil
+        async let fresh = client.personProfile(id: personID)
+        async let firstPosts: Void = posts.reload(using: client)
         do {
-            async let fresh = client.personProfile(id: personID)
-            async let firstPosts: Void = posts.reload(using: client)
             profile = try await fresh
-            await firstPosts
-            // Comments load on first view of their tab; after that they reload with the rest.
-            if comments.hasLoaded { await comments.reload(using: client) }
         } catch {
             self.error = error.localizedDescription
         }
+        // Awaited after a failure too: leaving early would cancel the posts, and the page
+        // would say "cancelled" where the real reason belongs.
+        await firstPosts
+        // Comments load on first view of their tab; after that they reload with the rest.
+        if comments.hasLoaded { await comments.reload(using: client) }
     }
+
+    /// Only once the profile is here: a note written over one not seen yet would replace it.
+    func editNote() {
+        if let person = profile?.person { editingNote = PersonNoteTarget(person: person) }
+    }
+
+    func noteSaved(_ note: String?) { profile?.person.note = note }
 
     /// Keeps the list and the post count in step with a post changed elsewhere.
     func postChanged(_ post: Post) {

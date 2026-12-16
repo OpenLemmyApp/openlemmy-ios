@@ -315,6 +315,12 @@ final class AppModel {
         }
     }
 
+    /// Lemmy joins a community on another instance by itself when you ask for all its posts.
+    func joinedForNotifications(_ community: Community) {
+        guard !community.isLocal, me?.follows.contains(where: { $0.id == community.id }) == false else { return }
+        me?.follows.append(community)
+    }
+
     func unblock(_ person: Person) async throws {
         guard let client else { throw LemmyError.notLoggedIn }
         try await client.block(personID: person.id, false)

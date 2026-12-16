@@ -126,7 +126,7 @@ extension V4 {
                 apID: multi.ap_id.nonEmptyURL, owner: owner?.model, isLocal: multi.local ?? false,
                 subscribers: multi.subscribers ?? 0, communityCount: multi.communities ?? 0,
                 subscription: SubscriptionState(v4: CommunityActions(
-                    followed_at: nil, follow_state: follow_state, blocked_at: nil, received_ban_at: nil
+                    followed_at: nil, follow_state: follow_state, blocked_at: nil, received_ban_at: nil, notifications: nil
                 )) ?? .notSubscribed
             )
         }

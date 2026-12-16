@@ -64,9 +64,9 @@ comment list/create/edit/delete/vote/save, follow community, image upload/delete
 | ✅ Signed-in devices: list only, Lemmy can't end a single login; changing the password ends all others | `user/list_logins` | `account/login/list` |
 | ✅ My uploads: see and delete them, one at a time (Lemmy 0.19.4 and later); profile picture and banner are marked, v4 also its link previews | `account/list_media` | `account/media/list`, `account/media` |
 | ✅ Block an instance: from a post, a community, the instance list; v3 hides its communities and messages, v4 its people too (two requests) | `site/block` | `account/block/instance/*` |
-| ⬜ Private notes on users | – | `person/note` |
-| ⬜ Notification settings per post / community | – | `post/notifications`, `community/notifications` |
-| ⬜ Invite links | – | `account/invite`, `account/invite/list` |
+| ✅ Private notes on users: written from the profile menu, marked beside the name in posts and comments | – | `person/note` |
+| ✅ Notification settings per post / community; the fuller ones make Lemmy join a community on another instance | – | `post/notifications`, `community/notifications` |
+| ✅ Invite links: make, share, delete | – | `account/invite`, `account/invite/list` |
 | ⬜ OAuth sign-in | – | `oauth/authenticate` |
 
 ## Phase 4: Running a community (moderators)

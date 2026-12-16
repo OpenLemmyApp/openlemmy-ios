@@ -43,6 +43,13 @@ struct AccountSettingsView: View {
                         } label: {
                             Label("Blocked", systemImage: "hand.raised")
                         }
+                        if app.client?.hasInvites == true {
+                            NavigationLink {
+                                InvitesView()
+                            } label: {
+                                Label("Invites", systemImage: "person.badge.plus")
+                            }
+                        }
                         NavigationLink {
                             SettingsBackupView()
                         } label: {

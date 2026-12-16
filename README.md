@@ -21,6 +21,7 @@ Early development (v0.1). Working today:
 - My uploads: every picture you have on your instance, with a way to delete it
 - Backup: save settings, follows, saved items and blocks to a file, and restore all or some of it on any account
 - Display settings from your account: hide vote counts or profile pictures, collapse comments by bots; blocked keywords on Lemmy 1.0
+- On Lemmy 1.0: private notes about people, notification settings per post and community, invite links
 - Account deletion (App Store requirement)
 - Home / Inbox / You tabs; menu, search bar and "+" on top; a side menu with feeds and your communities
 - Search for posts and communities

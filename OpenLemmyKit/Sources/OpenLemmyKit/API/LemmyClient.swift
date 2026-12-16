@@ -131,6 +131,17 @@ public protocol LemmyClient: Sendable {
     func setProfileImage(_ kind: ProfileImageKind, data: Data, filename: String, mimeType: String) async throws
     func removeProfileImage(_ kind: ProfileImageKind) async throws
 
+    // Lemmy 1.0 and later
+    /// Saves your private note about a person; an empty one deletes it. Returns the note as
+    /// the instance saved it.
+    func setNote(_ note: String, personID: Int) async throws -> String?
+    func setNotifications(_ mode: PostNotifications, postID: Int) async throws
+    func setNotifications(_ mode: CommunityNotifications, communityID: Int) async throws
+    /// Invites you made that are not used up. Expired ones stay until you delete them.
+    func invites(cursor: String?) async throws -> Page<Invite>
+    func createInvite(maxUses: Int?, expires: Date?) async throws -> Invite
+    func revokeInvite(_ token: String) async throws
+
     // Inbox
     /// Replies, mentions and private messages, newest first.
     func inbox(_ filter: InboxFilter, unreadOnly: Bool, cursor: String?) async throws -> Page<InboxItem>

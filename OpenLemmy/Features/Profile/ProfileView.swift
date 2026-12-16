@@ -8,7 +8,7 @@ struct ProfileView<TopBar: View>: View {
     let person: Person?
     var reloadToken = 0
     var onEdit: () -> Void = {}
-    @ViewBuilder var topBar: () -> TopBar
+    @ViewBuilder var topBar: (ProfileModel) -> TopBar
 
     @Environment(AppModel.self) private var app
     @Environment(HomeModel.self) private var home
@@ -16,7 +16,7 @@ struct ProfileView<TopBar: View>: View {
 
     init(
         personID: Int, isMe: Bool, person: Person? = nil, reloadToken: Int = 0, onEdit: @escaping () -> Void = {},
-        @ViewBuilder topBar: @escaping () -> TopBar
+        @ViewBuilder topBar: @escaping (ProfileModel) -> TopBar
     ) {
         self.isMe = isMe
         self.person = person
@@ -28,7 +28,7 @@ struct ProfileView<TopBar: View>: View {
 
     var body: some View {
         List {
-            ProfileHeader(profile: model.profile, fallback: person ?? (isMe ? app.me?.person : nil), isMe: isMe, onEdit: onEdit) { tab in
+            ProfileHeader(profile: model.profile, fallback: person ?? (isMe ? app.me?.person : nil), isMe: isMe, onEdit: onEdit, onEditNote: model.editNote) { tab in
                 withAnimation(.snappy) { model.tab = tab }
             }
             .listRowInsets(EdgeInsets())
@@ -48,9 +48,12 @@ struct ProfileView<TopBar: View>: View {
         .rowSheets()
         .ignoresSafeArea(.container, edges: .top)
         .topFade(after: 160)
-        .overlay(alignment: .top) { topBar().padding(.horizontal, 16) }
+        .overlay(alignment: .top) { topBar(model).padding(.horizontal, 16) }
         .toolbar(.hidden, for: .navigationBar)
         .refreshable { await model.load(using: app.client) }
+        .sheet(item: $model.editingNote) { target in
+            PersonNoteEditor(target: target, onSaved: model.noteSaved)
+        }
         .task(id: reloadToken) { await model.load(using: app.client) }
         .task(id: model.tab) { await model.loadTabIfNeeded(using: app.client) }
         .onChange(of: home.updatedPost) { _, post in if let post { model.postChanged(post) } }
@@ -75,7 +78,7 @@ struct ProfileView<TopBar: View>: View {
             .listRowSeparator(.hidden)
             .task { await feed.loadMoreIfNeeded(current: post, using: app.client) }
         }
-        status(isLoading: feed.isLoading, isEmpty: feed.posts.isEmpty, error: feed.error, empty: isMe ? "You haven't posted yet" : "No posts yet")
+        status(isLoading: feed.isLoading, isEmpty: feed.posts.isEmpty, error: feed.error ?? model.error, empty: isMe ? "You haven't posted yet" : "No posts yet")
     }
 
     @ViewBuilder
@@ -87,7 +90,7 @@ struct ProfileView<TopBar: View>: View {
             }
             .task { await page.loadMoreIfNeeded(current: comment, using: app.client) }
         }
-        status(isLoading: page.isLoading || !page.hasLoaded && page.error == nil, isEmpty: page.comments.isEmpty, error: page.error, empty: isMe ? "You haven't commented yet" : "No comments yet")
+        status(isLoading: page.isLoading || !page.hasLoaded && page.error == nil, isEmpty: page.comments.isEmpty, error: page.error ?? model.error, empty: isMe ? "You haven't commented yet" : "No comments yet")
     }
 
     @ViewBuilder
@@ -123,6 +126,7 @@ struct ProfileHeader: View {
     let fallback: Person?
     let isMe: Bool
     let onEdit: () -> Void
+    let onEditNote: () -> Void
     let onSelectTab: (ProfileModel.Tab) -> Void
 
     @Environment(AppModel.self) private var app
@@ -168,6 +172,23 @@ struct ProfileHeader: View {
                 if let bio = profile?.bio {
                     MarkdownView(bio, font: .subheadline)
                         .fixedSize(horizontal: false, vertical: true)
+                }
+
+                if let note = profile?.person.note {
+                    Button(action: onEditNote) {
+                        Label {
+                            // Verbatim: your own text.
+                            Text(verbatim: note).lineLimit(4).multilineTextAlignment(.leading)
+                        } icon: {
+                            Image(systemName: "note.text")
+                        }
+                        .font(.subheadline)
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color.yellow.opacity(0.15), in: RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Your private note. Opens it for editing")
                 }
 
                 if let profile {

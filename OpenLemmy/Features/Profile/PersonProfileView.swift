@@ -13,7 +13,7 @@ struct PersonProfileView: View {
     private var isMe: Bool { app.isMe(person) }
 
     var body: some View {
-        ProfileView(personID: person.id, isMe: isMe, person: person) {
+        ProfileView(personID: person.id, isMe: isMe, person: person) { model in
             HStack {
                 GlassIconButton("Back", systemImage: "chevron.left") { dismiss() }
                 Spacer()
@@ -22,6 +22,11 @@ struct PersonProfileView: View {
                         if app.requireSignIn() { openRoute(.conversation(person)) }
                     }
                     Menu {
+                        if app.client?.hasPersonNotes == true, app.activeAccount?.isGuest == false {
+                            Button(model.profile?.person.note == nil ? "Add a private note" : "Edit private note",
+                                   systemImage: "note.text", action: model.editNote)
+                                .disabled(model.profile == nil)
+                        }
                         if app.isBlocked(person) {
                             Button("Unblock u/\(person.name)", systemImage: "person.badge.plus") { unblock() }
                         } else {

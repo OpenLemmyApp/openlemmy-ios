@@ -94,6 +94,7 @@ struct PostHeader: View {
                     if post.creator.isBot {
                         Image(systemName: "cpu")
                     }
+                    NoteMark(person: post.creator)
                     Text("·")
                     Text(post.published.shortAge)
                     if let host = post.community.host, !post.community.isLocal {

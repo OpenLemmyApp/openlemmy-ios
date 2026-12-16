@@ -463,6 +463,7 @@ struct CommentRow: View {
                         Image(systemName: "cpu").font(.caption2).foregroundStyle(.secondary)
                             .accessibilityLabel("Bot")
                     }
+                    NoteMark(person: comment.creator).font(.caption2)
                     Text("· \(comment.published.shortAge)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
