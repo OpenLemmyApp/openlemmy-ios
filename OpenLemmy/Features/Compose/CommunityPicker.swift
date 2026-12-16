@@ -54,7 +54,7 @@ struct CommunityPicker: View {
         .onAppear { isSearchFocused = true }
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
-        .task(id: trimmedQuery) { await search() }
+        .task(id: trimmedQuery) { [trimmedQuery] in await search(trimmedQuery) }
     }
 
     private func row(_ community: Community) -> some View {
@@ -67,8 +67,8 @@ struct CommunityPicker: View {
         .tint(.primary)
     }
 
-    private func search() async {
-        let term = trimmedQuery
+    /// Takes the term: read inside the task, it could still miss the last letter typed.
+    private func search(_ term: String) async {
         guard term.count >= 2, let client = app.client else {
             results = []
             isSearching = false

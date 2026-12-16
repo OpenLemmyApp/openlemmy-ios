@@ -119,7 +119,7 @@ struct PostComposer: View {
                 guard let item else { return }
                 uploadTask = Task { await upload(item) }
             }
-            .task(id: uploaded == nil ? parsedLink : nil) { await fetchPreview() }
+            .task(id: uploaded == nil ? parsedLink : nil) { [parsedLink] in await fetchPreview(of: parsedLink) }
         }
         // On the sheet's root, not the form: pushing the community picker must not count.
         .onDisappear {
@@ -180,8 +180,8 @@ struct PostComposer: View {
     }
 
     /// Asks the instance what the link is, after typing pauses.
-    private func fetchPreview() async {
-        guard let url = parsedLink, SafeLinks.isWebURL(url), let client = app.client else {
+    private func fetchPreview(of link: URL?) async {
+        guard let url = link, SafeLinks.isWebURL(url), let client = app.client else {
             preview = nil
             return
         }

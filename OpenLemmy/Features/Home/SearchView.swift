@@ -64,7 +64,7 @@ struct SearchView: View {
             if !kinds.contains(kind) { kind = kinds[0] }
             if query.isEmpty { fieldFocused = true }
         }
-        .task(id: key) { await search() }
+        .task(id: key) { [key] in await search(key) }
     }
 
     // MARK: Results
@@ -224,15 +224,17 @@ struct SearchView: View {
 
     // MARK: Loading
 
-    private func search() async {
-        let key = key
+    /// Takes the key the task was started for: read inside the task, it could still miss the
+    /// last letter typed, and those results would never match what the field says.
+    private func search(_ key: SearchKey) async {
         guard key.term.count >= 2, let client = app.client else { return }
         // Wait for typing to pause so every keystroke does not hit the server.
         try? await Task.sleep(for: .milliseconds(400))
         guard !Task.isCancelled else { return }
         isSearching = true
         error = nil
-        defer { isSearching = false }
+        // A search replaced by a newer one must not stop the newer one's spinner.
+        defer { if !Task.isCancelled { isSearching = false } }
         do {
             let found = try await fetch(key, cursor: nil, using: client)
             guard !Task.isCancelled else { return }

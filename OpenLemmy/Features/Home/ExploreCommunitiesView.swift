@@ -40,7 +40,7 @@ struct ExploreCommunitiesView: View {
         .navigationTitle("Explore communities")
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await model.reload(using: app.client) }
-        .task(id: query) {
+        .task(id: query) { [query] in
             model.query = query
             await model.reload(using: app.client)
         }
