@@ -46,12 +46,14 @@ enum V3 {
         let instance_id: Int?
 
         func model(subscribers: Int? = nil) -> OpenLemmyKit.Community {
-            .init(
+            var community = OpenLemmyKit.Community(
                 id: id, name: name, title: title.nilIfBlank ?? name, summary: description.nilIfBlank,
                 iconURL: icon.nonEmptyURL, bannerURL: banner.nonEmptyURL,
                 actorID: actor_id.nonEmptyURL, isNSFW: nsfw ?? false, isLocal: local ?? false,
                 subscribers: subscribers, instanceID: instance_id
             )
+            community.isRemoved = removed ?? false
+            return community
         }
     }
 

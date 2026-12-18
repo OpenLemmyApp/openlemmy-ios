@@ -221,6 +221,11 @@ public protocol LemmyClient: Sendable {
     /// Deletes for good, with everything under it. There is no undo; the reason goes into the
     /// moderation log.
     func purge(_ target: PurgeTarget, reason: String) async throws
+    /// Reports about private messages, and on Lemmy 1.0 about whole communities.
+    func adminReports(about kind: AdminReport.Kind, unresolvedOnly: Bool, cursor: String?) async throws -> Page<AdminReport>
+    func resolve(_ report: AdminReport, _ resolved: Bool) async throws
+    /// Takes a community down, or brings it back. The reason goes into the moderation log.
+    func remove(communityID: Int, _ removed: Bool, reason: String) async throws
 }
 
 extension LemmyClient {

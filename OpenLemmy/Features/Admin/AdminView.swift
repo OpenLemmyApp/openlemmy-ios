@@ -23,6 +23,23 @@ struct AdminView: View {
             } header: {
                 Text("People")
             }
+            Section {
+                NavigationLink(value: HomeRoute.adminReports) {
+                    HStack {
+                        Label("Reports for admins", systemImage: "flag")
+                        Spacer()
+                        if app.moderationCounts.messageReports > 0 {
+                            Text(app.moderationCounts.messageReports.compact).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            } header: {
+                Text("Reports")
+            } footer: {
+                Text(app.client?.hasCommunityReports == true
+                    ? "Reports about private messages and whole communities come only to admins."
+                    : "Reports about private messages come only to admins.")
+            }
         }
         .navigationTitle(app.activeAccount?.host ?? String(localized: "Admin tools"))
         .navigationBarTitleDisplayMode(.inline)

@@ -108,6 +108,8 @@ private struct HomeRouteView: View {
             ApplicationsView()
         case .bannedPeople:
             BannedPeopleView()
+        case .adminReports:
+            AdminReportsView()
         }
     }
 }

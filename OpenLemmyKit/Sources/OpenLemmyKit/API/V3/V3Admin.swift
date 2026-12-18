@@ -47,6 +47,35 @@ extension V3 {
         /// Seconds since 1970.
         let expires: Int?
     }
+    struct PrivateMessageReportView: Decodable {
+        struct Report: Decodable {
+            let id: Int
+            let original_pm_text: String?
+            let reason: String
+            let resolved: Bool
+            let published: Date
+        }
+        let private_message_report: Report
+        let private_message: PrivateMessage
+        let private_message_creator: Person
+        let creator: Person
+        let resolver: Person?
+
+        var model: AdminReport {
+            let message = OpenLemmyKit.PrivateMessage(
+                id: private_message.id, content: private_message.content, creator: private_message_creator.model,
+                recipient: creator.model, published: private_message.published, updated: private_message.updated,
+                isDeleted: private_message.deleted ?? false, apID: private_message.ap_id.nonEmptyURL)
+            return AdminReport(
+                reportID: private_message_report.id, subject: .message(message), reason: private_message_report.reason,
+                published: private_message_report.published, reporter: creator.model,
+                isResolved: private_message_report.resolved, resolver: resolver?.model,
+                originalText: private_message_report.original_pm_text ?? "")
+        }
+    }
+    struct PrivateMessageReportsResponse: Decodable { let private_message_reports: [PrivateMessageReportView] }
+    struct RemoveCommunityBody: Encodable { let community_id: Int; let removed: Bool; let reason: String? }
+
     struct BannedPeopleResponse: Decodable {
         struct PersonView: Decodable {
             struct BannedPerson: Decodable { let ban_expires: Date? }
@@ -110,5 +139,34 @@ extension LemmyV3Client {
     public func purge(_ target: PurgeTarget, reason: String) async throws {
         try requireSignIn()
         let _: IgnoredResponse = try await http.send(.post, target.path, body: target.body(reason: reason.nilIfBlank))
+    }
+}
+
+extension LemmyV3Client {
+    /// Lemmy 0.19 has no community reports.
+    public func adminReports(about kind: AdminReport.Kind, unresolvedOnly: Bool, cursor: String?) async throws -> Page<AdminReport> {
+        try requireSignIn()
+        guard kind == .messages else { throw LemmyError.unsupported }
+        let page = PageNumber.current(cursor)
+        var items: [URLQueryItem] = []
+        items.add("unresolved_only", unresolvedOnly)
+        items.add("page", page)
+        items.add("limit", PageNumber.size)
+        let response: V3.PrivateMessageReportsResponse = try await http.get("private_message_report/list", query: items)
+        let list = response.private_message_reports
+        return Page(items: list.map(\.model), nextCursor: PageNumber.next(after: page, received: list.count))
+    }
+
+    public func resolve(_ report: AdminReport, _ resolved: Bool) async throws {
+        try requireSignIn()
+        guard case .message = report.subject else { throw LemmyError.unsupported }
+        let _: IgnoredResponse = try await http.send(
+            .put, "private_message_report/resolve", body: V3.ResolveReportBody(report_id: report.reportID, resolved: resolved))
+    }
+
+    public func remove(communityID: Int, _ removed: Bool, reason: String) async throws {
+        try requireSignIn()
+        let _: IgnoredResponse = try await http.send(
+            .post, "community/remove", body: V3.RemoveCommunityBody(community_id: communityID, removed: removed, reason: reason.nilIfBlank))
     }
 }

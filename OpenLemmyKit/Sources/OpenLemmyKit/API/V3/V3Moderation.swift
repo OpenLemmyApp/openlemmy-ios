@@ -109,7 +109,12 @@ extension V3 {
     }
     struct PostReportsResponse: Decodable { let post_reports: [PostReportView] }
     struct CommentReportsResponse: Decodable { let comment_reports: [CommentReportView] }
-    struct ReportCountResponse: Decodable { let post_reports: Int?; let comment_reports: Int? }
+    struct ReportCountResponse: Decodable {
+        let post_reports: Int?
+        let comment_reports: Int?
+        /// Only sent to admins.
+        let private_message_reports: Int?
+    }
     /// `score` is 1 for an upvote and -1 for a downvote.
     struct VoteView: Decodable {
         let creator: Person
@@ -216,7 +221,9 @@ extension LemmyV3Client {
                 .registration_applications ?? 0
         } else { 0 }
         let response = try await reports
-        return ModerationCounts(reports: (response.post_reports ?? 0) + (response.comment_reports ?? 0), applications: applications)
+        return ModerationCounts(
+            reports: (response.post_reports ?? 0) + (response.comment_reports ?? 0), applications: applications,
+            messageReports: asAdmin ? response.private_message_reports ?? 0 : 0)
     }
 
     public func votes(postID: Int, cursor: String?) async throws -> Page<VoteRecord> {

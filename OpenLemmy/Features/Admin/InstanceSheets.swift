@@ -219,3 +219,78 @@ struct PurgeSheet: View {
         }
     }
 }
+
+/// Taking a whole community down, or bringing it back.
+struct CommunityRemovalTarget: Identifiable, Hashable {
+    let community: Community
+    /// False when this brings it back.
+    var removes = true
+
+    var id: String { "\(community.id)-\(removes)" }
+}
+
+/// Removes a community from the instance, or restores it. Unlike a purge this keeps
+/// everything, so it can be taken back.
+struct RemoveCommunitySheet: View {
+    let target: CommunityRemovalTarget
+    var onDone: () -> Void = {}
+
+    @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
+    @State private var reason = ""
+    @State private var isSending = false
+    @State private var error: String?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    LabeledContent("Community") { Text(verbatim: "c/\(target.community.fullName)") }
+                } footer: {
+                    Text(target.removes
+                        ? "It disappears for everybody but admins, and nobody can post in it. Its posts and comments are kept, so you can restore it later."
+                        : "It shows up again, with its posts and comments.")
+                }
+                Section {
+                    TextField("Reason (optional)", text: $reason, axis: .vertical)
+                        .lineLimit(2...6)
+                } footer: {
+                    Text("Everybody can read the reason in the moderation log.")
+                }
+                if let error {
+                    Section { Text(error).foregroundStyle(.red) }
+                }
+            }
+            .navigationTitle(target.removes ? "Remove community" : "Restore community")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    if isSending {
+                        ProgressView()
+                    } else {
+                        Button(target.removes ? "Remove" : "Restore", role: target.removes ? .destructive : nil) { send() }
+                    }
+                }
+            }
+            .interactiveDismissDisabled(isSending)
+        }
+    }
+
+    private func send() {
+        guard let client = app.client else { return }
+        isSending = true
+        error = nil
+        let reason = String(reason.trimmingCharacters(in: .whitespacesAndNewlines).prefix(ModerationLimits.reason))
+        Task {
+            defer { isSending = false }
+            do {
+                try await client.remove(communityID: target.community.id, target.removes, reason: reason)
+                onDone()
+                dismiss()
+            } catch {
+                self.error = error.localizedDescription
+            }
+        }
+    }
+}

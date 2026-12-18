@@ -15,6 +15,7 @@ struct CommunityView: View {
     @State private var blocking: BlockTarget?
     @State private var reporting: ReportTarget?
     @State private var purging: PurgeSubject?
+    @State private var removing: CommunityRemovalTarget?
     @State private var error: String?
 
     init(community: Community) {
@@ -65,6 +66,9 @@ struct CommunityView: View {
         }
         .blockConfirmation($blocking, app: app) { error = $0 }
         .sheet(item: $reporting) { ReportSheet(target: $0) }
+        .sheet(item: $removing) { target in
+            RemoveCommunitySheet(target: target) { home.communityChanged() }
+        }
         .sheet(item: $purging) { subject in
             PurgeSheet(subject: subject) {
                 home.communityChanged()
@@ -178,6 +182,15 @@ struct CommunityView: View {
             }
         }
         if app.isAdmin {
+            if shown.isRemoved {
+                Button("Restore community…", systemImage: "arrow.uturn.backward") {
+                    removing = CommunityRemovalTarget(community: shown, removes: false)
+                }
+            } else {
+                Button("Remove community…", systemImage: "xmark.bin", role: .destructive) {
+                    removing = CommunityRemovalTarget(community: shown)
+                }
+            }
             Button("Purge community…", systemImage: "trash.slash", role: .destructive) { purging = .community(shown) }
         }
         if let instanceBlock {

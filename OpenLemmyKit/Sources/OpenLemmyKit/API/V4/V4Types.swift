@@ -61,13 +61,15 @@ enum V4 {
         let visibility: String?
 
         var model: OpenLemmyKit.Community {
-            .init(
+            var community = OpenLemmyKit.Community(
                 id: id, name: name, title: title.nilIfBlank ?? name,
                 summary: summary.nilIfBlank ?? sidebar.nilIfBlank,
                 iconURL: icon.nonEmptyURL, bannerURL: banner.nonEmptyURL,
                 actorID: ap_id.nonEmptyURL, isNSFW: nsfw ?? false, isLocal: local ?? false,
                 subscribers: subscribers, instanceID: instance_id
             )
+            community.isRemoved = removed ?? false
+            return community
         }
     }
 

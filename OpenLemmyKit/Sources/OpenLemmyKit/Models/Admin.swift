@@ -113,3 +113,50 @@ public enum PurgeTarget: Hashable, Sendable {
         return body
     }
 }
+
+/// A report only admins handle: about a private message, or a whole community.
+public struct AdminReport: Identifiable, Hashable, Sendable {
+    public enum Kind: Hashable, Sendable {
+        case messages
+        /// Lemmy 1.0 and later.
+        case communities
+    }
+
+    public enum Subject: Hashable, Sendable {
+        case message(PrivateMessage)
+        /// Lemmy 1.0 and later.
+        case community(Community)
+    }
+
+    public var reportID: Int
+    public var subject: Subject
+    public var reason: String
+    public var published: Date
+    public var reporter: Person
+    public var isResolved: Bool
+    public var resolver: Person?
+    /// The message text, or the community's name, title and summary, when it was reported.
+    public var originalText: String
+
+    public init(
+        reportID: Int, subject: Subject, reason: String, published: Date, reporter: Person,
+        isResolved: Bool = false, resolver: Person? = nil, originalText: String = ""
+    ) {
+        self.reportID = reportID
+        self.subject = subject
+        self.reason = reason
+        self.published = published
+        self.reporter = reporter
+        self.isResolved = isResolved
+        self.resolver = resolver
+        self.originalText = originalText
+    }
+
+    /// Message and community reports count separately, so the id adds the kind.
+    public var id: String {
+        switch subject {
+        case .message: "message-\(reportID)"
+        case .community: "community-\(reportID)"
+        }
+    }
+}

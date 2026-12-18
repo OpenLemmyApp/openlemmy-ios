@@ -87,8 +87,8 @@ struct AdminTests {
         #expect(try await v4(new).moderationCounts() == ModerationCounts(reports: 1))
 
         // One answer serves both requests; each reads only its own fields.
-        FakeServer.respond(on: old, json: Data(#"{"post_reports":1,"comment_reports":1,"registration_applications":4}"#.utf8))
-        #expect(try await v3(old).moderationCounts(asAdmin: true) == ModerationCounts(reports: 2, applications: 4))
+        FakeServer.respond(on: old, json: Data(#"{"post_reports":1,"comment_reports":1,"private_message_reports":5,"registration_applications":4}"#.utf8))
+        #expect(try await v3(old).moderationCounts(asAdmin: true) == ModerationCounts(reports: 2, applications: 4, messageReports: 5))
         #expect(FakeServer.requests(on: old).contains { $0.url.path() == "/api/v3/admin/registration_application/count" })
         let before = FakeServer.requests(on: old).count
         #expect(try await v3(old).moderationCounts() == ModerationCounts(reports: 2))
@@ -160,6 +160,91 @@ struct AdminTests {
         #expect(try body(last(old))["post_id"] as? Int == 3)
         try await v4(new).purge(.post(3), reason: "")
         #expect(try body(last(new))["reason"] as? String == "", "1.0 requires the field")
+    }
+
+    @Test func v3MessageReports() async throws {
+        let host = "pmreports.v3.test"
+        FakeServer.respond(on: host, json: Data(#"""
+            {"private_message_reports":[{"private_message_report":{"id":4,"creator_id":2,"private_message_id":8,
+              "original_pm_text":"buy now","reason":"spam","resolved":false,"published":"2026-12-01T10:00:00Z"},
+             "private_message":{"id":8,"content":"buy now!","creator_id":3,"recipient_id":2,"deleted":false,
+              "published":"2026-12-01T09:00:00Z"},
+             "private_message_creator":{"id":3,"name":"spammer","actor_id":"https://x.test/u/spammer","local":false},
+             "creator":{"id":2,"name":"victim","actor_id":"https://here.test/u/victim","local":true},
+             "resolver":null}]}
+            """#.utf8))
+        let page = try await v3(host).adminReports(about: .messages, unresolvedOnly: true, cursor: nil)
+        let report = try #require(page.items.first)
+        #expect(report.id == "message-4")
+        #expect(report.reporter.name == "victim")
+        #expect(report.reason == "spam")
+        #expect(report.originalText == "buy now")
+        guard case let .message(message) = report.subject else { Issue.record("not a message"); return }
+        #expect(message.creator.name == "spammer")
+        #expect(message.content == "buy now!")
+        let query = try #require(try last(host).url.query())
+        #expect(query.contains("unresolved_only=true"))
+        #expect(try last(host).url.path() == "/api/v3/private_message_report/list")
+
+        FakeServer.respond(on: host, json: Data(#"{"success":true}"#.utf8))
+        try await v3(host).resolve(report, true)
+        #expect(try last(host).method == "PUT")
+        #expect(try last(host).url.path() == "/api/v3/private_message_report/resolve")
+        #expect(try body(last(host))["report_id"] as? Int == 4)
+        #expect(try body(last(host))["resolved"] as? Bool == true)
+
+        try await v3(host).remove(communityID: 5, true, reason: " ")
+        #expect(try last(host).url.path() == "/api/v3/community/remove")
+        #expect(try body(last(host))["removed"] as? Bool == true)
+        #expect(try body(last(host))["reason"] == nil)
+        await #expect(throws: LemmyError.unsupported) {
+            _ = try await v3(host).adminReports(about: .communities, unresolvedOnly: true, cursor: nil)
+        }
+    }
+
+    @Test func v4AdminReports() async throws {
+        let host = "adminreports.v4.test"
+        FakeServer.respond(on: host, json: Data(#"""
+            {"items":[
+             {"type_":"post","post_report":{"id":1}},
+             {"type_":"private_message","private_message_report":{"id":4,"creator_id":2,"private_message_id":8,
+               "original_pm_text":"buy now","reason":"spam","resolved":true,"published_at":"2026-12-01T10:00:00Z"},
+              "private_message":{"id":8,"content":"buy now!","creator_id":3,"recipient_id":2,
+               "published_at":"2026-12-01T09:00:00Z"},
+              "private_message_creator":{"id":3,"name":"spammer","ap_id":"https://x.test/u/spammer","local":false},
+              "creator":{"id":2,"name":"victim","ap_id":"https://here.test/u/victim","local":true},
+              "resolver":{"id":1,"name":"boss","ap_id":"https://here.test/u/boss","local":true}},
+             {"type_":"community","community_report":{"id":6,"creator_id":2,"community_id":5,
+               "original_community_name":"bad","original_community_title":"Bad place","reason":"hate",
+               "resolved":false,"published_at":"2026-12-02T10:00:00Z"},
+              "community":{"id":5,"name":"bad","title":"Bad place","ap_id":"https://here.test/c/bad","local":true,
+               "removed":true},
+              "creator":{"id":2,"name":"victim","ap_id":"https://here.test/u/victim","local":true}}
+            ],"next_page":"abc"}
+            """#.utf8))
+        let page = try await v4(host).adminReports(about: .communities, unresolvedOnly: false, cursor: nil)
+        #expect(page.items.map(\.id) == ["message-4", "community-6"])
+        #expect(page.nextCursor == "abc")
+        #expect(page.items[0].resolver?.name == "boss")
+        #expect(page.items[0].isResolved)
+        #expect(page.items[1].originalText == "Bad place\n\nbad")
+        guard case let .community(community) = page.items[1].subject else { Issue.record("not a community"); return }
+        #expect(community.isRemoved)
+        let query = try #require(try last(host).url.query())
+        #expect(query.contains("type_=communities") && query.contains("show_community_rule_violations=true"))
+
+        FakeServer.respond(on: host, json: Data(#"{"success":true}"#.utf8))
+        try await v4(host).resolve(page.items[0], true)
+        #expect(try last(host).url.path() == "/api/v4/private_message/report/resolve")
+        try await v4(host).resolve(page.items[1], false)
+        #expect(try last(host).url.path() == "/api/v4/community/report/resolve")
+        #expect(try body(last(host))["report_id"] as? Int == 6)
+        #expect(try body(last(host))["resolved"] as? Bool == false)
+
+        try await v4(host).remove(communityID: 5, false, reason: " back ")
+        #expect(try last(host).url.path() == "/api/v4/community/remove")
+        #expect(try body(last(host))["removed"] as? Bool == false)
+        #expect(try body(last(host))["reason"] as? String == "back")
     }
 
     @Test func guestsCannotAdminister() async {

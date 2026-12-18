@@ -39,6 +39,8 @@ enum HomeRoute: Hashable {
     /// Sign-up applications waiting for an admin.
     case applications
     case bannedPeople
+    /// Reports about private messages and communities.
+    case adminReports
 }
 
 /// State shared by the Home tab, the side menu and the tab bar.

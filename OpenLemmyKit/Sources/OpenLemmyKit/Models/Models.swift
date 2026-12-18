@@ -70,6 +70,8 @@ public struct Community: Identifiable, Hashable, Sendable {
     public var isLocal: Bool
     public var subscribers: Int?
     public var instanceID: Int?
+    /// Taken down by an admin; only admins still see it.
+    public var isRemoved = false
 
     public init(
         id: Int, name: String, title: String, summary: String? = nil, iconURL: URL? = nil,
