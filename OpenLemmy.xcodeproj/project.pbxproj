@@ -42,6 +42,7 @@
 		5D9ED57EB7F54588136A3BD1 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5213B3BAB925D1605180FA4 /* AccountView.swift */; };
 		640DE3B614CCC71109B68E57 /* SignUpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 326DF4B815A313C3C4EE5E76 /* SignUpView.swift */; };
 		651B8AD44CB47290A9C0025F /* InstanceMediaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 117E245FC16F530FFFCEE966 /* InstanceMediaView.swift */; };
+		668BB9CC3E5FD3E9DBDD03B9 /* OAuthSignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBFCFADE5D32676B52B4D116 /* OAuthSignInView.swift */; };
 		69FA230E6B6631F337186A4E /* TwoFactorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDF6E2CCE596B26862919FE7 /* TwoFactorView.swift */; };
 		6EC0613505003BD4A6FFB1E3 /* HomeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCC13C336D32B4323C86881E /* HomeModel.swift */; };
 		6F57FD085E64E15A6DFD6F44 /* EditProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16AAEE3E2AEBBBDF837EBF5E /* EditProfileView.swift */; };
@@ -181,6 +182,7 @@
 		F190ACC0F16F108F3F622365 /* PostCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostCard.swift; sourceTree = "<group>"; };
 		F752AD2976ED2A6B93E70A17 /* MarkdownEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownEditor.swift; sourceTree = "<group>"; };
 		FAD6CADDFA4775F0E32F4BE1 /* SettingsMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsMenu.swift; sourceTree = "<group>"; };
+		FBFCFADE5D32676B52B4D116 /* OAuthSignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OAuthSignInView.swift; sourceTree = "<group>"; };
 		FCC13C336D32B4323C86881E /* HomeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeModel.swift; sourceTree = "<group>"; };
 		FD6AFC68BEB24195F2C3F630 /* InstanceSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstanceSheets.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -320,6 +322,7 @@
 				1C38F92CC76D11D99A5CDB88 /* InstanceDetailView.swift */,
 				8D9A33547E6D08D5352E15C0 /* InstancePickerView.swift */,
 				3BDB2FD0897550265BDE4D4B /* LoginView.swift */,
+				FBFCFADE5D32676B52B4D116 /* OAuthSignInView.swift */,
 				26BD6FBEBD0F6CF6B982A677 /* OnboardingFlow.swift */,
 				326DF4B815A313C3C4EE5E76 /* SignUpView.swift */,
 			);
@@ -572,6 +575,7 @@
 				B4EDDA761B1045D600336506 /* MultiCommunityView.swift in Sources */,
 				14650ADB7FCBA157DAE08D8F /* NSFWPrefs.swift in Sources */,
 				BC5522FD95327368D789537F /* NotificationMenus.swift in Sources */,
+				668BB9CC3E5FD3E9DBDD03B9 /* OAuthSignInView.swift in Sources */,
 				AE5F4C0DF33B1A02A1C77EB0 /* OnboardingFlow.swift in Sources */,
 				5654633EA43B742697936E47 /* OpenLemmyApp.swift in Sources */,
 				D8C7618527D819B51BD10A7E /* PagedList.swift in Sources */,

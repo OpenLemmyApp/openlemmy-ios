@@ -36,6 +36,10 @@ public struct LemmyV3Client: LemmyClient {
         return site.my_user?.model
     }
 
+    /// Lemmy 0.19 has no sign-in services.
+    public func startOAuth(with provider: OAuthProvider) throws -> OAuthAttempt { throw LemmyError.unsupported }
+    public func signIn(with oauth: OAuthSignIn) async throws -> LoginResult { throw LemmyError.unsupported }
+
     public func login(username: String, password: String, totp: String?) async throws -> LoginResult {
         let body = V3.LoginBody(username_or_email: username, password: password, totp_2fa_token: totp.nilIfBlank)
         let response: V3.LoginResponse = try await http.send(.post, "user/login", body: body)

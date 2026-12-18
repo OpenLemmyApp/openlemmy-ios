@@ -15,6 +15,9 @@ struct LoginView: View {
     @State private var message: String?
     @State private var isError = false
     @State private var reset: ResetRequest?
+    /// For the "Continue with …" buttons.
+    @State private var signInInfo: InstanceInfo?
+    @State private var oauthChoice: OAuthChoice?
 
     /// What was typed when "Forgot password?" was tapped. A plain flag would open the sheet
     /// with old values, because the body does not always read these fields.
@@ -94,6 +97,11 @@ struct LoginView: View {
                 Button("Forgot password?") { reset = ResetRequest(host: host, username: username) }
                     .disabled(working)
             }
+
+            OAuthProvidersSection(info: signInInfo, chosen: $oauthChoice)
+        }
+        .sheet(item: $oauthChoice) { choice in
+            OAuthSignInView(firstAttempt: choice.attempt, info: choice.info, onFinish: onFinish)
         }
         .sheet(item: $reset) { request in
             ForgotPasswordView(presetHost: presetHost, host: request.host, username: request.username) { result in
@@ -107,6 +115,15 @@ struct LoginView: View {
         .navigationTitle(presetHost.map { "Sign in to \($0)" } ?? String(localized: "Sign in"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { focus = presetHost == nil ? .host : .username }
+        .task(id: try? LemmyConnector.normalizeHost(presetHost ?? host)) {
+            signInInfo = nil
+            guard let clean = try? LemmyConnector.normalizeHost(presetHost ?? host) else { return }
+            if presetHost == nil { try? await Task.sleep(for: .milliseconds(600)) }
+            guard !Task.isCancelled else { return }
+            let found = try? await model.signInInfo(host: clean)
+            guard !Task.isCancelled else { return }
+            signInInfo = found
+        }
     }
 
     private func submit() async {

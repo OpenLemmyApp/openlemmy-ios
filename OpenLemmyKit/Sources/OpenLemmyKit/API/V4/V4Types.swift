@@ -288,6 +288,7 @@ enum V4 {
                 let email_verification_required: Bool?
                 let application_question: String?
                 let users_active_month: Int?
+                let oauth_registration: Bool?
             }
             let site: Site
             let local_site: LocalSite?
@@ -296,11 +297,12 @@ enum V4 {
         let site_view: SiteView
         let version: String
         let captcha_enabled: Bool?
+        let oauth_providers: [PublicOAuthProvider]?
 
         func model(host: String) -> InstanceInfo {
             let site = site_view.site
             let local = site_view.local_site
-            return InstanceInfo(
+            var info = InstanceInfo(
                 host: host, name: site.name,
                 summary: site.summary.nilIfBlank ?? site.description.nilIfBlank,
                 sidebar: site.sidebar.nilIfBlank, iconURL: site.icon.nonEmptyURL,
@@ -313,6 +315,9 @@ enum V4 {
                 activeUsersMonth: local?.users_active_month,
                 usernameLength: 2...20
             )
+            info.oauthProviders = (oauth_providers ?? []).compactMap(\.model)
+            info.oauthSignUpOpen = local?.oauth_registration ?? false
+            return info
         }
     }
 

@@ -67,7 +67,7 @@ comment list/create/edit/delete/vote/save, follow community, image upload/delete
 | ✅ Private notes on users: written from the profile menu, marked beside the name in posts and comments | – | `person/note` |
 | ✅ Notification settings per post / community; the fuller ones make Lemmy join a community on another instance | – | `post/notifications`, `community/notifications` |
 | ✅ Invite links: make, share, delete | – | `account/invite`, `account/invite/list` |
-| ⬜ OAuth sign-in | – | `oauth/authenticate` |
+| ✅ OAuth sign-in ("Continue with …"): the service's page in an in-app browser with its own private cookies; the code is taken from the `/oauth/callback` address before it loads; state and PKCE; asks for a username, the application answer or a two-factor code and makes a new trip when the instance wants them | – | `site` (`oauth_providers`), `oauth/authenticate` |
 
 ## Phase 4: Running a community (moderators)
 

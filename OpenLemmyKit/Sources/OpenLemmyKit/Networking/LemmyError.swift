@@ -74,6 +74,14 @@ extension LemmyError: LocalizedError {
             String(localized: "Two-factor sign-in is already on.")
         case "missing_totp_secret":
             String(localized: "The setup is no longer valid. Start it again.")
+        case "oauth_authorization_invalid", "oauth_login_failed", "invalid_code_verifier":
+            String(localized: "The sign-in service's answer was not accepted. Try again.")
+        case "oauth_registration_closed":
+            String(localized: "This instance doesn't make new accounts through that service. Sign in with an account you already have here.")
+        case "oauth_id_claim_missing", "oauth_username_claim_missing":
+            String(localized: "The sign-in service didn't share what the instance needs. Its admins have to fix the setup.")
+        case "registration_username_required":
+            String(localized: "Pick a username for your new account.")
         case "registration_closed":
             String(localized: "This instance does not take new accounts right now.")
         case "registration_application_answer_required":

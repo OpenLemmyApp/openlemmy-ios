@@ -350,6 +350,10 @@ public struct InstanceInfo: Hashable, Sendable {
     public var activeUsersMonth: Int?
     /// How long a username may be here.
     public var usernameLength: ClosedRange<Int>
+    /// "Sign in with …" services, Lemmy 1.0 and later.
+    public var oauthProviders: [OAuthProvider] = []
+    /// False when those services can sign in only people who already have an account here.
+    public var oauthSignUpOpen = false
 
     public init(
         host: String, name: String, summary: String? = nil, sidebar: String? = nil,

@@ -139,6 +139,33 @@ final class AppModel {
         return .signedIn
     }
 
+    /// What the sign-in screen needs to offer "Sign in with …".
+    func signInInfo(host: String) async throws -> InstanceInfo {
+        try await connector.connect(to: host).info
+    }
+
+    func startOAuth(with provider: OAuthProvider, on info: InstanceInfo) throws -> OAuthAttempt {
+        try connector.client(host: info.host, apiVersion: info.apiVersion, token: nil).startOAuth(with: provider)
+    }
+
+    func signIn(with oauth: OAuthSignIn, on info: InstanceInfo) async throws -> LoginOutcome {
+        let anonymous = connector.client(host: info.host, apiVersion: info.apiVersion, token: nil)
+        let result = try await anonymous.signIn(with: oauth)
+        guard let token = result.token else {
+            if result.verifyEmailSent {
+                return .pending(String(localized: "Check your inbox and verify your email, then sign in again."))
+            }
+            if result.registrationCreated {
+                return .pending(String(localized: "Your application was sent. You can sign in once an admin approves it."))
+            }
+            return .pending(String(localized: "The instance did not let you in yet. Try again later."))
+        }
+        let client = anonymous.authenticated(with: token)
+        let me = try await client.myUser()
+        try enter(client, info: info, me: me, username: me?.person.name ?? oauth.username ?? "", token: token)
+        return .signedIn
+    }
+
     enum SignUpOutcome: Equatable {
         case signedIn
         /// The account exists, but the instance wants one or both of these first.

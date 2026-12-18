@@ -16,6 +16,10 @@ public protocol LemmyClient: Sendable {
     func instanceInfo() async throws -> InstanceInfo
     func myUser() async throws -> MyUser?
     func login(username: String, password: String, totp: String?) async throws -> LoginResult
+    /// A new trip to one of `InstanceInfo.oauthProviders` (Lemmy 1.0 and later).
+    func startOAuth(with provider: OAuthProvider) throws -> OAuthAttempt
+    /// Signs in, or makes an account, with the code the sign-in service sent back.
+    func signIn(with oauth: OAuthSignIn) async throws -> LoginResult
     /// The letters to type over when signing up. Nil when the instance does not ask for any.
     func captcha() async throws -> Captcha?
     /// Makes an account. The result has a token when the account can be used at once.
