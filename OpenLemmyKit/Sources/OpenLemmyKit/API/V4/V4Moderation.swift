@@ -34,6 +34,7 @@ extension V4 {
         var sidebar: String?
         var nsfw: Bool?
         var posting_restricted_to_mods: Bool?
+        var visibility: String?
     }
 
     struct PostReport: Decodable {
@@ -118,7 +119,56 @@ extension V4 {
             }
         }
     }
-    struct ReportCountResponse: Decodable { let report_count: Int? }
+    struct ModerationCountsResponse: Decodable { let report_count: Int?; let pending_follow_count: Int? }
+    struct VoteView: Decodable {
+        let creator: Person
+        let creator_banned_from_community: Bool?
+        let is_upvote: Bool
+
+        var model: VoteRecord {
+            var voter = creator.model
+            voter.isBannedFromCommunity = creator_banned_from_community ?? false
+            return VoteRecord(voter: voter, isUpvote: is_upvote)
+        }
+    }
+    struct LockCommentBody: Encodable { let comment_id: Int; let locked: Bool; let reason: String }
+    struct PostWarningBody: Encodable { let post_id: Int; let reason: String }
+    struct CommentWarningBody: Encodable { let comment_id: Int; let reason: String }
+    struct ModEditPostBody: Encodable { let post_id: Int; let nsfw: Bool; let tags: [Int] }
+    struct CreateTagBody: Encodable {
+        let community_id: Int
+        let name: String
+        let display_name: String?
+        let summary: String?
+        let color: String
+    }
+    /// An empty text clears that field.
+    struct EditTagBody: Encodable {
+        let tag_id: Int
+        let display_name: String
+        let summary: String
+        let color: String
+    }
+    struct DeleteTagBody: Encodable { let tag_id: Int; let delete: Bool }
+    struct PendingFollowerView: Decodable {
+        let person: Person
+        let community: Community
+        let is_new_instance: Bool?
+        let follow_state: String?
+
+        var model: PendingFollower {
+            let state: PendingFollower.State = switch follow_state {
+            case "accepted": .approved
+            case "denied": .denied
+            default: .waiting
+            }
+            return PendingFollower(
+                person: person.model, community: community.model, state: state,
+                isNewInstance: is_new_instance ?? false)
+        }
+    }
+    struct ApproveFollowerBody: Encodable { let community_id: Int; let follower_id: Int; let approve: Bool }
+    struct CommunityReportBody: Encodable { let community_id: Int; let reason: String }
     struct NewCommunityResponse: Decodable {
         struct View: Decodable { let community: Community }
         let community_view: View
@@ -198,10 +248,10 @@ extension LemmyV4Client {
         return Page(items: response.items.compactMap(\.model), nextCursor: response.items.isEmpty ? nil : response.next_page)
     }
 
-    public func reportCount() async throws -> Int {
-        guard isAuthenticated else { return 0 }
-        let response: V4.ReportCountResponse = try await http.get("account/unread_counts")
-        return response.report_count ?? 0
+    public func moderationCounts() async throws -> ModerationCounts {
+        guard isAuthenticated else { return ModerationCounts() }
+        let response: V4.ModerationCountsResponse = try await http.get("account/unread_counts")
+        return ModerationCounts(reports: response.report_count ?? 0, pendingFollowers: response.pending_follow_count ?? 0)
     }
 
     public func resolve(_ report: Report, _ resolved: Bool) async throws {
@@ -219,7 +269,7 @@ extension LemmyV4Client {
         let body = V4.CommunityBody(
             name: draft.name, title: draft.title.trimmingCharacters(in: .whitespacesAndNewlines),
             summary: draft.summary.nilIfBlank, sidebar: draft.sidebar.nilIfBlank, nsfw: draft.isNSFW,
-            posting_restricted_to_mods: draft.postingRestrictedToMods)
+            posting_restricted_to_mods: draft.postingRestrictedToMods, visibility: draft.visibility.rawValue)
         let response: V4.NewCommunityResponse = try await http.send(.post, "community", body: body)
         return response.community_view.community.model
     }
@@ -235,6 +285,7 @@ extension LemmyV4Client {
         if new.postingRestrictedToMods != old.postingRestrictedToMods {
             body.posting_restricted_to_mods = new.postingRestrictedToMods
         }
+        if new.visibility != old.visibility { body.visibility = new.visibility.rawValue }
         let _: IgnoredResponse = try await http.send(.put, "community", body: body)
     }
 
@@ -256,6 +307,95 @@ extension LemmyV4Client {
     public func removeCommunityImage(_ kind: CommunityImageKind, communityID: Int) async throws {
         try requireSignIn()
         try await http.callWithoutBody(.delete, url: imageURL(kind, communityID: communityID))
+    }
+
+    public func votes(postID: Int, cursor: String?) async throws -> Page<VoteRecord> {
+        try requireSignIn()
+        return try await votes(at: "post/like/list", key: "post_id", id: postID, cursor: cursor)
+    }
+
+    public func votes(commentID: Int, cursor: String?) async throws -> Page<VoteRecord> {
+        try requireSignIn()
+        return try await votes(at: "comment/like/list", key: "comment_id", id: commentID, cursor: cursor)
+    }
+
+    private func votes(at path: String, key: String, id: Int, cursor: String?) async throws -> Page<VoteRecord> {
+        var items: [URLQueryItem] = []
+        items.add(key, id)
+        items.add("page_cursor", cursor)
+        items.add("limit", PageNumber.size)
+        let response: V4.Paged<V4.VoteView> = try await http.get(path, query: items)
+        return Page(items: response.items.map(\.model), nextCursor: response.items.isEmpty ? nil : response.next_page)
+    }
+
+    public func lock(commentID: Int, _ locked: Bool, reason: String) async throws -> Comment {
+        try requireSignIn()
+        let response: V4.CommentResponse = try await http.send(
+            .post, "comment/lock", body: V4.LockCommentBody(comment_id: commentID, locked: locked, reason: reason))
+        return response.comment_view.model
+    }
+
+    public func warn(postID: Int, reason: String) async throws {
+        try requireSignIn()
+        let _: IgnoredResponse = try await http.send(.post, "post/warn", body: V4.PostWarningBody(post_id: postID, reason: reason))
+    }
+
+    public func warn(commentID: Int, reason: String) async throws {
+        try requireSignIn()
+        let _: IgnoredResponse = try await http.send(
+            .post, "comment/warn", body: V4.CommentWarningBody(comment_id: commentID, reason: reason))
+    }
+
+    public func moderatorEdit(postID: Int, isNSFW: Bool, tagIDs: [Int]) async throws -> Post {
+        try requireSignIn()
+        let response: V4.PostResponse = try await http.send(
+            .put, "post/mod_edit", body: V4.ModEditPostBody(post_id: postID, nsfw: isNSFW, tags: tagIDs))
+        return response.post_view.model
+    }
+
+    public func createTag(communityID: Int, _ draft: TagDraft) async throws -> PostTag {
+        try requireSignIn()
+        let body = V4.CreateTagBody(
+            community_id: communityID, name: draft.name, display_name: draft.displayName.trimmingCharacters(in: .whitespacesAndNewlines).nilIfBlank,
+            summary: draft.summary.trimmingCharacters(in: .whitespacesAndNewlines).nilIfBlank, color: draft.colorValue)
+        let tag: V4.Tag = try await http.send(.post, "community/tag", body: body)
+        return tag.model
+    }
+
+    public func editTag(id: Int, _ draft: TagDraft) async throws -> PostTag {
+        try requireSignIn()
+        let body = V4.EditTagBody(
+            tag_id: id, display_name: draft.displayName.trimmingCharacters(in: .whitespacesAndNewlines), summary: draft.summary.trimmingCharacters(in: .whitespacesAndNewlines), color: draft.colorValue)
+        let tag: V4.Tag = try await http.send(.put, "community/tag", body: body)
+        return tag.model
+    }
+
+    public func deleteTag(id: Int, _ deleted: Bool) async throws {
+        try requireSignIn()
+        let _: IgnoredResponse = try await http.send(.delete, "community/tag", body: V4.DeleteTagBody(tag_id: id, delete: deleted))
+    }
+
+    public func pendingFollowers(waitingOnly: Bool, cursor: String?) async throws -> Page<PendingFollower> {
+        try requireSignIn()
+        var items: [URLQueryItem] = []
+        items.add("unread_only", waitingOnly)
+        items.add("page_cursor", cursor)
+        items.add("limit", PageNumber.size)
+        let response: V4.Paged<V4.PendingFollowerView> = try await http.get("community/pending_follows/list", query: items)
+        return Page(items: response.items.map(\.model), nextCursor: response.items.isEmpty ? nil : response.next_page)
+    }
+
+    public func approve(followerID: Int, communityID: Int, _ approved: Bool) async throws {
+        try requireSignIn()
+        let _: IgnoredResponse = try await http.send(
+            .post, "community/pending_follows/approve",
+            body: V4.ApproveFollowerBody(community_id: communityID, follower_id: followerID, approve: approved))
+    }
+
+    public func report(communityID: Int, reason: String) async throws {
+        try requireSignIn()
+        let _: IgnoredResponse = try await http.send(
+            .post, "community/report", body: V4.CommunityReportBody(community_id: communityID, reason: reason))
     }
 
     private func imageURL(_ kind: CommunityImageKind, communityID: Int) -> URL {

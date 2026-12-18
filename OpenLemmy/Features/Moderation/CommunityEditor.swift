@@ -102,6 +102,15 @@ struct CommunityEditor: View {
                     Toggle("NSFW community", isOn: $draft.isNSFW)
                     Toggle("Only moderators can post", isOn: $draft.postingRestrictedToMods)
                 }
+                if app.client?.hasLemmy1Moderation == true {
+                    Section {
+                        Picker("Who can see it", selection: $draft.visibility) {
+                            ForEach(CommunityVisibility.allCases, id: \.self) { Text($0.title).tag($0) }
+                        }
+                    } footer: {
+                        Text(draft.visibility.explanation)
+                    }
+                }
             }
             .navigationTitle(isNew ? "New community" : "Edit community")
             .navigationBarTitleDisplayMode(.inline)
@@ -240,5 +249,27 @@ struct CommunityEditor: View {
     private func close() {
         if imagesChanged { onSaved(nil) }
         dismiss()
+    }
+}
+
+extension CommunityVisibility {
+    var title: LocalizedStringKey {
+        switch self {
+        case .public: "Everybody"
+        case .unlisted: "Unlisted"
+        case .localOnlyPublic: "This instance only"
+        case .localOnlyPrivate: "Signed-in people here"
+        case .private: "Approved people"
+        }
+    }
+
+    var explanation: LocalizedStringKey {
+        switch self {
+        case .public: "Anyone on any instance can find, read and join it."
+        case .unlisted: "Anyone with the link can read and join it, but it is left out of community lists and the Local and All feeds."
+        case .localOnlyPublic: "It is not shared with other instances. Anyone can read it here, and only people with an account here can take part."
+        case .localOnlyPrivate: "It is not shared with other instances, and only people signed in here can read it."
+        case .private: "People ask to join, and a moderator approves them before they can read or post. Requests show up in Join requests."
+        }
     }
 }

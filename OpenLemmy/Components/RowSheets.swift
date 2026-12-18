@@ -7,6 +7,9 @@ enum RowSheet: Identifiable {
     case report(ReportTarget)
     case remove(RemovalTarget)
     case ban(BanTarget)
+    case votes(RemovalTarget)
+    case warn(RemovalTarget)
+    case moderatorEdit(Post)
 
     var id: String {
         switch self {
@@ -14,6 +17,9 @@ enum RowSheet: Identifiable {
         case let .report(target): "report-\(target.id)"
         case let .remove(target): "remove-\(target.id)"
         case let .ban(target): "ban-\(target.id)"
+        case let .votes(target): "votes-\(target.id)"
+        case let .warn(target): "warn-\(target.id)"
+        case let .moderatorEdit(post): "mod-edit-\(post.id)"
         }
     }
 }
@@ -51,6 +57,12 @@ private struct RowSheetsModifier: ViewModifier {
                     RemoveSheet(target: target)
                 case let .ban(target):
                     BanSheet(target: target)
+                case let .votes(target):
+                    VotesSheet(target: target)
+                case let .warn(target):
+                    WarnSheet(target: target)
+                case let .moderatorEdit(post):
+                    ModeratorEditSheet(post: post)
                 }
             }
     }

@@ -55,6 +55,21 @@ struct SideMenu: View {
                                     .accessibilityLabel("\(app.reportCount) waiting")
                             }
                         }
+                        if app.moderationCounts.pendingFollowers > 0 {
+                            menuRow {
+                                home.open(.joinRequests)
+                            } label: {
+                                Label("Join requests", systemImage: "person.badge.clock")
+                                Spacer()
+                                Text(app.moderationCounts.pendingFollowers.compact)
+                                    .font(.caption.bold())
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 2)
+                                    .foregroundStyle(.white)
+                                    .background(.orange, in: Capsule())
+                                    .accessibilityLabel("\(app.moderationCounts.pendingFollowers) waiting")
+                            }
+                        }
                         ForEach(sorted(me.moderates)) { communityRow($0) }
                     }
                 }

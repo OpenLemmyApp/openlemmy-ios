@@ -110,6 +110,20 @@ extension V3 {
     struct PostReportsResponse: Decodable { let post_reports: [PostReportView] }
     struct CommentReportsResponse: Decodable { let comment_reports: [CommentReportView] }
     struct ReportCountResponse: Decodable { let post_reports: Int?; let comment_reports: Int? }
+    /// `score` is 1 for an upvote and -1 for a downvote.
+    struct VoteView: Decodable {
+        let creator: Person
+        let creator_banned_from_community: Bool?
+        let score: Int
+
+        var model: VoteRecord {
+            var voter = creator.model
+            voter.isBannedFromCommunity = creator_banned_from_community ?? false
+            return VoteRecord(voter: voter, isUpvote: score > 0)
+        }
+    }
+    struct PostLikesResponse: Decodable { let post_likes: [VoteView] }
+    struct CommentLikesResponse: Decodable { let comment_likes: [VoteView] }
 }
 
 extension LemmyV3Client {
@@ -193,11 +207,47 @@ extension LemmyV3Client {
         return Page(items: sorted, nextCursor: PageNumber.next(after: page, received: max(posts.count, comments.count)))
     }
 
-    public func reportCount() async throws -> Int {
-        guard isAuthenticated else { return 0 }
+    public func moderationCounts() async throws -> ModerationCounts {
+        guard isAuthenticated else { return ModerationCounts() }
         let response: V3.ReportCountResponse = try await http.get("user/report_count")
-        return (response.post_reports ?? 0) + (response.comment_reports ?? 0)
+        return ModerationCounts(reports: (response.post_reports ?? 0) + (response.comment_reports ?? 0))
     }
+
+    public func votes(postID: Int, cursor: String?) async throws -> Page<VoteRecord> {
+        try requireSignIn()
+        let page = PageNumber.current(cursor)
+        let response: V3.PostLikesResponse = try await http.get("post/like/list", query: Self.voteQuery("post_id", postID, page))
+        return Page(items: response.post_likes.map(\.model), nextCursor: PageNumber.next(after: page, received: response.post_likes.count))
+    }
+
+    public func votes(commentID: Int, cursor: String?) async throws -> Page<VoteRecord> {
+        try requireSignIn()
+        let page = PageNumber.current(cursor)
+        let response: V3.CommentLikesResponse = try await http.get(
+            "comment/like/list", query: Self.voteQuery("comment_id", commentID, page))
+        return Page(items: response.comment_likes.map(\.model), nextCursor: PageNumber.next(after: page, received: response.comment_likes.count))
+    }
+
+    private static func voteQuery(_ key: String, _ id: Int, _ page: Int) -> [URLQueryItem] {
+        var items: [URLQueryItem] = []
+        items.add(key, id)
+        items.add("page", page)
+        items.add("limit", PageNumber.size)
+        return items
+    }
+
+    public func lock(commentID: Int, _ locked: Bool, reason: String) async throws -> Comment { throw LemmyError.unsupported }
+    public func warn(postID: Int, reason: String) async throws { throw LemmyError.unsupported }
+    public func warn(commentID: Int, reason: String) async throws { throw LemmyError.unsupported }
+    public func moderatorEdit(postID: Int, isNSFW: Bool, tagIDs: [Int]) async throws -> Post { throw LemmyError.unsupported }
+    public func createTag(communityID: Int, _ draft: TagDraft) async throws -> PostTag { throw LemmyError.unsupported }
+    public func editTag(id: Int, _ draft: TagDraft) async throws -> PostTag { throw LemmyError.unsupported }
+    public func deleteTag(id: Int, _ deleted: Bool) async throws { throw LemmyError.unsupported }
+    public func pendingFollowers(waitingOnly: Bool, cursor: String?) async throws -> Page<PendingFollower> {
+        throw LemmyError.unsupported
+    }
+    public func approve(followerID: Int, communityID: Int, _ approved: Bool) async throws { throw LemmyError.unsupported }
+    public func report(communityID: Int, reason: String) async throws { throw LemmyError.unsupported }
 
     public func resolve(_ report: Report, _ resolved: Bool) async throws {
         try requireSignIn()

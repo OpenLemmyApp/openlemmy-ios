@@ -447,6 +447,9 @@ public extension LemmyClient {
     var hasNotificationSettings: Bool { apiVersion == .v4 }
     var hasInvites: Bool { apiVersion == .v4 }
     var hasCommunitySummary: Bool { apiVersion == .v4 }
+    var hasCommunityReports: Bool { apiVersion == .v4 }
+    /// Locking comments, warnings, managing post tags, private communities and join requests.
+    var hasLemmy1Moderation: Bool { apiVersion == .v4 }
     /// Lifting a ban can bring back what was removed with it.
     var canRestoreBannedContent: Bool { apiVersion == .v4 }
 }

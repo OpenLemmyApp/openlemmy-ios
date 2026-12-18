@@ -13,6 +13,7 @@ struct CommunityView: View {
     @State private var model: CommunityPageModel
     @State private var isComposing = false
     @State private var blocking: BlockTarget?
+    @State private var reporting: ReportTarget?
     @State private var error: String?
 
     init(community: Community) {
@@ -62,6 +63,7 @@ struct CommunityView: View {
             PostComposer(community: shown) { _ in Task { await model.feed.reload(using: app.client) } }
         }
         .blockConfirmation($blocking, app: app) { error = $0 }
+        .sheet(item: $reporting) { ReportSheet(target: $0) }
         .alert("Something went wrong", isPresented: .init(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -156,6 +158,11 @@ struct CommunityView: View {
 
         Divider()
 
+        if app.client?.hasCommunityReports == true, !app.canModerate(shown) {
+            Button("Report community", systemImage: "flag", role: .destructive) {
+                if app.requireSignIn() { reporting = .community(shown) }
+            }
+        }
         if isBlocked {
             Button("Unblock c/\(shown.name)", systemImage: "eye") { unblock() }
         } else {

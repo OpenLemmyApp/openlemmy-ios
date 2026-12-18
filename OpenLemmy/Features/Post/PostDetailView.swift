@@ -160,6 +160,21 @@ final class PostDetailModel {
         rebuildTree()
     }
 
+    /// Locking a comment locks every reply under it too, on the instance and here.
+    func lock(_ comment: Comment, using client: (any LemmyClient)?) async {
+        guard let client else { return }
+        do {
+            let locked = try await client.lock(commentID: comment.id, !comment.isLocked, reason: "")
+            for var reply in collection.comments where reply.path.contains(comment.id) && reply.id != comment.id {
+                reply.isLocked = locked.isLocked
+                collection.replace(reply)
+            }
+            update(locked)
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
     func distinguish(_ comment: Comment, using client: (any LemmyClient)?) async {
         guard let client else { return }
         do {
@@ -313,6 +328,7 @@ struct PostDetailView: View {
                         }
                     },
                     onDistinguish: { Task { await model.distinguish(node.comment, using: app.client) } },
+                    onLock: { Task { await model.lock(node.comment, using: app.client) } },
                     onLoadReplies: { Task { await model.loadReplies(to: node.comment, using: app.client) } }
                 )
                 .contentShape(Rectangle())
@@ -451,6 +467,8 @@ struct CommentRow: View {
     let onVote: (Vote) -> Void
     /// Marks or unmarks your own comment as written as a moderator.
     var onDistinguish: () -> Void = {}
+    /// Locks or unlocks the replies under the comment (Lemmy 1.0 and later).
+    var onLock: () -> Void = {}
     let onLoadReplies: () -> Void
 
     // The row asks, not the list: on iOS 26 the question opens beside the view that asks.
@@ -461,6 +479,11 @@ struct CommentRow: View {
     @State private var error: String?
 
     private var comment: Comment { node.comment }
+
+    /// Moderators can still answer under a locked comment.
+    private var offersReply: Bool {
+        canReply && !comment.isDeleted && !comment.isRemoved && (!comment.isLocked || moderates != nil)
+    }
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
@@ -491,6 +514,10 @@ struct CommentRow: View {
                             .accessibilityLabel("Bot")
                     }
                     NoteMark(person: comment.creator).font(.caption2)
+                    if comment.isLocked {
+                        Image(systemName: "lock.fill").font(.caption2).foregroundStyle(.orange)
+                            .accessibilityLabel("Replies locked")
+                    }
                     Text("· \(comment.published.shortAge)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -546,7 +573,7 @@ struct CommentRow: View {
                                 .foregroundStyle(comment.myVote == .down ? Color.downvote : .secondary)
                         }
                         .accessibilityLabel("Downvote")
-                        if canReply && !comment.isDeleted && !comment.isRemoved {
+                        if offersReply {
                             Button(action: onReply) {
                                 Image(systemName: "arrowshape.turn.up.left")
                                     .foregroundStyle(.secondary)
@@ -577,7 +604,7 @@ struct CommentRow: View {
                 }
             }
             .contextMenu {
-                if canReply && !comment.isDeleted && !comment.isRemoved {
+                if offersReply {
                     Button("Reply", systemImage: "arrowshape.turn.up.left", action: onReply)
                 }
                 if !comment.isDeleted && !comment.isRemoved {
@@ -596,6 +623,16 @@ struct CommentRow: View {
                     if isMine && !comment.isDeleted && !comment.isRemoved {
                         Button(comment.isDistinguished ? "Unmark as moderator" : "Mark as moderator",
                                systemImage: comment.isDistinguished ? "shield.slash" : "shield", action: onDistinguish)
+                    }
+                    Button("See votes", systemImage: "arrow.up.arrow.down") { presentRowSheet(.votes(.comment(comment))) }
+                    if app.client?.hasLemmy1Moderation == true, !comment.isDeleted, !comment.isRemoved {
+                        Button(comment.isLocked ? "Unlock replies" : "Lock replies",
+                               systemImage: comment.isLocked ? "lock.open" : "lock", action: onLock)
+                        if !isMine {
+                            Button("Warn author…", systemImage: "exclamationmark.bubble") {
+                                presentRowSheet(.warn(.comment(comment)))
+                            }
+                        }
                     }
                     // Your own comments you delete instead.
                     if !comment.isDeleted, !isMine || comment.isRemoved {

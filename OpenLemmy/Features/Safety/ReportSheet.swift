@@ -6,12 +6,15 @@ enum ReportTarget: Identifiable {
     case post(Post)
     case comment(Comment)
     case message(PrivateMessage)
+    /// A whole community, to its instance's admins (Lemmy 1.0 and later).
+    case community(Community)
 
     var id: String {
         switch self {
         case let .post(post): "post-\(post.id)"
         case let .comment(comment): "comment-\(comment.id)"
         case let .message(message): "message-\(message.id)"
+        case let .community(community): "community-\(community.id)"
         }
     }
 }
@@ -73,7 +76,19 @@ struct ReportSheet: View {
         case .post: "Report post"
         case .comment: "Report comment"
         case .message: "Report message"
+        case .community: "Report community"
         }
+    }
+
+    private var isCommunity: Bool {
+        if case .community = target { return true }
+        return false
+    }
+
+    /// A community is not measured against its own rules.
+    private var reasons: [ReportReason] {
+        if case .community = target { return ReportReason.allCases.filter { $0 != .rules } }
+        return ReportReason.allCases
     }
 
     private var trimmedDetails: String { details.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -91,7 +106,7 @@ struct ReportSheet: View {
                     ContentUnavailableView {
                         Label("Report sent", systemImage: "checkmark.circle")
                     } description: {
-                        Text("Thank you. Moderators will review it.")
+                        Text(isCommunity ? LocalizedStringKey("Thank you. Admins will review it.") : "Thank you. Moderators will review it.")
                     }
                 } else {
                     form
@@ -130,7 +145,7 @@ struct ReportSheet: View {
     private var form: some View {
         Form {
             Section {
-                ForEach(ReportReason.allCases) { option in
+                ForEach(reasons) { option in
                     Button {
                         reason = option
                     } label: {
@@ -163,9 +178,12 @@ struct ReportSheet: View {
             // A plain row rather than a section footer: opened from a feed row, footers
             // came out as white rows.
             Group {
-                if case .message = target {
+                switch target {
+                case .message:
                     Text("Reports of messages go to the admins of the instances involved.")
-                } else {
+                case .community:
+                    Text("Reports of communities go to the admins of your instance and of the instance the community is on, not to its moderators.")
+                default:
                     Text("Reports go to the moderators of the community and the admins of the instances involved.")
                 }
             }
@@ -185,6 +203,7 @@ struct ReportSheet: View {
             case let .post(post): try await client.report(postID: post.id, reason: text)
             case let .comment(comment): try await client.report(commentID: comment.id, reason: text)
             case let .message(message): try await client.report(messageID: message.id, reason: text)
+            case let .community(community): try await client.report(communityID: community.id, reason: text)
             }
             withAnimation { isSent = true }
         } catch {

@@ -253,6 +253,8 @@ public struct Comment: Identifiable, Hashable, Sendable {
     public var isDeleted: Bool
     public var isRemoved: Bool
     public var isDistinguished: Bool
+    /// No new replies under it, except from moderators (Lemmy 1.0 and later).
+    public var isLocked: Bool
     public var apID: URL?
 
     public var creator: Person
@@ -269,8 +271,8 @@ public struct Comment: Identifiable, Hashable, Sendable {
     public init(
         id: Int, postID: Int, content: String, path: [Int], published: Date,
         updated: Date? = nil, isDeleted: Bool = false, isRemoved: Bool = false,
-        isDistinguished: Bool = false, apID: URL? = nil, creator: Person, score: Int = 0,
-        upvotes: Int = 0, downvotes: Int = 0, childCount: Int = 0, myVote: Vote = .none,
+        isDistinguished: Bool = false, isLocked: Bool = false, apID: URL? = nil, creator: Person,
+        score: Int = 0, upvotes: Int = 0, downvotes: Int = 0, childCount: Int = 0, myVote: Vote = .none,
         isSaved: Bool = false
     ) {
         self.id = id
@@ -282,6 +284,7 @@ public struct Comment: Identifiable, Hashable, Sendable {
         self.isDeleted = isDeleted
         self.isRemoved = isRemoved
         self.isDistinguished = isDistinguished
+        self.isLocked = isLocked
         self.apID = apID
         self.creator = creator
         self.score = score

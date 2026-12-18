@@ -52,6 +52,18 @@ struct ManageCommunityView: View {
                         Label("Moderators", systemImage: "shield")
                             .badge(details.moderators.count)
                     }
+                    if app.client?.hasLemmy1Moderation == true {
+                        NavigationLink(value: HomeRoute.postTags(shown)) {
+                            Label("Post tags", systemImage: "tag")
+                                .badge(details.tags.count)
+                        }
+                        if details.draft.visibility == .private {
+                            NavigationLink(value: HomeRoute.joinRequests) {
+                                Label("Join requests", systemImage: "person.badge.clock")
+                                    .badge(app.moderationCounts.pendingFollowers)
+                            }
+                        }
+                    }
                 }
                 if details.isRemoved {
                     Section {

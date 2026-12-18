@@ -98,6 +98,10 @@ private struct HomeRouteView: View {
             ManageCommunityView(community: community)
         case let .moderators(community):
             ModeratorsView(community: community)
+        case let .postTags(community):
+            PostTagsView(community: community)
+        case .joinRequests:
+            JoinRequestsView()
         }
     }
 }

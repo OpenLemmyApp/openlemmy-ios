@@ -78,16 +78,16 @@ comment list/create/edit/delete/vote/save, follow community, image upload/delete
 | ✅ Ban from community | `community/ban_user` | same |
 | ✅ Remove / restore posts and comments | `post/remove`, `comment/remove` | same |
 | ✅ Lock post | `post/lock` | same |
-| ⬜ Lock comment | – | `comment/lock` |
+| ✅ Lock comment | – | `comment/lock` |
 | ✅ Pin post (community / instance) | `post/feature` | same |
 | ✅ Distinguish comment | `comment/distinguish` | same |
 | ✅ Report queue, resolve reports (posts and comments) | `post/report/list`, `comment/report/list`, `*/resolve`, `user/report_count` | `report/list`, `*/resolve` |
 | ⬜ Reports about messages and communities (admins) | `private_message/report/*` | `report/list`, `community/report/resolve` |
-| ⬜ See who voted | `post/like/list`, `comment/like/list` | same |
-| ⬜ Edit a post as moderator, warn | – | `post/mod_edit`, `post/warn`, `comment/warn` |
-| ⬜ Approve followers of private communities | – | `community/pending_follows/*` |
-| ⬜ Manage post tags | – | `community/tag` |
-| ⬜ Report a community | – | `community/report` |
+| ✅ See who voted | `post/like/list`, `comment/like/list` | same |
+| ✅ Edit a post as moderator (tags, NSFW), warn | – | `post/mod_edit`, `post/warn`, `comment/warn` |
+| ✅ Private communities, approve followers | – | `community/pending_follows/*` |
+| ✅ Manage post tags | – | `community/tag` |
+| ✅ Report a community | – | `community/report` |
 
 ## Phase 5: Running an instance (admins)
 

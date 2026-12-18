@@ -19,6 +19,7 @@ struct PostMenu: View {
     @State private var reporting: ReportTarget?
     @State private var removing: RemovalTarget?
     @State private var banning: BanTarget?
+    @State private var moderatorSheet: RowSheet?
     @State private var blocking: BlockTarget?
     @State private var error: String?
 
@@ -126,6 +127,14 @@ struct PostMenu: View {
         .sheet(item: $reporting) { ReportSheet(target: $0) }
         .sheet(item: $removing) { RemoveSheet(target: $0) }
         .sheet(item: $banning) { BanSheet(target: $0) }
+        .sheet(item: $moderatorSheet) { sheet in
+            switch sheet {
+            case let .votes(target): VotesSheet(target: target)
+            case let .warn(target): WarnSheet(target: target)
+            case let .moderatorEdit(post): ModeratorEditSheet(post: post)
+            default: EmptyView()
+            }
+        }
         .blockConfirmation($blocking, app: app) { error = $0 }
         .alert("Something went wrong", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK") { error = nil }
@@ -151,6 +160,13 @@ struct PostMenu: View {
                     }
                 }
             }
+            Button("See votes", systemImage: "arrow.up.arrow.down") { show(.votes(.post(post))) }
+            if app.client?.hasLemmy1Moderation == true, !post.isDeleted {
+                Button("Edit tags and NSFW…", systemImage: "tag") { show(.moderatorEdit(post)) }
+                if !isMine {
+                    Button("Warn author…", systemImage: "exclamationmark.bubble") { show(.warn(.post(post))) }
+                }
+            }
             // Your own posts you delete instead.
             if !isMine || post.isRemoved {
                 Button(post.isRemoved ? "Restore post…" : "Remove post…",
@@ -173,6 +189,7 @@ struct PostMenu: View {
         case let .report(target): reporting = target
         case let .remove(target): removing = target
         case let .ban(target): banning = target
+        case .votes, .warn, .moderatorEdit: moderatorSheet = sheet
         }
     }
 

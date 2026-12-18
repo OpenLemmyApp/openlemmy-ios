@@ -181,10 +181,10 @@ struct ModerationTests {
         let old = "resolve.v3.test", new = "resolve.v4.test"
         FakeServer.respond(on: old, json: Data(#"{"post_reports":2,"comment_reports":3}"#.utf8))
         FakeServer.respond(on: new, json: Data(#"{"notification_count":1,"report_count":4}"#.utf8))
-        #expect(try await v3(old).reportCount() == 5)
-        #expect(try await v4(new).reportCount() == 4)
-        FakeServer.respond(on: new, json: Data(#"{"notification_count":1}"#.utf8))
-        #expect(try await v4(new).reportCount() == 0)
+        #expect(try await v3(old).moderationCounts() == ModerationCounts(reports: 5))
+        #expect(try await v4(new).moderationCounts() == ModerationCounts(reports: 4))
+        FakeServer.respond(on: new, json: Data(#"{"notification_count":1,"pending_follow_count":2}"#.utf8))
+        #expect(try await v4(new).moderationCounts() == ModerationCounts(reports: 0, pendingFollowers: 2))
 
         let post = try LemmyJSON.decoder.decode(V3.PostView.self, from: json(fixture("v3_posts", "posts"))).model
         let person = post.creator
@@ -270,9 +270,145 @@ struct ModerationTests {
             await #expect(throws: LemmyError.self) { _ = try await client.remove(postID: 1, true, reason: "") }
             await #expect(throws: LemmyError.self) { try await client.deleteCommunity(id: 1, true) }
             await #expect(throws: LemmyError.self) { _ = try await client.reports(communityID: nil, unresolvedOnly: true, cursor: nil) }
-            #expect(try await client.reportCount() == 0)
+            #expect(try await client.moderationCounts() == ModerationCounts())
+            await #expect(throws: LemmyError.self) { _ = try await client.votes(postID: 1, cursor: nil) }
         }
         for host in hosts { #expect(FakeServer.requests(on: host).isEmpty) }
+    }
+
+    // MARK: Votes
+
+    @Test func whoVoted() async throws {
+        let old = "votes.v3.test", new = "votes.v4.test"
+        FakeServer.respond(on: old, json: Data(#"""
+            {"post_likes":[{"creator":{"id":1,"name":"a"},"creator_banned_from_community":true,"score":-1},
+                           {"creator":{"id":2,"name":"b"},"score":1}]}
+            """#.utf8))
+        let first = try await v3(old).votes(postID: 7, cursor: nil)
+        #expect(first.items.map(\.isUpvote) == [false, true])
+        #expect(first.items.first?.voter.isBannedFromCommunity == true)
+        #expect(first.nextCursor == nil)
+        #expect(try last(old).url.path() == "/api/v3/post/like/list")
+        #expect(try last(old).url.query()?.contains("post_id=7") == true)
+
+        FakeServer.respond(on: old, json: Data(#"{"comment_likes":[]}"#.utf8))
+        _ = try await v3(old).votes(commentID: 9, cursor: "3")
+        #expect(try last(old).url.path() == "/api/v3/comment/like/list")
+        #expect(try last(old).url.query()?.contains("page=3") == true)
+
+        FakeServer.respond(on: new, json: Data(#"""
+            {"items":[{"creator":{"id":1,"name":"a"},"creator_banned":false,"creator_banned_from_community":false,
+                       "is_upvote":true}],"next_page":"N"}
+            """#.utf8))
+        let page = try await v4(new).votes(commentID: 9, cursor: "C")
+        #expect(page.items.map(\.voter.name) == ["a"])
+        #expect(page.items.first?.isUpvote == true)
+        #expect(page.nextCursor == "N")
+        #expect(try last(new).url.path() == "/api/v4/comment/like/list")
+        #expect(try last(new).url.query()?.contains("page_cursor=C") == true)
+    }
+
+    // MARK: Lemmy 1.0 only
+
+    @Test func lockWarnAndModeratorEdit() async throws {
+        let host = "mod-v4.test"
+        FakeServer.respond(on: host, json: try json(["comment_view": fixture("v4_comments", "items")]))
+        let client = v4(host)
+        _ = try await client.lock(commentID: 9, true, reason: "heated")
+        #expect(try last(host).url.path() == "/api/v4/comment/lock")
+        #expect(try body(last(host))["reason"] as? String == "heated")
+        try await client.warn(commentID: 9, reason: "be kind")
+        #expect(try last(host).url.path() == "/api/v4/comment/warn")
+        #expect(try body(last(host))["comment_id"] as? Int == 9)
+
+        FakeServer.respond(on: host, json: try json(["post_view": fixture("v4_posts", "items")]))
+        try await client.warn(postID: 5, reason: "off topic")
+        #expect(try last(host).url.path() == "/api/v4/post/warn")
+        _ = try await client.moderatorEdit(postID: 5, isNSFW: true, tagIDs: [])
+        #expect(try last(host).method == "PUT")
+        #expect(try last(host).url.path() == "/api/v4/post/mod_edit")
+        // An empty list takes every tag off; leaving it out would keep them.
+        #expect(try body(last(host))["tags"] as? [Int] == [])
+        #expect(try body(last(host))["nsfw"] as? Bool == true)
+
+        let old = v3("mod-v3-only.test")
+        await #expect(throws: LemmyError.self) { _ = try await old.lock(commentID: 9, true, reason: "") }
+        await #expect(throws: LemmyError.self) { try await old.report(communityID: 3, reason: "x") }
+        #expect(FakeServer.requests(on: "mod-v3-only.test").isEmpty)
+    }
+
+    @Test func readsLockedComments() throws {
+        var raw = try fixture("v4_comments", "items")
+        var comment = try #require(raw["comment"] as? [String: Any])
+        comment["locked"] = true
+        raw["comment"] = comment
+        #expect(try LemmyJSON.decoder.decode(V4.CommentView.self, from: json(raw)).model.isLocked)
+    }
+
+    @Test func tags() async throws {
+        let host = "tags.v4.test"
+        FakeServer.respond(on: host, json: Data(#"""
+            {"id":4,"ap_id":"https://x.test/c/a/tag/news","name":"news","display_name":"News","summary":null,
+             "community_id":3,"published_at":"2026-12-01T00:00:00Z","deleted":false,"color":"color07"}
+            """#.utf8))
+        let client = v4(host)
+        let made = try await client.createTag(communityID: 3, TagDraft(name: "news", displayName: " News ", colorIndex: 7))
+        #expect(made.id == 4)
+        #expect(made.colorIndex == 7)
+        #expect(try body(last(host))["display_name"] as? String == "News")
+        #expect(try body(last(host))["summary"] == nil)
+        #expect(try body(last(host))["color"] as? String == "color07")
+
+        _ = try await client.editTag(id: 4, TagDraft(name: "news", colorIndex: 12))
+        #expect(try last(host).method == "PUT")
+        // Empty text clears the label.
+        #expect(try body(last(host))["display_name"] as? String == "")
+        #expect(try body(last(host))["color"] as? String == "color10")
+        #expect(try body(last(host))["name"] == nil)
+
+        try await client.deleteTag(id: 4, true)
+        #expect(try last(host).method == "DELETE")
+        #expect(try body(last(host))["delete"] as? Bool == true)
+
+        #expect(TagDraft(made).displayName == "News")
+        #expect(TagDraft.isValidName("world_news"))
+        #expect(!TagDraft.isValidName("World news"))
+    }
+
+    @Test func joinRequests() async throws {
+        let host = "pending.v4.test"
+        FakeServer.respond(on: host, json: Data(#"""
+            {"items":[{"person":{"id":1,"name":"a"},"community":{"id":3,"name":"club"},"is_new_instance":true,
+                       "follow_state":"approval_required"},
+                      {"person":{"id":2,"name":"b"},"community":{"id":3,"name":"club"},"is_new_instance":false,
+                       "follow_state":"denied"}],"next_page":null}
+            """#.utf8))
+        let client = v4(host)
+        let page = try await client.pendingFollowers(waitingOnly: true, cursor: nil)
+        #expect(page.items.map(\.state) == [.waiting, .denied])
+        #expect(page.items.first?.isNewInstance == true)
+        #expect(page.items.first?.id == "3-1")
+        #expect(try last(host).url.query()?.contains("unread_only=true") == true)
+
+        FakeServer.respond(on: host, json: Data(#"{"success":true}"#.utf8))
+        try await client.approve(followerID: 1, communityID: 3, true)
+        #expect(try last(host).url.path() == "/api/v4/community/pending_follows/approve")
+        #expect(try body(last(host))["follower_id"] as? Int == 1)
+        #expect(try body(last(host))["approve"] as? Bool == true)
+
+        try await client.report(communityID: 3, reason: "spam")
+        #expect(try last(host).url.path() == "/api/v4/community/report")
+    }
+
+    @Test func visibility() async throws {
+        let host = "visibility.v4.test"
+        FakeServer.respond(on: host, json: Data("{}".utf8))
+        let before = CommunityDraft(name: "c", title: "T")
+        var after = before
+        after.visibility = .private
+        try await v4(host).editCommunity(id: 3, after, from: before)
+        #expect(try Set(body(last(host)).keys) == ["community_id", "visibility"])
+        #expect(try body(last(host))["visibility"] as? String == "private")
     }
 
     @Test func namesAndRights() {

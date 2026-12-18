@@ -157,8 +157,8 @@ public protocol LemmyClient: Sendable {
     func transferCommunity(id: Int, to personID: Int) async throws
     /// Reports from every community you moderate, or from one.
     func reports(communityID: Int?, unresolvedOnly: Bool, cursor: String?) async throws -> Page<Report>
-    /// Reports waiting for you.
-    func reportCount() async throws -> Int
+    /// Reports and join requests waiting for you.
+    func moderationCounts() async throws -> ModerationCounts
     func resolve(_ report: Report, _ resolved: Bool) async throws
     func createCommunity(_ draft: CommunityDraft) async throws -> Community
     /// Saves what differs between `old` and `new`, and nothing else.
@@ -167,6 +167,24 @@ public protocol LemmyClient: Sendable {
     func setCommunityImage(
         _ kind: CommunityImageKind, communityID: Int, data: Data, filename: String, mimeType: String) async throws
     func removeCommunityImage(_ kind: CommunityImageKind, communityID: Int) async throws
+    /// Who voted, newest first. Moderators of the community and admins only.
+    func votes(postID: Int, cursor: String?) async throws -> Page<VoteRecord>
+    func votes(commentID: Int, cursor: String?) async throws -> Page<VoteRecord>
+
+    // Moderating on Lemmy 1.0; older versions throw `LemmyError.unsupported`.
+    /// Locks the comment and every reply under it.
+    func lock(commentID: Int, _ locked: Bool, reason: String) async throws -> Comment
+    /// Sends the author a warning. It goes into the moderation log.
+    func warn(postID: Int, reason: String) async throws
+    func warn(commentID: Int, reason: String) async throws
+    /// Changes another person's post: its NSFW mark and its tags.
+    func moderatorEdit(postID: Int, isNSFW: Bool, tagIDs: [Int]) async throws -> Post
+    func createTag(communityID: Int, _ draft: TagDraft) async throws -> PostTag
+    func editTag(id: Int, _ draft: TagDraft) async throws -> PostTag
+    func deleteTag(id: Int, _ deleted: Bool) async throws
+    /// People asking to join the private communities you moderate.
+    func pendingFollowers(waitingOnly: Bool, cursor: String?) async throws -> Page<PendingFollower>
+    func approve(followerID: Int, communityID: Int, _ approved: Bool) async throws
 
     // Inbox
     /// Replies, mentions and private messages, newest first.
@@ -189,4 +207,6 @@ public protocol LemmyClient: Sendable {
     func report(postID: Int, reason: String) async throws
     func report(commentID: Int, reason: String) async throws
     func report(messageID: Int, reason: String) async throws
+    /// Reports a whole community to the admins (Lemmy 1.0 and later).
+    func report(communityID: Int, reason: String) async throws
 }

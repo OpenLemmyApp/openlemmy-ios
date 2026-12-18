@@ -58,6 +58,7 @@ enum V4 {
         let deleted: Bool?
         let removed: Bool?
         let instance_id: Int?
+        let visibility: String?
 
         var model: OpenLemmyKit.Community {
             .init(
@@ -184,6 +185,7 @@ enum V4 {
         let deleted: Bool?
         let removed: Bool?
         let distinguished: Bool?
+        let locked: Bool?
         let ap_id: String?
         let score: Int?
         let upvotes: Int?
@@ -223,7 +225,7 @@ enum V4 {
                 path: OpenLemmyKit.Comment.parsePath(comment.path), published: comment.published_at,
                 updated: comment.updated_at, isDeleted: comment.deleted ?? false,
                 isRemoved: comment.removed ?? false, isDistinguished: comment.distinguished ?? false,
-                apID: comment.ap_id.nonEmptyURL, creator: creator, score: comment.score ?? 0,
+                isLocked: comment.locked ?? false, apID: comment.ap_id.nonEmptyURL, creator: creator, score: comment.score ?? 0,
                 upvotes: comment.upvotes ?? 0, downvotes: comment.downvotes ?? 0,
                 childCount: comment.child_count ?? 0,
                 myVote: Vote(isUpvote: comment_actions?.vote_is_upvote),
@@ -485,7 +487,8 @@ enum V4 {
                 draft: CommunityDraft(
                     name: community.name, title: community.title ?? "", summary: community.summary ?? "",
                     sidebar: community.sidebar ?? "", isNSFW: community.nsfw ?? false,
-                    postingRestrictedToMods: community.posting_restricted_to_mods ?? false)
+                    postingRestrictedToMods: community.posting_restricted_to_mods ?? false,
+                    visibility: community.visibility.flatMap(CommunityVisibility.init) ?? .public)
             )
         }
     }

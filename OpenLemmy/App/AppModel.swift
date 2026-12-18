@@ -369,8 +369,9 @@ final class AppModel {
         if let counts = try? await client.unreadCounts() { unread = counts }
     }
 
-    /// Reports waiting in the communities you moderate.
-    private(set) var reportCount = 0
+    /// Reports and join requests waiting in the communities you moderate.
+    private(set) var moderationCounts = ModerationCounts()
+    var reportCount: Int { moderationCounts.reports }
 
     /// Whether you can remove, lock and ban here: as one of its moderators, or as an admin.
     func canModerate(_ community: Community) -> Bool {
@@ -381,12 +382,12 @@ final class AppModel {
 
     func refreshReportCount() async {
         guard let client, isModerator else {
-            reportCount = 0
+            moderationCounts = ModerationCounts()
             return
         }
         let session = sessionID
         // A failed check keeps the last count.
-        if let count = try? await client.reportCount(), sessionID == session { reportCount = count }
+        if let counts = try? await client.moderationCounts(), sessionID == session { moderationCounts = counts }
     }
 
     /// Lowers the badge at once when items are read here; the next refresh corrects it.

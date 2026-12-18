@@ -30,6 +30,10 @@ enum HomeRoute: Hashable {
     case reports(Community?)
     case manageCommunity(Community)
     case moderators(Community)
+    /// The tags a community's posts can carry (Lemmy 1.0 and later).
+    case postTags(Community)
+    /// People asking to join the private communities you moderate (Lemmy 1.0 and later).
+    case joinRequests
 }
 
 /// State shared by the Home tab, the side menu and the tab bar.
