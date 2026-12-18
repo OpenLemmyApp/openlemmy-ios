@@ -226,6 +226,21 @@ public protocol LemmyClient: Sendable {
     func resolve(_ report: AdminReport, _ resolved: Bool) async throws
     /// Takes a community down, or brings it back. The reason goes into the moderation log.
     func remove(communityID: Int, _ removed: Bool, reason: String) async throws
+
+    // MARK: Instance settings (admins)
+
+    func siteSettings() async throws -> SiteSettings
+    /// Sends only what changed since `old`.
+    func save(_ settings: SiteSettings, from old: SiteSettings) async throws
+    func setSiteImage(_ kind: SiteImageKind, data: Data, filename: String, mimeType: String) async throws
+    func removeSiteImage(_ kind: SiteImageKind) async throws
+    func taglines() async throws -> [Tagline]
+    func addTagline(_ content: String) async throws
+    func editTagline(id: Int, content: String) async throws
+    func deleteTagline(id: Int) async throws
+    func createEmoji(_ draft: CustomEmojiDraft) async throws -> CustomEmoji
+    func editEmoji(id: Int, _ draft: CustomEmojiDraft) async throws -> CustomEmoji
+    func deleteEmoji(id: Int) async throws
 }
 
 extension LemmyClient {

@@ -8,6 +8,19 @@ struct AdminView: View {
     var body: some View {
         List {
             Section {
+                NavigationLink(value: HomeRoute.siteSettings) {
+                    Label("Instance settings", systemImage: "gearshape")
+                }
+                NavigationLink(value: HomeRoute.taglines) {
+                    Label("Taglines", systemImage: "text.quote")
+                }
+                NavigationLink(value: HomeRoute.customEmojis) {
+                    Label("Custom emojis", systemImage: "face.smiling")
+                }
+            } header: {
+                Text("Instance")
+            }
+            Section {
                 NavigationLink(value: HomeRoute.applications) {
                     HStack {
                         Label("Applications", systemImage: "person.crop.circle.badge.questionmark")

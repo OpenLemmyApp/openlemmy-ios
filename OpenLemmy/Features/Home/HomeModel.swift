@@ -41,6 +41,9 @@ enum HomeRoute: Hashable {
     case bannedPeople
     /// Reports about private messages and communities.
     case adminReports
+    case siteSettings
+    case taglines
+    case customEmojis
 }
 
 /// State shared by the Home tab, the side menu and the tab bar.

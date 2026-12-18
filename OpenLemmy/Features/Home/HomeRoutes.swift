@@ -110,6 +110,12 @@ private struct HomeRouteView: View {
             BannedPeopleView()
         case .adminReports:
             AdminReportsView()
+        case .siteSettings:
+            SiteSettingsView()
+        case .taglines:
+            TaglinesView()
+        case .customEmojis:
+            CustomEmojisView()
         }
     }
 }
