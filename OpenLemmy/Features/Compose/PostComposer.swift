@@ -16,6 +16,9 @@ struct PostComposer: View {
     @State private var bodyText: String
     @State private var isNSFW: Bool
     @State private var altText: String
+    /// The community's post tags (Lemmy 1.0 and later); nil until they have loaded.
+    @State private var availableTags: [PostTag]?
+    @State private var chosenTags: Set<Int>
 
     @State private var photo: PhotosPickerItem?
     @State private var uploaded: UploadedImage?
@@ -40,6 +43,7 @@ struct PostComposer: View {
         _bodyText = State(initialValue: editing?.body ?? "")
         _isNSFW = State(initialValue: editing?.isNSFW ?? community?.isNSFW ?? false)
         _altText = State(initialValue: editing?.altText ?? "")
+        _chosenTags = State(initialValue: Set(editing?.tags.map(\.id) ?? []))
     }
 
     // MARK: Validation
@@ -52,16 +56,27 @@ struct PostComposer: View {
         guard let community, !linkIsInvalid else { return nil }
         let draft = PostDraft(
             communityID: community.id, title: title, url: parsedLink,
-            body: bodyText, isNSFW: isNSFW, altText: altText
+            body: bodyText, isNSFW: isNSFW, altText: altText, tagIDs: tagIDsToSend
         )
         return draft.problem == nil ? draft : nil
     }
+
+    /// Nothing is sent unless the tags loaded and, when editing, were changed: a failed load
+    /// must not take the post's tags off.
+    private var tagIDsToSend: [Int]? {
+        guard let availableTags, !availableTags.isEmpty || editing != nil else { return nil }
+        let ids = availableTags.ids(in: chosenTags)
+        if let editing, Set(ids) == Set(editing.tags.map(\.id)) { return nil }
+        return ids
+    }
+
+    private var tagsChanged: Bool { editing != nil && tagIDsToSend != nil }
 
     private var hasChanges: Bool {
         if let editing {
             return title != editing.title || trimmedLink != (editing.url?.absoluteString ?? "")
                 || bodyText != (editing.body ?? "") || isNSFW != editing.isNSFW
-                || altText != (editing.altText ?? "")
+                || altText != (editing.altText ?? "") || tagsChanged
         }
         return !title.isEmpty || !trimmedLink.isEmpty || !bodyText.isEmpty
     }
@@ -80,6 +95,15 @@ struct PostComposer: View {
                 linkSection
                 Section {
                     MarkdownEditor(text: $bodyText, placeholder: "Body (optional). Markdown works.", isFocused: $isBodyFocused)
+                }
+                if let availableTags, !availableTags.isEmpty {
+                    Section {
+                        TagChoiceRows(tags: availableTags, chosen: $chosenTags)
+                    } header: {
+                        Text("Tags")
+                    } footer: {
+                        Text("Optional. Tags help people find and filter posts in this community.")
+                    }
                 }
                 Section {
                     Toggle("NSFW", isOn: $isNSFW)
@@ -120,6 +144,7 @@ struct PostComposer: View {
                 uploadTask = Task { await upload(item) }
             }
             .task(id: uploaded == nil ? parsedLink : nil) { [parsedLink] in await fetchPreview(of: parsedLink) }
+            .task(id: community?.id) { await loadTags() }
         }
         // On the sheet's root, not the form: pushing the community picker must not count.
         .onDisappear {
@@ -286,6 +311,20 @@ struct PostComposer: View {
     }
 
     // MARK: Actions
+
+    /// Each community has its own tags, so they are fetched again when the community changes.
+    private func loadTags() async {
+        guard let community, let client = app.client, client.hasPostTags else {
+            availableTags = nil
+            return
+        }
+        if editing == nil { chosenTags = [] }
+        availableTags = nil
+        // Optional: if they don't load, the post goes without them.
+        let tags = try? await client.community(id: community.id).tags
+        guard !Task.isCancelled else { return }
+        availableTags = tags
+    }
 
     @MainActor
     private func upload(_ item: PhotosPickerItem) async {

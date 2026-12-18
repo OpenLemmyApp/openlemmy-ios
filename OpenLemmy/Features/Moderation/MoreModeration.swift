@@ -173,23 +173,7 @@ struct ModeratorEditSheet: View {
                             Text("This community has no post tags yet. Make them in Moderator tools.")
                                 .foregroundStyle(.secondary)
                         }
-                        ForEach(available) { tag in
-                            Button {
-                                if chosen.contains(tag.id) { chosen.remove(tag.id) } else { chosen.insert(tag.id) }
-                            } label: {
-                                HStack {
-                                    Circle().fill(tag.tint).frame(width: 10, height: 10)
-                                    Text(tag.shownName)
-                                    Spacer()
-                                    if chosen.contains(tag.id) {
-                                        Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Color.accentColor)
-                                    }
-                                }
-                                .contentShape(Rectangle())
-                            }
-                            .tint(.primary)
-                            .accessibilityAddTraits(chosen.contains(tag.id) ? .isSelected : [])
-                        }
+                        TagChoiceRows(tags: available, chosen: $chosen)
                     } else {
                         HStack { Spacer(); ProgressView(); Spacer() }
                     }
@@ -230,8 +214,7 @@ struct ModeratorEditSheet: View {
     private func save() {
         guard let client = app.client else { return }
         isSending = true
-        // Keep the order the community gave its tags.
-        let ids = (available ?? []).map(\.id).filter(chosen.contains)
+        let ids = (available ?? []).ids(in: chosen)
         Task {
             defer { isSending = false }
             do {

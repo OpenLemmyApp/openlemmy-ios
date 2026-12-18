@@ -146,7 +146,7 @@ public struct LemmyV4Client: LemmyClient {
         let body = V4.CreatePostBody(
             name: draft.title.trimmingCharacters(in: .whitespacesAndNewlines), community_id: draft.communityID,
             url: draft.url?.absoluteString, body: draft.body.nilIfBlank, nsfw: draft.isNSFW,
-            alt_text: draft.altText.nilIfBlank
+            alt_text: draft.altText.nilIfBlank, tags: draft.tagIDs.flatMap { $0.isEmpty ? nil : $0 }
         )
         let response: V4.PostResponse = try await http.send(.post, "post", body: body)
         return response.post_view.model
@@ -159,7 +159,7 @@ public struct LemmyV4Client: LemmyClient {
         let body = V4.EditPostBody(
             post_id: id, name: draft.title.trimmingCharacters(in: .whitespacesAndNewlines),
             url: draft.url?.absoluteString ?? "", body: draft.body.nilIfBlank ?? "", nsfw: draft.isNSFW,
-            alt_text: draft.altText.nilIfBlank ?? ""
+            alt_text: draft.altText.nilIfBlank ?? "", tags: draft.tagIDs
         )
         let response: V4.PostResponse = try await http.send(.put, "post", body: body)
         return response.post_view.model

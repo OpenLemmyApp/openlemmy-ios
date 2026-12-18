@@ -47,7 +47,7 @@ comment list/create/edit/delete/vote/save, follow community, image upload/delete
 | ✅ Moderation log, site-wide and per community, with filters (v3 pages each kind separately, so paging is approximate) | `modlog` | same |
 | ✅ Custom emojis: picker in every editor, shown as `:shortcode:` when reading | in `site` | `custom_emoji/list` |
 | ✅ Multi-communities: browse, open as a feed, follow (v4 only) | – | `multi_community/*` |
-| ✅ Post tags: shown on posts, filter a community by tag (v4 only) | – | `community/tag` (read side) |
+| ✅ Post tags: shown on posts, filter a community by tag, pick them when writing or editing a post (v4 only) | – | `community/tag` (read side), `tags` in `post` |
 
 ## Phase 3: Your account
 

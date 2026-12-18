@@ -399,6 +399,24 @@ struct EditingRequestTests {
         #expect(body["url"] as? String == "")
         #expect(body["body"] as? String == "")
     }
+
+    @Test func tagsAreSentOnlyWhenChosen() async throws {
+        let host = "post-tags.v4.test"
+        FakeServer.respond(on: host, json: try wrapped("post_view", fixture: "v4_posts", list: "items"))
+        let client = LemmyV4Client(host: host, token: "t", session: FakeServer.session)
+        func last() throws -> [String: Any] { try jsonBody(try #require(FakeServer.requests(on: host).last)) }
+
+        _ = try await client.createPost(PostDraft(communityID: 1, title: "Hello", tagIDs: [3, 5]))
+        #expect(try last()["tags"] as? [Int] == [3, 5])
+        _ = try await client.createPost(PostDraft(communityID: 1, title: "Hello", tagIDs: []))
+        #expect(try last()["tags"] == nil)
+
+        // On an edit, leaving them out keeps the tags, and an empty list removes them.
+        _ = try await client.editPost(id: 4, PostDraft(communityID: 1, title: "Hello"))
+        #expect(try last()["tags"] == nil)
+        _ = try await client.editPost(id: 4, PostDraft(communityID: 1, title: "Hello", tagIDs: []))
+        #expect(try last()["tags"] as? [Int] == [])
+    }
 }
 
 @Suite("Erasing")

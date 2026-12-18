@@ -31,10 +31,13 @@ public struct PostDraft: Sendable, Hashable {
     public var body: String?
     public var isNSFW: Bool
     public var altText: String?
+    /// The community's tags to put on the post (Lemmy 1.0 and later). `nil` sends nothing,
+    /// so an edit keeps the tags as they are; an empty list takes them all off.
+    public var tagIDs: [Int]?
 
     public init(
         communityID: Int, title: String, url: URL? = nil, body: String? = nil,
-        isNSFW: Bool = false, altText: String? = nil
+        isNSFW: Bool = false, altText: String? = nil, tagIDs: [Int]? = nil
     ) {
         self.communityID = communityID
         self.title = title
@@ -42,6 +45,7 @@ public struct PostDraft: Sendable, Hashable {
         self.body = body
         self.isNSFW = isNSFW
         self.altText = altText
+        self.tagIDs = tagIDs
     }
 
     /// Lemmy rejects titles shorter than 3 or longer than 200 characters.

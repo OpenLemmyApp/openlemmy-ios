@@ -415,6 +415,7 @@ enum V4 {
         let body: String?
         let nsfw: Bool
         let alt_text: String?
+        let tags: [Int]?
     }
     struct EditPostBody: Encodable {
         let post_id: Int
@@ -423,6 +424,7 @@ enum V4 {
         let body: String?
         let nsfw: Bool
         let alt_text: String?
+        let tags: [Int]?
     }
     struct DeletePostBody: Encodable { let post_id: Int; let deleted: Bool }
     struct EditCommentBody: Encodable { let comment_id: Int; let content: String }

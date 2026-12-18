@@ -16,7 +16,7 @@ Early development (v0.1). Working today:
 - Post view with a collapsible comment tree and on-demand loading of deep replies
 - Lemmy Markdown: quotes, lists, code, spoilers, inline images
 - Guests are asked to sign in when they try to vote, post or comment
-- Writing: comments and replies, new posts (link, image or text) with a community picker, Markdown preview, editing and deleting your own posts and comments
+- Writing: comments and replies, new posts (link, image or text) with a community picker, Markdown preview, editing and deleting your own posts and comments; on Lemmy 1.0, picking the community's post tags
 - Image upload to your own instance, with location and camera metadata removed first
 - My uploads: every picture you have on your instance, with a way to delete it
 - Backup: save settings, follows, saved items and blocks to a file, and restore all or some of it on any account
