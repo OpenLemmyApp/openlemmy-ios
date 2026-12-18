@@ -238,6 +238,21 @@ public protocol LemmyClient: Sendable {
     func addTagline(_ content: String) async throws
     func editTagline(id: Int, content: String) async throws
     func deleteTagline(id: Int) async throws
+
+    // MARK: Federation, admins and media (admins)
+
+    /// Blocks another instance for everybody here, or lifts the block. `expires` is
+    /// Lemmy 1.0 only; 0.19 blocks until lifted.
+    func setInstanceBlocked(_ domain: String, _ blocked: Bool, reason: String, expires: Date?) async throws
+    /// Puts an instance on the allow list, or takes it off. Once the list has any entry,
+    /// this instance federates only with the instances on it.
+    func setInstanceAllowed(_ domain: String, _ allowed: Bool, reason: String) async throws
+    func admins() async throws -> [Person]
+    /// Makes somebody with an account here an admin, or takes that away.
+    func setAdmin(personID: Int, _ added: Bool) async throws
+    /// Every image uploaded to this instance, newest first.
+    func allMedia(cursor: String?) async throws -> Page<InstanceMedia>
+    func deleteMedia(_ media: InstanceMedia) async throws
     func createEmoji(_ draft: CustomEmojiDraft) async throws -> CustomEmoji
     func editEmoji(id: Int, _ draft: CustomEmojiDraft) async throws -> CustomEmoji
     func deleteEmoji(id: Int) async throws

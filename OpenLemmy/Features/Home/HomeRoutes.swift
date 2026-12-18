@@ -116,6 +116,12 @@ private struct HomeRouteView: View {
             TaglinesView()
         case .customEmojis:
             CustomEmojisView()
+        case .federation:
+            InstanceFederationView()
+        case .admins:
+            AdminsView()
+        case .allMedia:
+            InstanceMediaView()
         }
     }
 }

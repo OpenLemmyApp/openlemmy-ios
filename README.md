@@ -24,6 +24,7 @@ Early development (v0.1). Working today:
 - On Lemmy 1.0: private notes about people, notification settings per post and community, invite links
 - Moderating: a report queue, removing and restoring with a reason, locking posts and comment threads, pinning, community bans with a length, seeing who voted, marking your comments as a moderator's; make, edit, delete and hand over communities, and manage their moderators
 - On Lemmy 1.0 also: warnings, post tags (make them, and change any post's tags and NSFW mark), private communities with join requests, and reporting a whole community to the admins
+- Running an instance, for admins: sign-up applications, instance bans, purging, reports about messages and communities, removing communities, instance settings with icon and banner, taglines, custom emojis, blocked and allowed instances, admins, and every uploaded image
 - Account deletion (App Store requirement)
 - Home / Inbox / You tabs; menu, search bar and "+" on top; a side menu with feeds and your communities
 - Search for posts and communities

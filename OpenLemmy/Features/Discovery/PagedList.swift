@@ -41,6 +41,11 @@ final class PagedListModel<Item: Identifiable & Sendable> {
         await loadMore(using: client)
     }
 
+    /// Takes out something deleted on screen.
+    func remove(_ item: Item) {
+        items.removeAll { $0.id == item.id }
+    }
+
     /// Applies a change made on screen, such as following.
     func replace(_ item: Item) {
         guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }

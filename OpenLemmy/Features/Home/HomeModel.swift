@@ -44,6 +44,9 @@ enum HomeRoute: Hashable {
     case siteSettings
     case taglines
     case customEmojis
+    case federation
+    case admins
+    case allMedia
 }
 
 /// State shared by the Home tab, the side menu and the tab bar.

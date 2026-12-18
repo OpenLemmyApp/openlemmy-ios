@@ -223,6 +223,9 @@ actor FederatedInstancesCache {
         stored[host] = (Date(), lists)
         return lists
     }
+
+    /// After an admin changed the lists.
+    func forget(_ host: String) { stored[host] = nil }
 }
 
 extension LemmyV3Client {

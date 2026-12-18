@@ -17,6 +17,12 @@ struct AdminView: View {
                 NavigationLink(value: HomeRoute.customEmojis) {
                     Label("Custom emojis", systemImage: "face.smiling")
                 }
+                NavigationLink(value: HomeRoute.federation) {
+                    Label("Federation", systemImage: "point.3.connected.trianglepath.dotted")
+                }
+                NavigationLink(value: HomeRoute.allMedia) {
+                    Label("All media", systemImage: "photo.on.rectangle")
+                }
             } header: {
                 Text("Instance")
             }
@@ -32,6 +38,9 @@ struct AdminView: View {
                 }
                 NavigationLink(value: HomeRoute.bannedPeople) {
                     Label("Banned people", systemImage: "person.fill.xmark")
+                }
+                NavigationLink(value: HomeRoute.admins) {
+                    Label("Admins", systemImage: "person.badge.shield.checkmark")
                 }
             } header: {
                 Text("People")

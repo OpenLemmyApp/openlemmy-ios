@@ -10,6 +10,8 @@ struct PersonProfileView: View {
     @State private var blocking: BlockTarget?
     @State private var instanceBan: InstanceBanTarget?
     @State private var purging: PurgeSubject?
+    /// True to make them an admin, false to take that away.
+    @State private var changingAdmin: Bool?
     @State private var reloads = 0
     @State private var error: String?
 
@@ -49,6 +51,14 @@ struct PersonProfileView: View {
                                 }
                             }
                             Button("Purge account…", systemImage: "trash.slash", role: .destructive) { purging = .person(person) }
+                            // Only people with an account here can be admins.
+                            if let profile = model.profile, profile.person.isLocal, profile.person.host == app.activeAccount?.host {
+                                if profile.person.isAdmin {
+                                    Button("Remove as admin…", systemImage: "person.badge.minus") { changingAdmin = false }
+                                } else {
+                                    Button("Make admin…", systemImage: "person.badge.shield.checkmark") { changingAdmin = true }
+                                }
+                            }
                             Divider()
                         }
                         // Not where blocking the instance would leave this person visible.
@@ -88,10 +98,35 @@ struct PersonProfileView: View {
             PurgeSheet(subject: subject) { dismiss() }
         }
         .blockConfirmation($blocking, app: app) { error = $0 }
+        .confirmationDialog(
+            changingAdmin == true ? "Make u/\(person.name) an admin?" : "Remove u/\(person.name) as admin?",
+            isPresented: Binding(get: { changingAdmin != nil }, set: { if !$0 { changingAdmin = nil } }),
+            titleVisibility: .visible
+        ) {
+            if let adds = changingAdmin {
+                Button(adds ? "Make admin" : "Remove admin", role: adds ? nil : .destructive) { setAdmin(adds) }
+            }
+        } message: {
+            Text(changingAdmin == true
+                 ? "They can change the instance's settings, ban anyone, delete anything for good, and make or remove other admins."
+                 : "They keep their account, without the admin tools.")
+        }
         .alert("Something went wrong", isPresented: .init(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(error ?? "")
+        }
+    }
+
+    private func setAdmin(_ added: Bool) {
+        guard let client = app.client else { return }
+        Task {
+            do {
+                try await client.setAdmin(personID: person.id, added)
+                reloads += 1
+            } catch {
+                self.error = error.localizedDescription
+            }
         }
     }
 

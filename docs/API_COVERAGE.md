@@ -82,7 +82,7 @@ comment list/create/edit/delete/vote/save, follow community, image upload/delete
 | ✅ Pin post (community / instance) | `post/feature` | same |
 | ✅ Distinguish comment | `comment/distinguish` | same |
 | ✅ Report queue, resolve reports (posts and comments) | `post/report/list`, `comment/report/list`, `*/resolve`, `user/report_count` | `report/list`, `*/resolve` |
-| ⬜ Reports about messages and communities (admins) | `private_message/report/*` | `report/list`, `community/report/resolve` |
+| ✅ Reports about messages and communities (admins) | `private_message/report/*` | `report/list`, `community/report/resolve` |
 | ✅ See who voted | `post/like/list`, `comment/like/list` | same |
 | ✅ Edit a post as moderator (tags, NSFW), warn | – | `post/mod_edit`, `post/warn`, `comment/warn` |
 | ✅ Private communities, approve followers | – | `community/pending_follows/*` |
@@ -93,20 +93,21 @@ comment list/create/edit/delete/vote/save, follow community, image upload/delete
 
 | Feature | v3 | v4 |
 |---|---|---|
-| ⬜ Edit instance, icon, banner | `site` (PUT) | + `site/icon`, `site/banner` |
-| ⬜ Add / leave admin | `admin/add`, `user/leave_admin` | same |
-| ⬜ Ban person, banned list | `user/ban`, `user/banned` | `admin/ban`, `admin/users` |
-| ⬜ Registration applications | `admin/registration_application/*` | same |
-| ⬜ Purge person, community, post, comment | `admin/purge/*` | same |
-| ⬜ Custom emojis | `custom_emoji` | same |
-| ⬜ Taglines | – | `admin/tagline*` |
-| ⬜ Allow / block instances | in `site` | `admin/instance/allow`, `admin/instance/block` |
-| ⬜ All media on the instance | `admin/list_all_media` | `image/list`, `image` |
-| ⬜ OAuth providers | – | `oauth_provider` |
-| ⬜ Hide a community from All | `community/hide` | – |
-| ⬜ First-time instance setup | `site` (POST) | same |
+| ✅ Edit instance, icon, banner | `site` (PUT) | + `site/icon`, `site/banner` |
+| ✅ Add / remove admins | `admin/add` | same |
+| ✅ Ban person, banned list | `user/ban`, `user/banned` | `admin/ban`, `admin/users` |
+| ✅ Registration applications | `admin/registration_application/*` | same |
+| ✅ Purge person, community, post, comment | `admin/purge/*` | same |
+| ✅ Remove / restore a community | `community/remove` | same |
+| ✅ Custom emojis | `custom_emoji` | same |
+| ✅ Taglines | in `site` (PUT) | `admin/tagline*` |
+| ✅ Allow / block instances | in `site` (PUT) | `admin/instance/allow`, `admin/instance/block` |
+| ✅ All media on the instance | `admin/list_all_media`, pict-rs delete | `image/list`, `image` (DELETE) |
 
 ## Not planned
+
+- `oauth_provider`, first-time setup (`site` POST), `user/leave_admin`: done once on a computer when setting up an instance; the web UI is better for it. Admins step down here through `admin/add`.
+- `community/hide` (0.19): replaced in Lemmy 1.0 by removing the community.
 
 - `nodeinfo`, `image/health`: server plumbing with nothing to show.
 - `donation_dialog_shown`: only records that the web UI's donation popup was seen.

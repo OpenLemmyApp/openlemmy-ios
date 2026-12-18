@@ -160,3 +160,29 @@ public struct AdminReport: Identifiable, Hashable, Sendable {
         }
     }
 }
+
+/// An image somebody uploaded to this instance, as admins see it.
+public struct InstanceMedia: Identifiable, Hashable, Sendable {
+    public var upload: Upload
+    public var uploader: Person
+
+    public init(upload: Upload, uploader: Person) {
+        self.upload = upload
+        self.uploader = uploader
+    }
+
+    public var id: String { upload.id }
+}
+
+/// Instance names as Lemmy stores them: lowercase, without a scheme or path.
+public enum InstanceDomain {
+    public static func clean(_ text: String) -> String? {
+        var value = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if let url = URL(string: value), let host = url.host(), url.scheme != nil { value = host }
+        value = value.split(separator: "/").first.map(String.init) ?? ""
+        let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789.-:")
+        guard !value.isEmpty, value.contains("."), !value.hasPrefix("."), !value.hasSuffix("."),
+              value.unicodeScalars.allSatisfy(allowed.contains) else { return nil }
+        return value
+    }
+}
