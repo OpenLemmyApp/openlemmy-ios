@@ -207,10 +207,16 @@ extension LemmyV3Client {
         return Page(items: sorted, nextCursor: PageNumber.next(after: page, received: max(posts.count, comments.count)))
     }
 
-    public func moderationCounts() async throws -> ModerationCounts {
+    public func moderationCounts(asAdmin: Bool) async throws -> ModerationCounts {
         guard isAuthenticated else { return ModerationCounts() }
-        let response: V3.ReportCountResponse = try await http.get("user/report_count")
-        return ModerationCounts(reports: (response.post_reports ?? 0) + (response.comment_reports ?? 0))
+        async let reports: V3.ReportCountResponse = http.get("user/report_count")
+        // Only admins may ask; a failure here must not hide the report count.
+        let applications: Int = if asAdmin {
+            ((try? await http.get("admin/registration_application/count")) as V3.ApplicationCountResponse?)?
+                .registration_applications ?? 0
+        } else { 0 }
+        let response = try await reports
+        return ModerationCounts(reports: (response.post_reports ?? 0) + (response.comment_reports ?? 0), applications: applications)
     }
 
     public func votes(postID: Int, cursor: String?) async throws -> Page<VoteRecord> {

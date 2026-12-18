@@ -379,6 +379,7 @@ final class AppModel {
     }
 
     var isModerator: Bool { me.map { $0.isAdmin || !$0.moderates.isEmpty } ?? false }
+    var isAdmin: Bool { me?.isAdmin ?? false }
 
     func refreshReportCount() async {
         guard let client, isModerator else {
@@ -387,7 +388,7 @@ final class AppModel {
         }
         let session = sessionID
         // A failed check keeps the last count.
-        if let counts = try? await client.moderationCounts(), sessionID == session { moderationCounts = counts }
+        if let counts = try? await client.moderationCounts(asAdmin: isAdmin), sessionID == session { moderationCounts = counts }
     }
 
     /// Lowers the badge at once when items are read here; the next refresh corrects it.

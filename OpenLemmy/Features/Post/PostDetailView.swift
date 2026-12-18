@@ -643,6 +643,16 @@ struct CommentRow: View {
                     if !isMine {
                         BanButton(person: comment.creator, community: moderates) { presentRowSheet(.ban($0)) }
                     }
+                    if app.isAdmin {
+                        if !isMine {
+                            Button("Ban from instance…", systemImage: "person.fill.xmark", role: .destructive) {
+                                presentRowSheet(.instanceBan(InstanceBanTarget(person: comment.creator)))
+                            }
+                        }
+                        Button("Purge comment…", systemImage: "trash.slash", role: .destructive) {
+                            presentRowSheet(.purgeComment(comment))
+                        }
+                    }
                 }
                 if !isMine && !comment.isDeleted && !comment.isRemoved {
                     Divider()

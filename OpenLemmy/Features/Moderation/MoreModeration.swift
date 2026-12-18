@@ -527,9 +527,9 @@ struct JoinRequestsView: View {
                         Button("Deny", role: .destructive) { decide(request, false) }.buttonStyle(.bordered)
                     }
                 case .approved:
-                    Label("Approved", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                    StatusLabel("Approved", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
                 case .denied:
-                    Label("Denied", systemImage: "xmark.circle.fill").foregroundStyle(.red)
+                    StatusLabel("Denied", systemImage: "xmark.circle.fill").foregroundStyle(.red)
                 }
             }
             .font(.subheadline)

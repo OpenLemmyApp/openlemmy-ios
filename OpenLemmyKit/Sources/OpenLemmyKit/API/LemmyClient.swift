@@ -157,8 +157,8 @@ public protocol LemmyClient: Sendable {
     func transferCommunity(id: Int, to personID: Int) async throws
     /// Reports from every community you moderate, or from one.
     func reports(communityID: Int?, unresolvedOnly: Bool, cursor: String?) async throws -> Page<Report>
-    /// Reports and join requests waiting for you.
-    func moderationCounts() async throws -> ModerationCounts
+    /// Reports and join requests waiting for you; for an admin also sign-up applications.
+    func moderationCounts(asAdmin: Bool) async throws -> ModerationCounts
     func resolve(_ report: Report, _ resolved: Bool) async throws
     func createCommunity(_ draft: CommunityDraft) async throws -> Community
     /// Saves what differs between `old` and `new`, and nothing else.
@@ -209,4 +209,20 @@ public protocol LemmyClient: Sendable {
     func report(messageID: Int, reason: String) async throws
     /// Reports a whole community to the admins (Lemmy 1.0 and later).
     func report(communityID: Int, reason: String) async throws
+
+    // Running an instance. The instance refuses these unless you are one of its admins.
+    func registrationApplications(waitingOnly: Bool, cursor: String?) async throws -> Page<RegistrationApplication>
+    /// The reason for a denial is emailed to them, when they gave an address.
+    func decide(applicationID: Int, approve: Bool, denyReason: String?) async throws -> RegistrationApplication
+    /// Bans someone from the whole instance: they can't post, comment, vote or sign in here.
+    func setInstanceBan(_ ban: InstanceBan) async throws
+    /// People banned from this instance. On Lemmy 1.0 only its own users are listed.
+    func bannedPeople(cursor: String?) async throws -> Page<BannedPerson>
+    /// Deletes for good, with everything under it. There is no undo; the reason goes into the
+    /// moderation log.
+    func purge(_ target: PurgeTarget, reason: String) async throws
+}
+
+extension LemmyClient {
+    public func moderationCounts() async throws -> ModerationCounts { try await moderationCounts(asAdmin: false) }
 }

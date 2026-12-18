@@ -238,9 +238,12 @@ public struct ModerationCounts: Hashable, Sendable {
     public var reports: Int
     /// People asking to join private communities (Lemmy 1.0 and later).
     public var pendingFollowers: Int
+    /// Sign-up applications waiting for an admin; only counted for admins.
+    public var applications: Int
 
-    public init(reports: Int = 0, pendingFollowers: Int = 0) {
+    public init(reports: Int = 0, pendingFollowers: Int = 0, applications: Int = 0) {
         self.reports = reports
         self.pendingFollowers = pendingFollowers
+        self.applications = applications
     }
 }

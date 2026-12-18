@@ -8,6 +8,9 @@ struct PersonProfileView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openRoute) private var openRoute
     @State private var blocking: BlockTarget?
+    @State private var instanceBan: InstanceBanTarget?
+    @State private var purging: PurgeSubject?
+    @State private var reloads = 0
     @State private var error: String?
 
     private var isMe: Bool { app.isMe(person) }
@@ -33,6 +36,20 @@ struct PersonProfileView: View {
                             Button("Block u/\(person.name)", systemImage: "person.slash", role: .destructive) {
                                 if app.requireSignIn() { blocking = .person(person) }
                             }
+                        }
+                        if app.isAdmin {
+                            Divider()
+                            if model.profile?.isBanned == true {
+                                Button("Unban from instance…", systemImage: "person.fill.checkmark") {
+                                    instanceBan = InstanceBanTarget(person: person, bans: false)
+                                }
+                            } else {
+                                Button("Ban from instance…", systemImage: "person.fill.xmark", role: .destructive) {
+                                    instanceBan = InstanceBanTarget(person: person)
+                                }
+                            }
+                            Button("Purge account…", systemImage: "trash.slash", role: .destructive) { purging = .person(person) }
+                            Divider()
                         }
                         // Not where blocking the instance would leave this person visible.
                         if let instance = app.blockableInstance(id: person.instanceID, host: person.host), instance.hidesPeople {
@@ -62,6 +79,13 @@ struct PersonProfileView: View {
                     .accessibilityLabel("Share profile")
                 }
             }
+        }
+        .id(reloads)
+        .sheet(item: $instanceBan) { target in
+            InstanceBanSheet(target: target) { reloads += 1 }
+        }
+        .sheet(item: $purging) { subject in
+            PurgeSheet(subject: subject) { dismiss() }
         }
         .blockConfirmation($blocking, app: app) { error = $0 }
         .alert("Something went wrong", isPresented: .init(get: { error != nil }, set: { if !$0 { error = nil } })) {

@@ -102,6 +102,12 @@ private struct HomeRouteView: View {
             PostTagsView(community: community)
         case .joinRequests:
             JoinRequestsView()
+        case .admin:
+            AdminView()
+        case .applications:
+            ApplicationsView()
+        case .bannedPeople:
+            BannedPeopleView()
         }
     }
 }

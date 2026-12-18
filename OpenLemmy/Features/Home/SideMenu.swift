@@ -38,6 +38,24 @@ struct SideMenu: View {
                     }
                 }
 
+                if app.isAdmin {
+                    section("Your instance") {
+                        menuRow {
+                            home.open(.applications)
+                        } label: {
+                            Label("Applications", systemImage: "person.crop.circle.badge.questionmark")
+                            Spacer()
+                            badge(app.moderationCounts.applications, .orange)
+                        }
+                        menuRow {
+                            home.open(.admin)
+                        } label: {
+                            Label("Admin tools", systemImage: "server.rack")
+                            Spacer()
+                        }
+                    }
+                }
+
                 if let me = app.me, app.isModerator {
                     section("Moderating") {
                         menuRow {
@@ -45,15 +63,7 @@ struct SideMenu: View {
                         } label: {
                             Label("Reports", systemImage: "flag")
                             Spacer()
-                            if app.reportCount > 0 {
-                                Text(app.reportCount.compact)
-                                    .font(.caption.bold())
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 2)
-                                    .foregroundStyle(.white)
-                                    .background(.red, in: Capsule())
-                                    .accessibilityLabel("\(app.reportCount) waiting")
-                            }
+                            badge(app.reportCount, .red)
                         }
                         if app.moderationCounts.pendingFollowers > 0 {
                             menuRow {
@@ -61,13 +71,7 @@ struct SideMenu: View {
                             } label: {
                                 Label("Join requests", systemImage: "person.badge.clock")
                                 Spacer()
-                                Text(app.moderationCounts.pendingFollowers.compact)
-                                    .font(.caption.bold())
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 2)
-                                    .foregroundStyle(.white)
-                                    .background(.orange, in: Capsule())
-                                    .accessibilityLabel("\(app.moderationCounts.pendingFollowers) waiting")
+                                badge(app.moderationCounts.pendingFollowers, .orange)
                             }
                         }
                         ForEach(sorted(me.moderates)) { communityRow($0) }
@@ -213,6 +217,19 @@ struct SideMenu: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 4)
             content()
+        }
+    }
+
+    @ViewBuilder
+    private func badge(_ count: Int, _ color: Color) -> some View {
+        if count > 0 {
+            Text(count.compact)
+                .font(.caption.bold())
+                .padding(.horizontal, 8)
+                .padding(.vertical, 2)
+                .foregroundStyle(.white)
+                .background(color, in: Capsule())
+                .accessibilityLabel("\(count) waiting")
         }
     }
 

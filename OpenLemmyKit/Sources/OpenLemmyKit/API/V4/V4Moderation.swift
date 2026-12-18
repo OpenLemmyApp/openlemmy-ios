@@ -119,7 +119,11 @@ extension V4 {
             }
         }
     }
-    struct ModerationCountsResponse: Decodable { let report_count: Int?; let pending_follow_count: Int? }
+    struct ModerationCountsResponse: Decodable {
+        let report_count: Int?
+        let pending_follow_count: Int?
+        let registration_application_count: Int?
+    }
     struct VoteView: Decodable {
         let creator: Person
         let creator_banned_from_community: Bool?
@@ -248,10 +252,12 @@ extension LemmyV4Client {
         return Page(items: response.items.compactMap(\.model), nextCursor: response.items.isEmpty ? nil : response.next_page)
     }
 
-    public func moderationCounts() async throws -> ModerationCounts {
+    public func moderationCounts(asAdmin: Bool) async throws -> ModerationCounts {
         guard isAuthenticated else { return ModerationCounts() }
         let response: V4.ModerationCountsResponse = try await http.get("account/unread_counts")
-        return ModerationCounts(reports: response.report_count ?? 0, pendingFollowers: response.pending_follow_count ?? 0)
+        return ModerationCounts(
+            reports: response.report_count ?? 0, pendingFollowers: response.pending_follow_count ?? 0,
+            applications: asAdmin ? response.registration_application_count ?? 0 : 0)
     }
 
     public func resolve(_ report: Report, _ resolved: Bool) async throws {

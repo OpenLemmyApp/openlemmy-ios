@@ -14,6 +14,7 @@ struct CommunityView: View {
     @State private var isComposing = false
     @State private var blocking: BlockTarget?
     @State private var reporting: ReportTarget?
+    @State private var purging: PurgeSubject?
     @State private var error: String?
 
     init(community: Community) {
@@ -64,6 +65,12 @@ struct CommunityView: View {
         }
         .blockConfirmation($blocking, app: app) { error = $0 }
         .sheet(item: $reporting) { ReportSheet(target: $0) }
+        .sheet(item: $purging) { subject in
+            PurgeSheet(subject: subject) {
+                home.communityChanged()
+                dismiss()
+            }
+        }
         .alert("Something went wrong", isPresented: .init(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -169,6 +176,9 @@ struct CommunityView: View {
             Button("Block c/\(shown.name)", systemImage: "nosign", role: .destructive) {
                 if app.requireSignIn() { blocking = .community(shown) }
             }
+        }
+        if app.isAdmin {
+            Button("Purge community…", systemImage: "trash.slash", role: .destructive) { purging = .community(shown) }
         }
         if let instanceBlock {
             Button("Unblock \(instanceBlock.host)", systemImage: "server.rack") { unblock(instanceBlock) }

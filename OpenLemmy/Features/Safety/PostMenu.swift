@@ -132,6 +132,7 @@ struct PostMenu: View {
             case let .votes(target): VotesSheet(target: target)
             case let .warn(target): WarnSheet(target: target)
             case let .moderatorEdit(post): ModeratorEditSheet(post: post)
+            case .instanceBan, .purgePost, .purgeComment: AdminRowSheet(sheet: sheet)
             default: EmptyView()
             }
         }
@@ -176,6 +177,15 @@ struct PostMenu: View {
             if !isMine {
                 BanButton(person: post.creator, community: post.community) { show(.ban($0)) }
             }
+            if app.isAdmin {
+                Divider()
+                if !isMine {
+                    Button("Ban from instance…", systemImage: "person.fill.xmark", role: .destructive) {
+                        show(.instanceBan(InstanceBanTarget(person: post.creator)))
+                    }
+                }
+                Button("Purge post…", systemImage: "trash.slash", role: .destructive) { show(.purgePost(post)) }
+            }
         } label: {
             Label("Moderate", systemImage: "shield")
         }
@@ -189,7 +199,7 @@ struct PostMenu: View {
         case let .report(target): reporting = target
         case let .remove(target): removing = target
         case let .ban(target): banning = target
-        case .votes, .warn, .moderatorEdit: moderatorSheet = sheet
+        case .votes, .warn, .moderatorEdit, .instanceBan, .purgePost, .purgeComment: moderatorSheet = sheet
         }
     }
 
