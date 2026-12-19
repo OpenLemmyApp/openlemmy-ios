@@ -17,6 +17,23 @@ public indirect enum MarkdownBlock: Hashable, Sendable {
 }
 
 public enum Markdown {
+    /// The first picture in the text, outside quotes and spoilers (those hide it on purpose).
+    /// A text post shows it in the feed, the way a link post shows its image.
+    public static func firstImage(in text: String) -> URL? {
+        for block in blocks(from: text) {
+            if case let .image(url, _) = block, let scheme = url.scheme?.lowercased(),
+               scheme == "https" || scheme == "http" {
+                return url
+            }
+        }
+        return nil
+    }
+
+    /// The text without pictures (`![alt](url)`), for one-line previews.
+    public static func removingImages(from text: String) -> String {
+        text.replacing(/!\[[^\]]*\]\([^)\s]*(?:\s+"[^"]*")?\)/, with: "")
+    }
+
     public static func blocks(from text: String) -> [MarkdownBlock] {
         let lines = text
             .replacingOccurrences(of: "\r\n", with: "\n")

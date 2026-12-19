@@ -1,4 +1,5 @@
 import Foundation
+import OpenLemmyKit
 
 extension Date {
     /// Short Reddit-style age: `now`, `5m`, `3h`, `2d`, `4mo`, `1y`.
@@ -35,7 +36,7 @@ extension String {
 
     /// One line of plain text for previews: no headings, quotes, list marks, links or emphasis.
     var markdownPreview: String {
-        let lines = components(separatedBy: .newlines).compactMap { line -> String? in
+        let lines = Markdown.removingImages(from: self).components(separatedBy: .newlines).compactMap { line -> String? in
             var line = line.trimmingCharacters(in: .whitespaces)
             if line.hasPrefix("```") || line.hasPrefix(":::") || line.allSatisfy({ "-*_=".contains($0) }) { return nil }
             while let first = line.first, "#>".contains(first) { line.removeFirst(); line = line.trimmingCharacters(in: .whitespaces) }

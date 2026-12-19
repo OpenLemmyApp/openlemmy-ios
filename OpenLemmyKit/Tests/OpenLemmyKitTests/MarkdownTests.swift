@@ -13,6 +13,26 @@ struct MarkdownTests {
         ])
     }
 
+    @Test func textPostsShowTheirFirstPictureInFeeds() {
+        var post = Post(id: 1, title: "t", published: .now, creator: Person(id: 1, name: "p"), community: Community(id: 1, name: "c", title: "c"))
+        post.body = "> ![quoted](https://x.y/q.png)\n\nLook:\n\n![a gif](https://x.y/cat.gif)\n\n![second](https://x.y/2.png)"
+        #expect(post.media == .none)
+        #expect(post.feedMedia == .image(URL(string: "https://x.y/cat.gif")!))
+        post.body = "![local](file:///etc/passwd)"
+        #expect(post.feedMedia == .none)
+        post.body = "Just words"
+        #expect(post.feedMedia == .none)
+        // A link post keeps its own media.
+        post.body = "![a](https://x.y/a.png)"
+        post.url = URL(string: "https://example.org/page")
+        #expect(post.feedMedia == post.media)
+    }
+
+    @Test func previewsLeavePicturesOut() {
+        #expect(Markdown.removingImages(from: "Hi ![cat](https://x.y/c.gif) there ![e](https://x.y/e.png \"emoji e\")") == "Hi  there ")
+        #expect(Markdown.removingImages(from: "[a link](https://x.y)") == "[a link](https://x.y)")
+    }
+
     @Test func paragraphsSplitOnBlankLines() {
         let blocks = Markdown.blocks(from: "First line\nsame paragraph\n\nSecond paragraph\n\n\n")
         #expect(blocks == [.paragraph("First line\nsame paragraph"), .paragraph("Second paragraph")])

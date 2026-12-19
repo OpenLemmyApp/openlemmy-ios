@@ -200,6 +200,14 @@ public struct Post: Identifiable, Hashable, Sendable {
 
     public var media: PostMedia { PostMedia(post: self) }
 
+    /// What a feed card shows: the post's own media, or for a text post the first picture
+    /// in its body.
+    public var feedMedia: PostMedia {
+        let own = media
+        guard case .none = own, let body, body.contains("!["), let image = Markdown.firstImage(in: body) else { return own }
+        return .image(image)
+    }
+
     /// Applies a vote locally so the UI can update before the server answers.
     public func applyingVote(_ newVote: Vote) -> Post {
         var copy = self

@@ -27,16 +27,22 @@ struct PostCard: View {
                 PostFlags(post: post)
             }
 
-            PostMediaView(post: post, blurNSFW: blurNSFW && post.needsNSFWGuard)
+            // On the post's page the body shows its own pictures; in the feed a text post
+            // shows its first picture like an image post.
+            PostMediaView(post: post, blurNSFW: blurNSFW && post.needsNSFWGuard,
+                          media: showsBody ? post.media : post.feedMedia)
 
             if showsBody, let body = post.body {
                 MarkdownView(body)
                     .textSelection(.enabled)
             } else if let body = post.body, post.url == nil {
-                Text(body)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(3)
+                let preview = body.markdownPreview
+                if !preview.isEmpty {
+                    Text(preview)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(3)
+                }
             }
 
             PostActionBar(post: post, onVote: onVote, onSave: onSave)
@@ -146,13 +152,14 @@ private struct PostFlags: View {
 struct PostMediaView: View {
     let post: Post
     let blurNSFW: Bool
+    var media: PostMedia?
 
     @State private var revealed = false
     @Environment(\.openURL) private var openURL
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        switch post.media {
+        switch media ?? post.media {
         case .none:
             EmptyView()
         case let .image(url):
