@@ -56,6 +56,10 @@ public struct LemmyConnector: Sendable {
               !host.hasPrefix("."), !host.hasSuffix(".") else {
             throw LemmyError.invalidInstance(input)
         }
+        // A mistyped onion address would otherwise be looked up as an ordinary name.
+        if OnionAddress.looksLikeOnion(host), !OnionAddress.isOnion(host) {
+            throw LemmyError.invalidInstance(input)
+        }
         return host
     }
 
@@ -88,7 +92,8 @@ public struct LemmyConnector: Sendable {
     private func detectVersion(host: String) async throws -> String {
         // Lemmy 1.0 still answers on /api/v3, so v3 works as the probe for both.
         for path in ["api/v3/site", "api/v4/site"] {
-            let http = HTTPClient(apiBase: URL(string: "https://\(host)")!, token: nil, session: session)
+            guard let base = OnionAddress.baseURL(host: host) else { throw LemmyError.invalidInstance(host) }
+            let http = HTTPClient(apiBase: base, token: nil, session: session)
             do {
                 let site: VersionOnly = try await http.get(path)
                 return site.version

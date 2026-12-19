@@ -10,7 +10,7 @@ final class RedirectGuard: NSObject, URLSessionTaskDelegate, Sendable {
 
     static func allows(from original: URL?, to target: URL?) -> Bool {
         guard let original, let target,
-              target.scheme?.lowercased() == "https",
+              OnionAddress.isSecureScheme(target), target.scheme?.lowercased() == original.scheme?.lowercased(),
               let from = original.host()?.lowercased(),
               let to = target.host()?.lowercased() else { return false }
         return from == to && original.port == target.port

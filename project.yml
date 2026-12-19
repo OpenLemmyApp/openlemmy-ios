@@ -28,6 +28,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: me.arifcinartekin.openlemmy
         GENERATE_INFOPLIST_FILE: YES
+        # Only the onion-services exception for App Transport Security; the rest is generated.
+        INFOPLIST_FILE: OpenLemmy/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: OpenLemmy
         # Must be answered properly before the first App Store upload: Tor ships its own
         # encryption beyond HTTPS (see docs/TOR.md, "App Store export compliance").

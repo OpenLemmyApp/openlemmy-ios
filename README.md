@@ -88,6 +88,7 @@ The UI only sees the `LemmyClient` protocol. Each API version has its own wire t
 - Uploads only go to the account's own instance. An image you remove, or leave behind by closing the composer, is deleted from the instance again.
 - Images in posts are loaded from wherever the post points, which shows your IP address to that host, unless Tor is on.
 - Web links open in a Safari view inside the app, with its own cookies and history apart from Safari's (can be turned off). With Tor on they don't: the app asks first, since neither the Safari view nor the browser uses Tor.
+- Instances' onion addresses work with Tor on (plain HTTP is allowed only to `.onion`, which Tor encrypts itself); without Tor they are refused before anything goes out.
 - With Tor on, every request (API, pictures, videos) goes through Tor, or fails while Tor isn't connected; it never falls back to a direct connection. Tor resolves host names, so the phone's DNS sees nothing. Sign-in through another service (a web page) is turned off, and links that leave the app ask first. How Tor is built and kept up to date: [docs/TOR.md](docs/TOR.md).
 
 ## Roadmap

@@ -113,8 +113,14 @@ both features must be there from the first screen, not added after an account ex
 (`scripts/tor/build-tor.sh`; how to keep it updated: [TOR.md](TOR.md)). The switch is on the
 welcome screen and in Settings → Tor; while Tor connects the app shows a waiting screen and
 the network is blocked. Settings → Tor has "Check connection" and "New identity". OAuth is
-not offered while Tor is on, and links leaving the app ask first. Still open: `.onion`
-addresses, a distinct error for instances that block Tor, bridges. The original plan:
+not offered while Tor is on, and links leaving the app ask first.
+
+✅ 2026-12-20: `.onion` instances and the browser-check error. An instance's onion address
+(for example the one in lemmy.blahaj.zone's `Onion-Location` header) can be typed in like any
+other; it is spoken to over `http://` inside Tor, and App Transport Security allows plain HTTP
+for `.onion` only. Without Tor, requests to onion addresses fail before anything goes out.
+When Cloudflare or DDoS-Guard answers with a challenge page, the app says so and suggests New
+identity or turning Tor off for that instance. Still open: bridges. The original plan:
 
 - **Available from the very first launch**, on the welcome screen before any instance is
   contacted (the instance list and site info are requests too). It can also be changed

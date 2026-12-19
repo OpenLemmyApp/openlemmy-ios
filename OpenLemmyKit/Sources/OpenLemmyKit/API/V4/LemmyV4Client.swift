@@ -11,7 +11,7 @@ public struct LemmyV4Client: LemmyClient {
         self.host = host
         self.session = session
         self.http = HTTPClient(
-            apiBase: URL(string: "https://\(host)/api/v4")!,
+            apiBase: OnionAddress.baseURL(host: host)!.appending(path: "api/v4"),
             token: token,
             session: session
         )

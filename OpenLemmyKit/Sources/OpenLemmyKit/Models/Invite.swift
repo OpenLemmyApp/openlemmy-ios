@@ -25,7 +25,7 @@ public struct Invite: Sendable, Hashable, Identifiable {
     /// The sign-up page of the instance's website, with the code filled in.
     public func link(host: String) -> URL? {
         var parts = URLComponents()
-        parts.scheme = "https"
+        parts.scheme = OnionAddress.isOnion(host) ? "http" : "https"
         parts.host = host
         parts.path = "/signup"
         parts.queryItems = [URLQueryItem(name: "token", value: token)]

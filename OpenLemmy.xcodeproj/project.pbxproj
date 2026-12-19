@@ -126,6 +126,7 @@
 		1AFD728F015B94E0B7320A3D /* BannedPeopleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BannedPeopleView.swift; sourceTree = "<group>"; };
 		1B67B4242666CBEB2178BFA2 /* PagedList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PagedList.swift; sourceTree = "<group>"; };
 		1C38F92CC76D11D99A5CDB88 /* InstanceDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstanceDetailView.swift; sourceTree = "<group>"; };
+		226743E629ACECB82D1AFB42 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		26BD6FBEBD0F6CF6B982A677 /* OnboardingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlow.swift; sourceTree = "<group>"; };
 		26CBA40B2AC1518ADD813A03 /* ModlogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModlogView.swift; sourceTree = "<group>"; };
 		2B56277E1165567B3DF1F4BF /* TorViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorViews.swift; sourceTree = "<group>"; };
@@ -333,6 +334,7 @@
 		75157AC34C325520D35D887B /* OpenLemmy */ = {
 			isa = PBXGroup;
 			children = (
+				226743E629ACECB82D1AFB42 /* Info.plist */,
 				98134C40C95E4E6119102E72 /* App */,
 				A73E1893FEFD7BD5D82A1909 /* Components */,
 				426F576CEFCA01CEF7668EBC /* Features */,
@@ -806,6 +808,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = OpenLemmy/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = OpenLemmy;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -832,6 +835,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = OpenLemmy/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = OpenLemmy;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

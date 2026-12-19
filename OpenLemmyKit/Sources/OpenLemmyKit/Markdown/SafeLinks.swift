@@ -23,6 +23,7 @@ public enum SafeLinks {
     public static func resolve(_ url: URL, relativeTo host: String?) -> URL? {
         if url.scheme != nil { return isAllowed(url) ? url : nil }
         guard let host, url.relativeString.hasPrefix("/") else { return nil }
-        return URL(string: "https://\(host)\(url.relativeString)")
+        guard let base = OnionAddress.baseURL(host: host) else { return nil }
+        return URL(string: base.absoluteString + url.relativeString)
     }
 }

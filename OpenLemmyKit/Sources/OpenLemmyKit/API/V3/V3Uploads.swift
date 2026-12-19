@@ -30,7 +30,7 @@ extension LemmyV3Client {
         let uploads = response.images.compactMap { view -> Upload? in
             let file = view.local_image
             guard UploadedImage.isSafePathPart(file.pictrs_alias),
-                  let url = URL(string: "https://\(host)/pictrs/image/\(file.pictrs_alias)") else { return nil }
+                  let url = OnionAddress.baseURL(host: host).flatMap({ URL(string: "\($0.absoluteString)/pictrs/image/\(file.pictrs_alias)") }) else { return nil }
             let token = UploadedImage.isSafePathPart(file.pictrs_delete_token) ? file.pictrs_delete_token : nil
             return Upload(
                 image: UploadedImage(url: url, filename: file.pictrs_alias, deleteToken: token),

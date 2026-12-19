@@ -55,7 +55,11 @@ public struct NetworkConfiguration: Sendable, Hashable {
             config.protocolClasses = [BlockedURLProtocol.self]
             return
         }
-        guard let socksProxy, let port = NWEndpoint.Port(rawValue: UInt16(clamping: socksProxy.port)) else { return }
+        guard let socksProxy, let port = NWEndpoint.Port(rawValue: UInt16(clamping: socksProxy.port)) else {
+            // Not through Tor: onion addresses must not go out at all.
+            config.protocolClasses = [OnionGuardURLProtocol.self] + (config.protocolClasses ?? [])
+            return
+        }
         var proxy = ProxyConfiguration(socksv5Proxy: .hostPort(host: NWEndpoint.Host(socksProxy.host), port: port))
         // Never fall back to a direct connection when the proxy can't be reached.
         proxy.allowFailover = false
@@ -132,7 +136,7 @@ public struct HTTPClient: Sendable {
         data: Data,
         as type: Response.Type = Response.self
     ) async throws -> Response {
-        guard url.scheme?.lowercased() == "https",
+        guard OnionAddress.isSecureScheme(url), url.scheme?.lowercased() == apiBase.scheme?.lowercased(),
               url.host()?.lowercased() == apiBase.host()?.lowercased() else {
             throw LemmyError.invalidInstance(url.host() ?? url.absoluteString)
         }
@@ -159,7 +163,7 @@ public struct HTTPClient: Sendable {
     /// A request whose answer has no body worth reading (pict-rs answers deletes with 204).
     /// Same rule as uploads: only to this client's own host.
     func callWithoutBody(_ method: Method, url: URL) async throws {
-        guard url.scheme?.lowercased() == "https",
+        guard OnionAddress.isSecureScheme(url), url.scheme?.lowercased() == apiBase.scheme?.lowercased(),
               url.host()?.lowercased() == apiBase.host()?.lowercased() else {
             throw LemmyError.invalidInstance(url.host() ?? url.absoluteString)
         }
@@ -217,6 +221,9 @@ public struct HTTPClient: Sendable {
             if let body = try? LemmyJSON.decoder.decode(LemmyErrorBody.self, from: data) {
                 throw LemmyError.server(code: body.error, message: body.message, status: status)
             }
+            if let http = response as? HTTPURLResponse, Self.isBrowserCheck(http, body: data) {
+                throw LemmyError.browserCheck(host: request.url?.host() ?? apiBase.host() ?? "")
+            }
             throw LemmyError.http(status: status)
         }
 
@@ -225,6 +232,20 @@ public struct HTTPClient: Sendable {
         } catch {
             throw LemmyError.decoding(String(describing: error))
         }
+    }
+}
+
+extension HTTPClient {
+    /// A challenge page from Cloudflare (or DDoS-Guard) instead of the instance's answer.
+    /// An ordinary error page, such as a 503 while the instance is down, is not one.
+    static func isBrowserCheck(_ response: HTTPURLResponse, body: Data) -> Bool {
+        if response.value(forHTTPHeaderField: "cf-mitigated") != nil { return true }
+        let server = response.value(forHTTPHeaderField: "Server")?.lowercased() ?? ""
+        let fromShield = server.contains("cloudflare") || server.contains("ddos-guard")
+        if fromShield, [403, 429].contains(response.statusCode) { return true }
+        guard [403, 429, 503].contains(response.statusCode) else { return false }
+        let page = String(decoding: body.prefix(64 * 1024), as: UTF8.self)
+        return page.contains("challenge-platform") || page.contains("cf-chl") || page.contains("ddos-guard")
     }
 }
 

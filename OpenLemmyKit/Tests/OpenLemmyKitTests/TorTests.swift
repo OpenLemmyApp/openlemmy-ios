@@ -77,6 +77,13 @@ struct TorLiveTests {
         let picture = try await ImagePipeline(network: .tor(socksPort: port)).image(icon, maxPixelSize: 64)
         #expect(picture.pixelSize.width > 0)
 
+        // An instance's onion service (lemmy.blahaj.zone's, from its Onion-Location header),
+        // over plain HTTP inside Tor, read-only.
+        let (onionClient, onionInfo) = try await connector.connect(to: OnionTests.blahaj)
+        #expect(!onionInfo.name.isEmpty)
+        let onionPage = try await onionClient.posts(PostQuery(listing: .local, sort: .new, limit: 3))
+        #expect(!onionPage.items.isEmpty)
+
         // Off closes the network: requests fail instead of going direct.
         try service.setNetworkEnabled(false)
         await #expect(throws: (any Error).self) { _ = try await connector.checkTor() }

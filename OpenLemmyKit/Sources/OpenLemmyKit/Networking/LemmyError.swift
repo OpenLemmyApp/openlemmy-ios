@@ -16,6 +16,9 @@ public enum LemmyError: Error, Sendable, Equatable {
     case notLoggedIn
     /// The instance runs a Lemmy version that does not offer this.
     case unsupported
+    /// A protection service in front of the instance (Cloudflare and the like) wanted a
+    /// browser check instead of answering. Happens most often to requests through Tor.
+    case browserCheck(host: String)
 
     /// The raw Lemmy error code, when there is one.
     public var code: String? {
@@ -55,6 +58,8 @@ extension LemmyError: LocalizedError {
             return String(localized: "You need to sign in for this.")
         case .unsupported:
             return String(localized: "This instance runs a Lemmy version that does not offer this.")
+        case let .browserCheck(host):
+            return String(localized: "\(host) asked for a browser check instead of answering. Instances do this most often to Tor: try New identity in Settings → Tor, or use this instance without Tor.")
         }
     }
 

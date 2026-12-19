@@ -146,11 +146,29 @@ from keys.openpgp.org, check the fingerprint, and replace the file in `scripts/t
 - Links that leave the app (Safari, Mail) ask first while Tor is on, and offer to copy
   instead.
 
+## Onion services
+
+- `OnionAddress` (kit) decides: version 3 onion names (56 base32 characters before
+  `.onion`) get `http://`, everything else `https://`. Plain HTTP is fine there because Tor
+  encrypts and authenticates the connection to the address itself.
+- `OpenLemmy/Info.plist` holds the one App Transport Security exception: `onion` with
+  subdomains, insecure HTTP allowed. Nothing else may use plain HTTP.
+- Sessions without a SOCKS proxy get `OnionGuardURLProtocol`, which fails any `.onion`
+  request at once, so the name never reaches the phone's DNS (a kit test checks this).
+- Redirects and uploads must keep the same scheme and host; plain HTTP is accepted only for
+  onion hosts (`RedirectGuard`, `HTTPClient`).
+- Checked 2026-12-20 with lemmy.blahaj.zone's onion address: in the live kit test and in the
+  simulator (site info, icon and banner over Tor).
+
+## Instances that block Tor
+
+`HTTPClient.isBrowserCheck` turns a Cloudflare or DDoS-Guard challenge (a `cf-mitigated`
+header, a 403/429 from such a server, or a challenge page) into
+`LemmyError.browserCheck`, which suggests New identity or using that instance without Tor.
+An ordinary error page, such as a 503 while an instance is down, stays a plain HTTP error.
+
 ## Not done yet
 
-- `.onion` addresses for instances that publish one.
-- A distinct error when an instance blocks Tor exits (Cloudflare challenges), with a hint to
-  try another instance.
 - Bridges / pluggable transports (obfs4, Snowflake) for places where Tor itself is blocked.
   They are separate programs that would also have to be built and verified like Tor.
 - GeoIP files (only needed to choose exit countries; not used).
