@@ -93,7 +93,7 @@ The UI only sees the `LemmyClient` protocol. Each API version has its own wire t
 
 1. Community page: banner, icon and description, with Liquid Glass buttons over the banner (back; search in the community, post, share, and a menu for block, contact moderators, about)
 2. Inbox and notifications
-3. Reddit-style swipe gestures; app settings (themes, defaults), drafts and reading history in the settings menu
+3. ✅ Swipe gestures on posts and comments; app settings (theme, start feed, default sorts). Still open: drafts
 4. ✅ Optional privacy mode: connect through an embedded Tor client
 
 ## License

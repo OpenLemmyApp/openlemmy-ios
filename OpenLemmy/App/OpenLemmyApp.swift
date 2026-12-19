@@ -4,11 +4,13 @@ import OpenLemmyKit
 @main
 struct OpenLemmyApp: App {
     @State private var model = AppModel()
+    @AppStorage(AppPrefs.themeKey) private var theme = AppPrefs.Theme.system
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(model)
+                .preferredColorScheme(theme.colorScheme)
                 .task { await model.start() }
         }
     }

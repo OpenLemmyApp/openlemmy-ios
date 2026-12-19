@@ -12,7 +12,7 @@ final class PostDetailModel {
     /// Comments whose "more replies" request brought nothing new; the button is hidden for them.
     private(set) var exhausted: Set<Int> = []
     private(set) var error: String?
-    var sort: CommentSort = .hot
+    var sort: CommentSort = AppPrefs.commentSort
     var collapsed: Set<Int> = []
     /// When set, only this comment's thread shows: its parent for context, the comment,
     /// and its replies. Opened from a link, search, a profile or the inbox.

@@ -86,6 +86,11 @@ struct SettingsMenu: View {
                 }
                 Section {
                     NavigationLink {
+                        AppSettingsView()
+                    } label: {
+                        Label("App settings", systemImage: "gearshape")
+                    }
+                    NavigationLink {
                         TorSettingsView()
                     } label: {
                         LabeledContent {

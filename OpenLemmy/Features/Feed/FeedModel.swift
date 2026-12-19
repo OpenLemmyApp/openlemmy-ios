@@ -11,7 +11,7 @@ final class FeedModel {
     private(set) var error: String?
     private(set) var reachedEnd = false
     var listing: ListingType
-    var sort: PostSort = .hot
+    var sort: PostSort = AppPrefs.postSort
     /// Set for a single community's feed.
     let community: PostQuery.CommunityRef?
     /// Set for a multi-community's feed.

@@ -50,9 +50,11 @@ struct HomeView: View {
         #endif
         .task(id: app.sessionID) {
             home.path = []
-            // Open on All, like other social apps: Subscribed is empty for a new account.
-            // Subscribed stays one tap away in the feed menu.
-            home.feed.listing = .all
+            // All unless App settings say otherwise: Subscribed is empty for a new account,
+            // and a guest has nothing to be subscribed to.
+            let start = AppPrefs.startFeed
+            home.feed.listing = start == .subscribed && app.client?.isAuthenticated != true ? .all : start
+            home.feed.sort = AppPrefs.postSort
             await home.feed.reload(using: app.client)
         }
         .onChange(of: app.networkID) {
