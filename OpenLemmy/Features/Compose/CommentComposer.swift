@@ -14,6 +14,24 @@ enum CommentComposerTarget: Identifiable {
         case let .edit(comment): "edit-\(comment.id)"
         }
     }
+
+    /// Where a draft of it is kept. Edits keep none: the comment itself is on the server.
+    var draftTarget: SavedDraft.Target? {
+        switch self {
+        case let .replyToPost(post): .comment(postID: post.id, parentID: nil)
+        case let .replyToComment(comment): .comment(postID: comment.postID, parentID: comment.id)
+        case .edit: nil
+        }
+    }
+
+    /// Shown in the list of drafts.
+    var draftContext: String {
+        switch self {
+        case let .replyToPost(post): post.title
+        case let .replyToComment(comment): String(comment.content.prefix(200))
+        case .edit: ""
+        }
+    }
 }
 
 struct CommentComposer: View {
@@ -27,6 +45,10 @@ struct CommentComposer: View {
     @State private var isSending = false
     @State private var error: String?
     @State private var isConfirmingDiscard = false
+    /// The text came back from a draft; shown above the editor.
+    @State private var restoredDraft = false
+    /// Sent, or thrown away: the draft must not be written again on the way out.
+    @State private var isFinished = false
     @FocusState private var isFocused: Bool
 
     private let originalText: String
@@ -51,6 +73,12 @@ struct CommentComposer: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     context
+                    if restoredDraft {
+                        DraftRestoredNote {
+                            text = originalText
+                            discardDraft(closing: false)
+                        }
+                    }
                     MarkdownEditor(text: $text, placeholder: placeholder, minHeight: 200, isFocused: $isFocused)
                 }
                 .padding()
@@ -62,9 +90,22 @@ struct CommentComposer: View {
                     Button("Cancel") {
                         if hasChanges && !trimmed.isEmpty { isConfirmingDiscard = true } else { dismiss() }
                     }
-                    .confirmationDialog("Discard what you wrote?", isPresented: $isConfirmingDiscard, titleVisibility: .visible) {
-                        Button("Discard", role: .destructive) { dismiss() }
+                    .confirmationDialog(
+                        target.draftTarget == nil ? "Discard your changes?" : "Keep this as a draft?",
+                        isPresented: $isConfirmingDiscard, titleVisibility: .visible
+                    ) {
+                        if target.draftTarget != nil {
+                            Button("Save draft") { dismiss() }
+                        }
+                        Button("Discard", role: .destructive) {
+                            discardDraft(closing: true)
+                            dismiss()
+                        }
                         Button("Keep writing", role: .cancel) {}
+                    } message: {
+                        if target.draftTarget != nil {
+                            Text("Drafts stay on this phone. You'll find them here again, or under Settings → Drafts.")
+                        }
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
@@ -76,15 +117,50 @@ struct CommentComposer: View {
                     }
                 }
             }
-            .interactiveDismissDisabled(hasChanges && !trimmed.isEmpty)
+            // A reply is kept as a draft when the sheet is swiped away; an edit would be lost.
+            .interactiveDismissDisabled(target.draftTarget == nil && hasChanges && !trimmed.isEmpty)
             .alert(
                 "Couldn't send",
                 isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } }),
                 actions: { Button("OK") { error = nil } },
                 message: { Text(error ?? "") }
             )
-            .onAppear { isFocused = true }
+            .onAppear {
+                isFocused = true
+                restoreDraft()
+            }
+            .task(id: text) {
+                // Kept while typing, so a crash or a closed app loses at most a second.
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled else { return }
+                saveDraft()
+            }
+            .onDisappear { saveDraft() }
         }
+    }
+
+    // MARK: Drafts
+
+    private var accountID: String? { app.activeAccount.flatMap { $0.isGuest ? nil : $0.id } }
+
+    private func restoreDraft() {
+        guard text.isEmpty, let accountID, let draftTarget = target.draftTarget,
+              let draft = app.drafts.draft(accountID: accountID, target: draftTarget) else { return }
+        text = draft.body
+        restoredDraft = true
+    }
+
+    private func saveDraft() {
+        guard !isFinished, let accountID, let draftTarget = target.draftTarget else { return }
+        app.drafts.save(SavedDraft(accountID: accountID, target: draftTarget, context: target.draftContext, body: text))
+    }
+
+    /// Throws the draft away: when the composer closes, or with "Start over".
+    private func discardDraft(closing: Bool) {
+        if closing { isFinished = true }
+        restoredDraft = false
+        guard let accountID, let draftTarget = target.draftTarget else { return }
+        app.drafts.remove(accountID: accountID, target: draftTarget)
     }
 
     @ViewBuilder
@@ -141,6 +217,10 @@ struct CommentComposer: View {
                 saved = try await client.createComment(postID: parent.postID, parentID: parent.id, content: trimmed)
             case let .edit(comment):
                 saved = try await client.editComment(id: comment.id, content: trimmed)
+            }
+            isFinished = true
+            if let accountID, let draftTarget = target.draftTarget {
+                app.drafts.remove(accountID: accountID, target: draftTarget)
             }
             onDone(saved)
             dismiss()

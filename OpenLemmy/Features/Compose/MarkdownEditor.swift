@@ -10,7 +10,6 @@ struct MarkdownEditor: View {
 
     @Environment(AppModel.self) private var app
     @State private var isPreviewing = false
-    @State private var selection: TextSelection?
     @State private var isPickingEmoji = false
 
     var body: some View {
@@ -44,7 +43,9 @@ struct MarkdownEditor: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .topLeading)
             } else {
-                TextEditor(text: $text, selection: $selection)
+                // No `selection:` binding: with it, iOS 26 drops letters when typing fast
+                // (seen in the simulator: "one two three four five" arrived as "one two thr").
+                TextEditor(text: $text)
                     .focused($isFocused)
                     .frame(minHeight: minHeight)
                     .scrollContentBackground(.hidden)
@@ -69,16 +70,10 @@ struct MarkdownEditor: View {
         }
     }
 
-    /// Puts the text where the cursor was, or at the end.
+    /// Adds the text at the end.
     private func insert(_ snippet: String) {
-        if case let .selection(range)? = selection?.indices,
-           range.lowerBound >= text.startIndex, range.upperBound <= text.endIndex {
-            text.replaceSubrange(range, with: snippet)
-        } else {
-            let gap = text.isEmpty || text.hasSuffix(" ") || text.hasSuffix("\n") ? "" : " "
-            text += gap + snippet
-        }
-        selection = nil
+        let gap = text.isEmpty || text.hasSuffix(" ") || text.hasSuffix("\n") ? "" : " "
+        text += gap + snippet
         isFocused = true
     }
 }
@@ -145,6 +140,22 @@ struct EmojiPicker: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
+        }
+    }
+}
+
+/// Says the composer picked up a draft, with a way to start over instead.
+struct DraftRestoredNote: View {
+    let onStartOver: () -> Void
+
+    var body: some View {
+        HStack {
+            Label("Draft restored", systemImage: "doc.text")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            Spacer()
+            Button("Start over", role: .destructive, action: onStartOver)
+                .font(.footnote)
         }
     }
 }

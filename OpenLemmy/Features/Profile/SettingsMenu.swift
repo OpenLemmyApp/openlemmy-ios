@@ -34,6 +34,11 @@ struct SettingsMenu: View {
                             Label("Recently deleted", systemImage: "trash")
                         }
                         NavigationLink {
+                            DraftsView()
+                        } label: {
+                            Label("Drafts", systemImage: "doc.text")
+                        }
+                        NavigationLink {
                             UploadsView()
                         } label: {
                             Label("My uploads", systemImage: "photo.on.rectangle")

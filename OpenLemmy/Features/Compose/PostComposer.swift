@@ -28,6 +28,10 @@ struct PostComposer: View {
     @State private var isSending = false
     @State private var error: String?
     @State private var isConfirmingDiscard = false
+    /// The fields came back from a draft; shown at the top.
+    @State private var restoredDraft = false
+    /// Thrown away: the draft must not be written again on the way out.
+    @State private var isFinished = false
     @FocusState private var isBodyFocused: Bool
     /// What the linked page says about itself, fetched by the instance (not the phone).
     @State private var preview: LinkMetadata?
@@ -90,6 +94,11 @@ struct PostComposer: View {
     var body: some View {
         NavigationStack {
             Form {
+                if restoredDraft {
+                    Section {
+                        DraftRestoredNote { startOver() }
+                    }
+                }
                 communitySection
                 titleSection
                 linkSection
@@ -118,9 +127,23 @@ struct PostComposer: View {
                     Button("Cancel") {
                         if hasChanges { isConfirmingDiscard = true } else { dismiss() }
                     }
-                    .confirmationDialog("Discard this post?", isPresented: $isConfirmingDiscard, titleVisibility: .visible) {
-                        Button("Discard", role: .destructive) { dismiss() }
+                    .confirmationDialog(
+                        editing == nil ? "Keep this as a draft?" : "Discard your changes?",
+                        isPresented: $isConfirmingDiscard, titleVisibility: .visible
+                    ) {
+                        if editing == nil {
+                            Button("Save draft") { dismiss() }
+                        }
+                        Button("Discard", role: .destructive) {
+                            isFinished = true
+                            removeDraft()
+                            dismiss()
+                        }
                         Button("Keep editing", role: .cancel) {}
+                    } message: {
+                        if editing == nil {
+                            Text("Drafts stay on this phone. Start a new post to pick it up again, or find it under Settings → Drafts.")
+                        }
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
@@ -132,7 +155,8 @@ struct PostComposer: View {
                     }
                 }
             }
-            .interactiveDismissDisabled(hasChanges)
+            // A new post is kept as a draft when the sheet is swiped away; an edit would be lost.
+            .interactiveDismissDisabled(editing != nil && hasChanges)
             .alert(
                 "Something went wrong",
                 isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } }),
@@ -145,12 +169,85 @@ struct PostComposer: View {
             }
             .task(id: uploaded == nil ? parsedLink : nil) { [parsedLink] in await fetchPreview(of: parsedLink) }
             .task(id: community?.id) { await loadTags() }
+            .task(id: draftFields) {
+                // Kept while typing, so a crash or a closed app loses at most a second.
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled else { return }
+                saveDraft()
+            }
         }
         // On the sheet's root, not the form: pushing the community picker must not count.
+        .onAppear { restoreDraft() }
         .onDisappear {
             uploadTask?.cancel()
-            if !didPost, let uploaded { Self.discard(uploaded, using: app.client) }
+            saveDraft()
+            // A picture kept with a draft stays on the instance until the draft is posted or thrown away.
+            if !didPost, !keepsDraft, let uploaded { Self.discard(uploaded, using: app.client) }
         }
+    }
+
+    // MARK: Drafts
+
+    private var accountID: String? { app.activeAccount.flatMap { $0.isGuest ? nil : $0.id } }
+
+    private var currentDraft: SavedDraft? {
+        guard editing == nil, let accountID else { return nil }
+        return SavedDraft(
+            accountID: accountID, target: .post, context: community?.title ?? "",
+            title: title, link: link, body: bodyText, isNSFW: isNSFW, altText: altText,
+            communityID: community?.id, image: uploaded.map(SavedDraft.Image.init)
+        )
+    }
+
+    /// What a draft holds, to notice changes (the date would differ on every look).
+    private var draftFields: [String] {
+        [title, link, bodyText, altText, String(isNSFW), String(community?.id ?? 0), uploaded?.filename ?? ""]
+    }
+
+    private var keepsDraft: Bool { !isFinished && currentDraft.map { !$0.isEmpty } == true }
+
+    private func saveDraft() {
+        guard !isFinished, !didPost, let currentDraft else { return }
+        app.drafts.save(currentDraft)
+    }
+
+    private func removeDraft() {
+        guard let accountID else { return }
+        app.drafts.remove(accountID: accountID, target: .post)
+    }
+
+    private func restoreDraft() {
+        guard editing == nil, title.isEmpty, link.isEmpty, bodyText.isEmpty, uploaded == nil,
+              let accountID, let draft = app.drafts.draft(accountID: accountID, target: .post) else { return }
+        title = draft.title
+        link = draft.link
+        bodyText = draft.body
+        isNSFW = draft.isNSFW
+        altText = draft.altText
+        uploaded = draft.image?.uploaded
+        restoredDraft = true
+        // The community the composer was opened in wins over the draft's.
+        if community == nil, let id = draft.communityID, let client = app.client {
+            Task {
+                if let details = try? await client.community(id: id), community == nil {
+                    community = details.community
+                }
+            }
+        }
+    }
+
+    /// Clears the form and throws the draft and its picture away.
+    private func startOver() {
+        if let uploaded { Self.discard(uploaded, using: app.client) }
+        uploaded = nil
+        photo = nil
+        title = ""
+        link = ""
+        bodyText = ""
+        altText = ""
+        isNSFW = community?.isNSFW ?? false
+        restoredDraft = false
+        removeDraft()
     }
 
     private var communitySection: some View {
@@ -374,6 +471,7 @@ struct PostComposer: View {
                 try await client.createPost(draft)
             }
             didPost = true
+            if editing == nil { removeDraft() }
             onDone(saved)
             dismiss()
         } catch {

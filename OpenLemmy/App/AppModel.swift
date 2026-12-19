@@ -29,6 +29,8 @@ final class AppModel {
     /// Changes whenever the app switches network, so screens reload through the new route.
     private(set) var networkID = 0
     let tor: TorModel
+    /// Posts and comments started and not sent, per account.
+    let drafts = DraftStore.standard()
     private let tokens: any TokenStore
     private let defaults: UserDefaults
 
@@ -278,8 +280,14 @@ final class AppModel {
     func signOut(_ account: Account) async {
         // Also for an account that isn't active: Lemmy can't end a login later without its token.
         if let token = tokens.token(for: account.id) {
-            try? await connector.client(host: account.host, apiVersion: account.apiVersion, token: token).logout()
+            let client = connector.client(host: account.host, apiVersion: account.apiVersion, token: token)
+            // Pictures uploaded for drafts would be left on the instance with nothing pointing to them.
+            for image in drafts.drafts(accountID: account.id).compactMap(\.image) {
+                try? await client.deleteImage(image.uploaded)
+            }
+            try? await client.logout()
         }
+        drafts.removeAll(accountID: account.id)
         try? tokens.setToken(nil, for: account.id)
         ErasedComments.forget(accountID: account.id, in: defaults)
         nsfwPrefsByAccount[account.id] = nil
