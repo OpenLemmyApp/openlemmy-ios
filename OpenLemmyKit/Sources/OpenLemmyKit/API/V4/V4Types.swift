@@ -329,6 +329,7 @@ enum V4 {
                 let admin: Bool?
                 let show_avatars: Bool?
                 let collapse_bot_comments: Bool?
+                let animated_images_enabled: Bool?
                 let show_score: Bool?
                 let show_upvotes: Bool?
             }
@@ -383,7 +384,8 @@ enum V4 {
                     showScores: V4.showsNumbers(
                         score: local_user_view.local_user?.show_score, upvotes: local_user_view.local_user?.show_upvotes),
                     showAvatars: local_user_view.local_user?.show_avatars ?? true,
-                    collapseBotComments: local_user_view.local_user?.collapse_bot_comments ?? false)
+                    collapseBotComments: local_user_view.local_user?.collapse_bot_comments ?? false,
+                    animatedImages: local_user_view.local_user?.animated_images_enabled)
             )
         }
     }

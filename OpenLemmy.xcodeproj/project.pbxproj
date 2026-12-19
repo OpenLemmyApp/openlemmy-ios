@@ -59,6 +59,7 @@
 		9502A77F3D50BE2FCA4D4664 /* CommunityRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A658BDA7457D426DBEA97C5C /* CommunityRow.swift */; };
 		97A0C6210BDFCC3872751D2A /* ForgotPasswordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EA71105B863E02F93373D3B /* ForgotPasswordView.swift */; };
 		9F2CF32225A6D3F7C608DEF8 /* CommunityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 310674A8EF24B4A661601246 /* CommunityView.swift */; };
+		A2C5D31E0AA63A9E6D091F5E /* InlineVideoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 642ACFB47A5687D3F7934B25 /* InlineVideoView.swift */; };
 		A402BC29E8231F00E3E9D0FB /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C272E4D63904463C30E8FDF9 /* HomeView.swift */; };
 		A73595F0176174C49271226E /* SiteSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A97DA70016B59E71782CC77C /* SiteSettingsView.swift */; };
 		A84813A248D8FA1CBF20FA14 /* AdminView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E17415C5C70DD217BD45BAA6 /* AdminView.swift */; };
@@ -130,6 +131,7 @@
 		53E1D86F284B49FB96203E3F /* OpenLemmy.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OpenLemmy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5548F3ED6F8E509F934EFDFB /* OpenLemmyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenLemmyApp.swift; sourceTree = "<group>"; };
 		5DB4A63D11E8F5818BE8A817 /* DirectoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectoryViews.swift; sourceTree = "<group>"; };
+		642ACFB47A5687D3F7934B25 /* InlineVideoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InlineVideoView.swift; sourceTree = "<group>"; };
 		65590BB9AF0FDE07578DD7C8 /* OpenLemmyKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = OpenLemmyKit; path = OpenLemmyKit; sourceTree = SOURCE_ROOT; };
 		677AC9D72C609859A7013B76 /* ExploreCommunitiesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreCommunitiesView.swift; sourceTree = "<group>"; };
 		69DBCEB87F384166CDCB0754 /* CommunityEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityEditor.swift; sourceTree = "<group>"; };
@@ -360,6 +362,7 @@
 				CBA5E8F05D2BFCC60DCC191F /* ErasedComments.swift */,
 				4C666A8741619D3D562D2ED0 /* Formatting.swift */,
 				DADB9C6FC17C90C314AD649A /* Glass.swift */,
+				642ACFB47A5687D3F7934B25 /* InlineVideoView.swift */,
 				11E6B599108E1EC3204FF4A1 /* MarkdownView.swift */,
 				487F088FEFC4B6EFB8357DC4 /* MenuChip.swift */,
 				0CA5885464F2B370C3FCDA16 /* NotificationMenus.swift */,
@@ -560,6 +563,7 @@
 				A402BC29E8231F00E3E9D0FB /* HomeView.swift in Sources */,
 				1941F794CDDECF417B4AAAAF /* InboxModel.swift in Sources */,
 				77C6EA1AED4DC3336E6F0A16 /* InboxView.swift in Sources */,
+				A2C5D31E0AA63A9E6D091F5E /* InlineVideoView.swift in Sources */,
 				53B74DEC46DC4B58E4717DF3 /* InstanceDetailView.swift in Sources */,
 				18CC8CEAAB109B9128C5F981 /* InstanceFederationView.swift in Sources */,
 				651B8AD44CB47290A9C0025F /* InstanceMediaView.swift in Sources */,

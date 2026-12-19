@@ -149,6 +149,7 @@ struct PostMediaView: View {
 
     @State private var revealed = false
     @Environment(\.openURL) private var openURL
+    @Environment(AppModel.self) private var app
 
     var body: some View {
         switch post.media {
@@ -158,7 +159,12 @@ struct PostMediaView: View {
             guarded { image(url) }
         case let .video(url):
             guarded {
-                linkCard(url: url, thumbnail: post.thumbnailURL, systemImage: "play.rectangle.fill")
+                // The content type is about the post's link, not an embedded video.
+                if VideoStore.canPlay(url, contentType: url == post.url ? post.urlContentType : nil) {
+                    InlineVideoView(url: url, thumbnail: post.thumbnailURL, aspectRatio: post.imageSize.map { CGFloat($0.aspectRatio) })
+                } else {
+                    linkCard(url: url, thumbnail: post.thumbnailURL, systemImage: "play.rectangle.fill")
+                }
             }
         case let .link(url, thumbnail):
             guarded { linkCard(url: url, thumbnail: thumbnail, systemImage: "link") }
@@ -191,7 +197,7 @@ struct PostMediaView: View {
     }
 
     private func image(_ url: URL) -> some View {
-        RemoteImage(url: url, maxSize: 700) { phase in
+        RemoteImage(url: url, maxSize: 700, animated: app.display.playsAnimations) { phase in
             switch phase {
             case let .success(image):
                 image.resizable().scaledToFit()

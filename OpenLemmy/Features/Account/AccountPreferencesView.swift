@@ -202,10 +202,16 @@ struct AccountPreferencesView: View {
             if let collapse = setting(\.display.collapseBotComments) {
                 Toggle("Collapse comments by bots", isOn: collapse)
             }
+            if settings.display.animatedImages != nil {
+                Toggle("Play GIFs and moving pictures", isOn: Binding(
+                    get: { model.settings?.display.animatedImages ?? true },
+                    set: { value in Task { await model.change(using: app) { $0.display.animatedImages = value } } }
+                ))
+            }
         } header: {
             Text("Display")
         } footer: {
-            Text("Saved on your account, so these apply on the web too. You can still vote when counts are hidden. Community pictures always show. Tap a collapsed comment to open it.")
+            Text("Saved on your account, so these apply on the web too. You can still vote when counts are hidden. Community pictures always show. Tap a collapsed comment to open it. With Reduce Motion on, moving pictures stay still.")
         }
     }
 

@@ -33,6 +33,8 @@ private struct BlockView: View {
     let block: MarkdownBlock
     let font: Font
 
+    @Environment(AppModel.self) private var app
+
     var body: some View {
         switch block {
         case let .paragraph(text):
@@ -82,7 +84,7 @@ private struct BlockView: View {
             SpoilerView(title: title, blocks: blocks, font: font)
 
         case let .image(url, alt):
-            RemoteImage(url: url, maxSize: 700) { phase in
+            RemoteImage(url: url, maxSize: 700, animated: app.display.playsAnimations) { phase in
                 if let image = phase.image {
                     image.resizable().scaledToFit()
                 } else if phase.error != nil {

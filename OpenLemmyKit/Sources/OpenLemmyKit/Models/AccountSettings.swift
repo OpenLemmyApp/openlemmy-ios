@@ -28,12 +28,19 @@ public struct DisplayPreferences: Hashable, Sendable {
     public var showAvatars: Bool
     /// Comments by bots start collapsed.
     public var collapseBotComments: Bool
+    /// GIFs and other moving pictures play; off shows their first frame. `nil` when the
+    /// instance doesn't have the setting (before 0.19.4).
+    public var animatedImages: Bool?
 
-    public init(showScores: Bool? = nil, showAvatars: Bool = true, collapseBotComments: Bool = false) {
+    public init(showScores: Bool? = nil, showAvatars: Bool = true, collapseBotComments: Bool = false, animatedImages: Bool? = nil) {
         self.showScores = showScores
         self.showAvatars = showAvatars
         self.collapseBotComments = collapseBotComments
+        self.animatedImages = animatedImages
     }
+
+    /// Whether moving pictures play, for instances without the setting too.
+    public var playsAnimations: Bool { animatedImages ?? true }
 }
 
 /// What Lemmy accepts as a blocked keyword.
@@ -139,6 +146,7 @@ struct AccountSettingsChanges: Equatable {
     var showScores: Bool?
     var showAvatars: Bool?
     var collapseBotComments: Bool?
+    var animatedImages: Bool?
     /// The whole list: Lemmy replaces the old one with it.
     var blockedKeywords: [String]?
 
@@ -163,6 +171,7 @@ struct AccountSettingsChanges: Equatable {
         showScores = changed(\.display.showScores) ?? nil
         showAvatars = changed(\.display.showAvatars)
         collapseBotComments = changed(\.display.collapseBotComments)
+        animatedImages = changed(\.display.animatedImages) ?? nil
         blockedKeywords = changed(\.blockedKeywords) ?? nil
     }
 

@@ -34,6 +34,7 @@ extension V4 {
                 let hide_posts_with_media: Bool?
                 let show_avatars: Bool?
                 let collapse_bot_comments: Bool?
+                let animated_images_enabled: Bool?
                 let show_score: Bool?
                 let show_upvotes: Bool?
             }
@@ -67,7 +68,8 @@ extension V4 {
                 display: DisplayPreferences(
                     showScores: V4.showsNumbers(score: user.show_score, upvotes: user.show_upvotes),
                     showAvatars: user.show_avatars ?? true,
-                    collapseBotComments: user.collapse_bot_comments ?? false),
+                    collapseBotComments: user.collapse_bot_comments ?? false,
+                    animatedImages: user.animated_images_enabled),
                 blockedKeywords: keyword_blocks ?? []
             )
         }
@@ -95,6 +97,7 @@ extension V4 {
         var hide_posts_with_media: Bool?
         var show_avatars: Bool?
         var collapse_bot_comments: Bool?
+        var animated_images_enabled: Bool?
         var show_score: Bool?
         var show_upvotes: Bool?
         var show_downvotes: String?
@@ -119,6 +122,7 @@ extension V4 {
             hide_posts_with_media = changes.hidePostsWithMedia
             show_avatars = changes.showAvatars
             collapse_bot_comments = changes.collapseBotComments
+            animated_images_enabled = changes.animatedImages
             if let show = changes.showScores {
                 show_upvotes = show
                 show_downvotes = show ? "show" : "hide"

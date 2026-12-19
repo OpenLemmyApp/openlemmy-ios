@@ -33,6 +33,11 @@ struct NetworkPathTests {
             if !path.hasSuffix("Networking/HTTPClient.swift"), !path.hasSuffix("Networking/ImagePipeline.swift") {
                 #expect(!code.contains("URLSession(configuration"), "\(path): sessions are made in NetworkConfiguration only")
             }
+            // The player would fetch a web address itself; it only gets files VideoStore downloaded.
+            #expect(!code.contains("AVPlayer(url:"), "\(path): give the player a downloaded file")
+            if !path.hasSuffix("Components/InlineVideoView.swift") {
+                #expect(!code.contains("AVURLAsset(url:"), "\(path): videos play through InlineVideoView")
+            }
             // The sign-in page is the one web view; a proxy has to be set on it as well.
             if !path.hasSuffix("Onboarding/OAuthSignInView.swift") {
                 #expect(!code.contains("WKWebView("), "\(path): a new web view needs the network setting")

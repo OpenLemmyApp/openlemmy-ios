@@ -3,10 +3,42 @@ import ImageIO
 
 /// A decoded picture. `CGImage` is immutable, so it is safe to hand between threads.
 public final class LoadedImage: @unchecked Sendable {
+    /// The first frame, or the only one.
     public let cgImage: CGImage
+    /// Every frame of a moving picture with how long each shows, in seconds; empty for a still one.
+    public let frames: [CGImage]
+    public let delays: [Double]
     public var pixelSize: CGSize { CGSize(width: cgImage.width, height: cgImage.height) }
+    public var isAnimated: Bool { frames.count > 1 }
+    /// One loop, in seconds.
+    public var duration: Double { delays.reduce(0, +) }
 
-    init(_ cgImage: CGImage) { self.cgImage = cgImage }
+    init(_ cgImage: CGImage) {
+        self.cgImage = cgImage
+        frames = []
+        delays = []
+    }
+
+    init(frames: [CGImage], delays: [Double]) {
+        cgImage = frames[0]
+        self.frames = frames
+        self.delays = delays
+    }
+
+    /// The frame to show `time` seconds after the picture started.
+    public func frame(at time: Double) -> CGImage {
+        guard isAnimated, duration > 0 else { return cgImage }
+        var left = time.truncatingRemainder(dividingBy: duration)
+        for (index, delay) in delays.enumerated() {
+            if left < delay { return frames[index] }
+            left -= delay
+        }
+        return frames[frames.count - 1]
+    }
+
+    var cost: Int {
+        (frames.isEmpty ? [cgImage] : frames).reduce(0) { $0 + $1.bytesPerRow * $1.height }
+    }
 }
 
 /// Loads every picture the app shows: avatars, thumbnails, post images, emojis.
@@ -48,20 +80,24 @@ public final class ImagePipeline: @unchecked Sendable {
     }
 
     /// Already decoded at this size, without waiting.
-    public func cached(_ url: URL, maxPixelSize: Int? = nil) -> LoadedImage? {
-        memory.object(forKey: Self.key(url, maxPixelSize) as NSString)
+    public func cached(_ url: URL, maxPixelSize: Int? = nil, animated: Bool = false) -> LoadedImage? {
+        memory.object(forKey: Self.key(url, maxPixelSize, animated) as NSString)
     }
 
     /// The picture at `url`, shrunk so its longer side is at most `maxPixelSize` pixels.
+    /// With `animated`, a GIF or other moving picture comes with all its frames.
     /// Several views asking for the same picture share one download.
-    public func image(_ url: URL, maxPixelSize: Int? = nil) async throws -> LoadedImage {
-        let key = Self.key(url, maxPixelSize)
+    public func image(_ url: URL, maxPixelSize: Int? = nil, animated: Bool = false) async throws -> LoadedImage {
+        let key = Self.key(url, maxPixelSize, animated)
         if let done = memory.object(forKey: key as NSString) { return done }
         let task: Task<LoadedImage, any Error> = lock.withLock {
             if let task = running[key] { return task }
             let task = Task { [session] in
                 let data = try await Self.download(url, with: session)
-                guard let image = Self.decode(data, maxPixelSize: maxPixelSize) else { throw Failure.notAPicture }
+                let image = animated
+                    ? Self.decodeFrames(data, maxPixelSize: maxPixelSize)
+                    : Self.decode(data, maxPixelSize: maxPixelSize)
+                guard let image else { throw Failure.notAPicture }
                 return image
             }
             running[key] = task
@@ -69,7 +105,7 @@ public final class ImagePipeline: @unchecked Sendable {
         }
         defer { lock.withLock { running[key] = nil } }
         let image = try await task.value
-        memory.setObject(image, forKey: key as NSString, cost: image.cgImage.bytesPerRow * image.cgImage.height)
+        memory.setObject(image, forKey: key as NSString, cost: image.cost)
         return image
     }
 
@@ -79,8 +115,8 @@ public final class ImagePipeline: @unchecked Sendable {
         session.configuration.urlCache?.removeAllCachedResponses()
     }
 
-    private static func key(_ url: URL, _ size: Int?) -> String {
-        "\(size ?? 0)|\(url.absoluteString)"
+    private static func key(_ url: URL, _ size: Int?, _ animated: Bool) -> String {
+        "\(animated ? "a" : "s")\(size ?? 0)|\(url.absoluteString)"
     }
 
     private static func download(_ url: URL, with session: URLSession) async throws -> Data {
@@ -115,6 +151,65 @@ public final class ImagePipeline: @unchecked Sendable {
         }
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnail as CFDictionary) else { return nil }
         return LoadedImage(image)
+    }
+
+    /// Decoded frames of one moving picture may take this much memory; larger ones are
+    /// decoded smaller, and still too large ones keep only their first frame.
+    static let animationBudget = 48 * 1024 * 1024
+    static let maxFrames = 500
+
+    /// All frames of a GIF, APNG or animated WebP; a still picture as `decode` gives it.
+    static func decodeFrames(_ data: Data, maxPixelSize: Int?) -> LoadedImage? {
+        let options = [kCGImageSourceShouldCache: false] as CFDictionary
+        guard let source = CGImageSourceCreateWithData(data as CFData, options) else { return nil }
+        let count = CGImageSourceGetCount(source)
+        guard count > 1, count <= maxFrames,
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int,
+              let height = properties[kCGImagePropertyPixelHeight] as? Int, width > 0, height > 0 else {
+            return decode(data, maxPixelSize: maxPixelSize)
+        }
+        var side = min(max(width, height), maxPixelSize ?? 4096)
+        // Shrink until every frame fits the budget, but not into a smudge.
+        let perPixel = 4 * count
+        let longToShort = Double(max(width, height)) / Double(min(width, height))
+        while side > 64, Double(side * side) / longToShort * Double(perPixel) > Double(animationBudget) {
+            side = side * 3 / 4
+        }
+        guard Double(side * side) / longToShort * Double(perPixel) <= Double(animationBudget) else {
+            return decode(data, maxPixelSize: maxPixelSize)
+        }
+        let thumbnail: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: side,
+        ]
+        var frames: [CGImage] = []
+        var delays: [Double] = []
+        for index in 0..<count {
+            guard let frame = CGImageSourceCreateThumbnailAtIndex(source, index, thumbnail as CFDictionary) else { continue }
+            frames.append(frame)
+            delays.append(delay(of: source, at: index))
+        }
+        guard frames.count > 1 else { return frames.first.map(LoadedImage.init) }
+        return LoadedImage(frames: frames, delays: delays)
+    }
+
+    /// How long a frame shows. Like browsers, delays of 10 ms or less count as 0.1 s.
+    static func delay(of source: CGImageSource, at index: Int) -> Double {
+        let properties = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any] ?? [:]
+        let containers: [(CFString, CFString, CFString)] = [
+            (kCGImagePropertyGIFDictionary, kCGImagePropertyGIFUnclampedDelayTime, kCGImagePropertyGIFDelayTime),
+            (kCGImagePropertyPNGDictionary, kCGImagePropertyAPNGUnclampedDelayTime, kCGImagePropertyAPNGDelayTime),
+            (kCGImagePropertyWebPDictionary, kCGImagePropertyWebPUnclampedDelayTime, kCGImagePropertyWebPDelayTime),
+        ]
+        for (container, unclamped, clamped) in containers {
+            guard let values = properties[container] as? [CFString: Any] else { continue }
+            let value = (values[unclamped] as? Double) ?? (values[clamped] as? Double) ?? 0
+            return value < 0.011 ? 0.1 : value
+        }
+        return 0.1
     }
 }
 

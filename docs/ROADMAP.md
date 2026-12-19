@@ -43,6 +43,13 @@ Many NSFW (and some ordinary) posts are links to video hosts such as redgifs, im
 (`.gifv`) or streamable. Today they show as a link card, so the clip opens in the browser.
 Reddit plays them in the feed.
 
+✅ 2026-12-19: step 1 is done. Direct `.mp4` / `.mov` / `.m4v` posts (and plain-file
+`embed_video_url`s) play inside the post after a tap: the file is downloaded through
+`VideoStore` (same network setting as the API, no cookies, 200 MB limit, kept files trimmed
+to 500 MB) and the player only gets the local file. WebM and pages such as YouTube stay link
+cards. GIFs, APNG and animated WebP play in posts and Markdown, following the account's
+"animated images" setting and Reduce Motion. Steps 2–4 are still open.
+
 Possible approaches, cheapest first:
 
 1. **Use what Lemmy already gives.** Posts can carry `url_content_type` and

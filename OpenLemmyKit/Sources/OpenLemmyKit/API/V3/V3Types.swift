@@ -280,6 +280,7 @@ enum V3 {
                     let admin: Bool?
                     let show_avatars: Bool?
                     let collapse_bot_comments: Bool?
+                    let enable_animated_images: Bool?
                 }
                 let person: Person
                 let local_user: LocalUser?
@@ -317,7 +318,8 @@ enum V3 {
                     display: DisplayPreferences(
                         showScores: local_user_view.local_user_vote_display_mode?.showsNumbers,
                         showAvatars: local_user_view.local_user?.show_avatars ?? true,
-                        collapseBotComments: local_user_view.local_user?.collapse_bot_comments ?? false)
+                        collapseBotComments: local_user_view.local_user?.collapse_bot_comments ?? false,
+                        animatedImages: local_user_view.local_user?.enable_animated_images)
                 )
             }
         }

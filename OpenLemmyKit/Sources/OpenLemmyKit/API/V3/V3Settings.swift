@@ -35,6 +35,7 @@ extension V3 {
                     let totp_2fa_enabled: Bool?
                     let show_avatars: Bool?
                     let collapse_bot_comments: Bool?
+                    let enable_animated_images: Bool?
                 }
                 struct Person: Decodable {
                     let bot_account: Bool?
@@ -70,7 +71,8 @@ extension V3 {
                 display: DisplayPreferences(
                     showScores: my_user.local_user_view.local_user_vote_display_mode?.showsNumbers,
                     showAvatars: user.show_avatars ?? true,
-                    collapseBotComments: user.collapse_bot_comments ?? false)
+                    collapseBotComments: user.collapse_bot_comments ?? false,
+                    animatedImages: user.enable_animated_images)
             )
             return AccountSettingsInfo(
                 settings: settings,
@@ -91,6 +93,7 @@ extension V3 {
         var discussion_languages: [Int]?
         var show_avatars: Bool?
         var collapse_bot_comments: Bool?
+        var enable_animated_images: Bool?
         var show_scores: Bool?
         var show_upvotes: Bool?
         var show_downvotes: Bool?
@@ -108,6 +111,7 @@ extension V3 {
             discussion_languages = changes.discussionLanguages
             show_avatars = changes.showAvatars
             collapse_bot_comments = changes.collapseBotComments
+            enable_animated_images = changes.animatedImages
             if let show = changes.showScores {
                 // On means what a new account has: both counts, without a separate score.
                 show_upvotes = show
