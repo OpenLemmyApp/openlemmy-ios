@@ -8,7 +8,7 @@ struct AvatarView: View {
     var size: CGFloat = 24
 
     var body: some View {
-        AsyncImage(url: url) { phase in
+        RemoteImage(url: url, maxSize: size) { phase in
             if let image = phase.image {
                 image.resizable().scaledToFill()
             } else {

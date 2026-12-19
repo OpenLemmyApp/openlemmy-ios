@@ -122,7 +122,7 @@ private struct UploadTile: View {
         Color(.secondarySystemBackground)
             .aspectRatio(1, contentMode: .fit)
             .overlay {
-                AsyncImage(url: upload.thumbnailURL) { phase in
+                RemoteImage(url: upload.thumbnailURL, maxSize: 160) { phase in
                     switch phase {
                     case let .success(image): image.resizable().scaledToFill()
                     case .failure: Image(systemName: "photo").foregroundStyle(.secondary)
@@ -162,7 +162,7 @@ private struct UploadDetailView: View {
         NavigationStack {
             List {
                 Section {
-                    AsyncImage(url: upload.image.url) { phase in
+                    RemoteImage(url: upload.image.url) { phase in
                         switch phase {
                         case let .success(image):
                             image.resizable().scaledToFit()

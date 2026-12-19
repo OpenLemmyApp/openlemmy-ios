@@ -214,7 +214,7 @@ struct ProfileHeader: View {
         // In an overlay, so a wide picture fills the banner without widening the page.
         .overlay {
             if let url = profile?.bannerURL {
-                AsyncImage(url: url) { phase in
+                RemoteImage(url: url, maxSize: 700) { phase in
                     if let image = phase.image { image.resizable().scaledToFill() }
                 }
             }

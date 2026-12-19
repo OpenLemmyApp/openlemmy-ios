@@ -69,7 +69,7 @@ struct CustomEmojisView: View {
 
     private func row(_ emoji: CustomEmoji) -> some View {
         HStack(spacing: 12) {
-            AsyncImage(url: emoji.imageURL) { phase in
+            RemoteImage(url: emoji.imageURL, maxSize: 64) { phase in
                 if let image = phase.image { image.resizable().scaledToFit() } else { Color.secondary.opacity(0.15) }
             }
             .frame(width: 32, height: 32)
@@ -145,7 +145,7 @@ private struct EmojiSheet: View {
                     HStack(spacing: 12) {
                         Group {
                             if let imageURL {
-                                AsyncImage(url: imageURL) { phase in
+                                RemoteImage(url: imageURL) { phase in
                                     if let image = phase.image { image.resizable().scaledToFit() } else { Color.secondary.opacity(0.15) }
                                 }
                             } else {

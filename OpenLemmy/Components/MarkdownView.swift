@@ -82,7 +82,7 @@ private struct BlockView: View {
             SpoilerView(title: title, blocks: blocks, font: font)
 
         case let .image(url, alt):
-            AsyncImage(url: url) { phase in
+            RemoteImage(url: url, maxSize: 700) { phase in
                 if let image = phase.image {
                     image.resizable().scaledToFit()
                 } else if phase.error != nil {

@@ -37,7 +37,7 @@ struct InstanceMediaView: View {
         }
         .sheet(item: $opened) { media in
             NavigationStack {
-                AsyncImage(url: media.upload.image.url) { phase in
+                RemoteImage(url: media.upload.image.url) { phase in
                     switch phase {
                     case let .success(image): image.resizable().scaledToFit()
                     case .failure: ContentUnavailableView("Can't show this file", systemImage: "photo")
@@ -70,7 +70,7 @@ struct InstanceMediaView: View {
 
     private func row(_ media: InstanceMedia) -> some View {
         HStack(spacing: 12) {
-            AsyncImage(url: media.upload.thumbnailURL) { phase in
+            RemoteImage(url: media.upload.thumbnailURL, maxSize: 56) { phase in
                 switch phase {
                 case let .success(image): image.resizable().scaledToFill()
                 case .failure: Image(systemName: "photo").foregroundStyle(.secondary)

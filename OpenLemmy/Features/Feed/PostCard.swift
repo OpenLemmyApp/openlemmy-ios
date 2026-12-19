@@ -191,7 +191,7 @@ struct PostMediaView: View {
     }
 
     private func image(_ url: URL) -> some View {
-        AsyncImage(url: url) { phase in
+        RemoteImage(url: url, maxSize: 700) { phase in
             switch phase {
             case let .success(image):
                 image.resizable().scaledToFit()
@@ -225,7 +225,7 @@ struct PostMediaView: View {
                 }
                 Spacer(minLength: 0)
                 if let thumbnail {
-                    AsyncImage(url: thumbnail) { image in
+                    RemoteImage(url: thumbnail, maxSize: 72) { image in
                         image.resizable().scaledToFill()
                     } placeholder: {
                         Color(.tertiarySystemBackground)

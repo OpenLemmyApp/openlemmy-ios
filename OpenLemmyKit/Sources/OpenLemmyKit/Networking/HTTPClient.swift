@@ -34,6 +34,12 @@ public struct NetworkConfiguration: Sendable, Hashable {
         // right after signing in, and one account's data could show up in another.
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         config.urlCache = nil
+        applyProxy(to: config)
+        return URLSession(configuration: config)
+    }
+
+    /// Every session the app makes goes through here.
+    func applyProxy(to config: URLSessionConfiguration) {
         if let socksProxy {
             config.connectionProxyDictionary = [
                 "SOCKSEnable": 1,
@@ -41,7 +47,6 @@ public struct NetworkConfiguration: Sendable, Hashable {
                 "SOCKSPort": socksProxy.port,
             ]
         }
-        return URLSession(configuration: config)
     }
 
     /// Identifies the app to instance admins without saying anything about the user.

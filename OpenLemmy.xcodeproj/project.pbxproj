@@ -11,6 +11,7 @@
 		02DC28301D725D4C5943872E /* CommentPageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD51EB91E3FC65B15B6702CF /* CommentPageModel.swift */; };
 		0A4B0C36FD026C4D2A83A0CC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B67C775761F2B949D68B0039 /* PrivacyInfo.xcprivacy */; };
 		0A5BB38CE0164B6D851475A0 /* ReportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C530FBB1CFAA00BCEAD70C7E /* ReportSheet.swift */; };
+		0A70CBA2E44F5181B4A7C73B /* RemoteImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5C42323F8BBF17527F8738D /* RemoteImage.swift */; };
 		100232A4C77946151B48DFDB /* HomeRoutes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D8A2757088231DBB968A0D5 /* HomeRoutes.swift */; };
 		14650ADB7FCBA157DAE08D8F /* NSFWPrefs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45293F3AC3C46EFF54CDE9C8 /* NSFWPrefs.swift */; };
 		175DE31545DE650DF6BD0BD4 /* AvatarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B0FE61E26F74184C2E6E075 /* AvatarView.swift */; };
@@ -177,6 +178,7 @@
 		E17415C5C70DD217BD45BAA6 /* AdminView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminView.swift; sourceTree = "<group>"; };
 		E542B909CEB3CCEB6A93DD59 /* RowSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RowSheets.swift; sourceTree = "<group>"; };
 		E554EE496869661B3CFC5E52 /* DeleteChoices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteChoices.swift; sourceTree = "<group>"; };
+		E5C42323F8BBF17527F8738D /* RemoteImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteImage.swift; sourceTree = "<group>"; };
 		EF5836E7F33FEE991FE86D5D /* InvitesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvitesView.swift; sourceTree = "<group>"; };
 		F03E1E68BFA3DB21773B33AE /* ManageCommunityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManageCommunityView.swift; sourceTree = "<group>"; };
 		F190ACC0F16F108F3F622365 /* PostCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostCard.swift; sourceTree = "<group>"; };
@@ -362,6 +364,7 @@
 				487F088FEFC4B6EFB8357DC4 /* MenuChip.swift */,
 				0CA5885464F2B370C3FCDA16 /* NotificationMenus.swift */,
 				6EC0B2911AE9EE710876B017 /* PostTags.swift */,
+				E5C42323F8BBF17527F8738D /* RemoteImage.swift */,
 				E542B909CEB3CCEB6A93DD59 /* RowSheets.swift */,
 				CB795278106003731E4EA0BB /* StatusLabel.swift */,
 				C5BE44294518A24CB5B305B7 /* TagChoiceRows.swift */,
@@ -588,6 +591,7 @@
 				D9B27343402F7F6FB401CE58 /* PostTags.swift in Sources */,
 				52C728E0C2EE515F17C8C1BC /* ProfileModel.swift in Sources */,
 				329656B1ABC8047285247120 /* ProfileView.swift in Sources */,
+				0A70CBA2E44F5181B4A7C73B /* RemoteImage.swift in Sources */,
 				0A5BB38CE0164B6D851475A0 /* ReportSheet.swift in Sources */,
 				19607DAE60AD228D898DD3E8 /* ReportsView.swift in Sources */,
 				FD8FD8F5362A7322B49CAE0B /* RowSheets.swift in Sources */,

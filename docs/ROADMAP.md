@@ -110,8 +110,12 @@ both features must be there from the first screen, not added after an account ex
 - **Every request has to use that one session.** Today the API already goes through
   `HTTPClient.makeSession()`, but images load with SwiftUI's `AsyncImage`
   (`URLSession.shared`), which would bypass Tor. Before shipping the switch:
-  - replace `AsyncImage` with an image loader that uses the app's session (it is needed
-    anyway for caching);
+  - ✅ (2026-12-19) `AsyncImage` is replaced by `RemoteImage` / `ImagePipeline`, which use a
+    session from `NetworkConfiguration` (no cookies, own disk cache, decoded at the shown
+    size). A kit test (`NetworkPathTests`) fails if any code adds `AsyncImage`,
+    `URLSession.shared`, its own `URLSession` or a new web view;
+  - the OAuth sign-in page is a `WKWebView`: give its data store the same proxy
+    (`WKWebsiteDataStore.proxyConfigurations`) or turn OAuth off while Tor is on;
   - image uploads, link previews, video and any third-party host (imgur, redgifs) go
     through the same session;
   - links opened from posts leave the app (Safari does not use the app's Tor). With Tor on,

@@ -147,7 +147,7 @@ struct CommunityEditor: View {
         HStack(spacing: 12) {
             Group {
                 if let current {
-                    AsyncImage(url: current) { phase in
+                    RemoteImage(url: current) { phase in
                         if let image = phase.image { image.resizable().scaledToFill() } else { Color.secondary.opacity(0.2) }
                     }
                 } else {

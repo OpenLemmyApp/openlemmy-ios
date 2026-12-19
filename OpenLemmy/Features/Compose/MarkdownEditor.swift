@@ -119,7 +119,7 @@ struct EmojiPicker: View {
                                     dismiss()
                                 } label: {
                                     VStack(spacing: 4) {
-                                        AsyncImage(url: emoji.imageURL) { image in
+                                        RemoteImage(url: emoji.imageURL, maxSize: 64) { image in
                                             image.resizable().scaledToFit()
                                         } placeholder: {
                                             Color(.secondarySystemBackground)

@@ -34,6 +34,8 @@ final class AppModel {
         defaults: UserDefaults = .standard
     ) {
         self.connector = connector
+        // Pictures take the same way out as the API.
+        ImagePipeline.configure(connector.network)
         self.tokens = tokens
         self.defaults = defaults
         self.accounts = AccountList.load(from: defaults)

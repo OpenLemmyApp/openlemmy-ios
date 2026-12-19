@@ -249,7 +249,7 @@ struct PostComposer: View {
     private var linkSection: some View {
         Section {
             if let uploaded {
-                AsyncImage(url: uploaded.url) { phase in
+                RemoteImage(url: uploaded.url) { phase in
                     if let image = phase.image {
                         image.resizable().scaledToFit()
                     } else {
