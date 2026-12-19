@@ -1,4 +1,5 @@
 import Foundation
+import CPT
 import CTor
 
 /// Runs the Tor client inside the app and talks to it over its control connection.
@@ -37,6 +38,7 @@ public final class TorService: @unchecked Sendable {
     private let lock = NSLock()
     private var control: ControlConnection?
     private var exited = false
+    private var dataDirectory: URL?
 
     init() {}
 
@@ -45,8 +47,12 @@ public final class TorService: @unchecked Sendable {
 
     public var isStarted: Bool { lock.withLock { control != nil } }
 
+    /// The version of the bridge transports inside the app, e.g. "lyrebird 0.10.1".
+    public var transportsVersion: String { String(cString: OpenLemmyPTVersion()) }
+
     /// Starts Tor on a thread of its own, with the network on. Does nothing if it already runs.
-    public func start(dataDirectory: URL) throws {
+    /// With bridge lines, Tor reaches the Tor network only through them from the start.
+    public func start(dataDirectory: URL, bridges: [String] = []) throws {
         try lock.withLock {
             guard control == nil else { return }
             if exited { throw TorError.exited }
@@ -56,6 +62,8 @@ public final class TorService: @unchecked Sendable {
             )
             // Tor refuses a data directory others can read.
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: dataDirectory.path)
+            self.dataDirectory = dataDirectory
+            let bridgeOptions = try Self.bridgeOptions(bridges, dataDirectory: dataDirectory)
 
             var arguments = [
                 "tor",
@@ -72,6 +80,7 @@ public final class TorService: @unchecked Sendable {
                 "--AvoidDiskWrites", "1",
                 "--DisableNetwork", "0",
             ]
+            for (key, value) in bridgeOptions { arguments += ["--\(key)", value] }
             #if DEBUG
             arguments += ["--Log", "notice stderr"]
             #else
@@ -100,6 +109,66 @@ public final class TorService: @unchecked Sendable {
             thread.start()
             control = ControlConnection(socket: socket)
         }
+    }
+
+    /// Switches bridges while Tor runs. Turn the network off first and on again afterwards,
+    /// so that no connection made without them stays open.
+    public func setBridges(_ lines: [String]) throws {
+        let directory: URL = try lock.withLock {
+            guard let dataDirectory else { throw TorError.notStarted }
+            return dataDirectory
+        }
+        let options = try Self.bridgeOptions(lines, dataDirectory: directory)
+        if options.isEmpty {
+            // A key without a value goes back to its default (no bridges, no transports).
+            _ = try send("SETCONF UseBridges=0 Bridge ClientTransportPlugin")
+        } else {
+            let settings = options.map { "\($0.key)=\(TorBridges.quoted($0.value))" }.joined(separator: " ")
+            _ = try send("SETCONF \(settings)")
+        }
+    }
+
+    /// The relays (or bridges) Tor's built circuits start at right now: their fingerprints.
+    public func firstHops() throws -> Set<String> {
+        let lines = try send("GETINFO circuit-status")
+        // circuit-status=\n12 BUILT $FINGERPRINT~nick,$FP~nick,... PURPOSE=...\n...
+        var hops = Set<String>()
+        for line in lines.joined(separator: "\n").split(whereSeparator: \.isNewline) {
+            let words = line.split(separator: " ")
+            guard words.count >= 3, words[1] == "BUILT", words[2].hasPrefix("$") else { continue }
+            let first = words[2].dropFirst().prefix(40)
+            if first.count == 40 { hops.insert(first.uppercased()) }
+        }
+        return hops
+    }
+
+    /// Tor options for these bridge lines: UseBridges, one ClientTransportPlugin per
+    /// transport (pointing at the transports running inside the app) and the Bridge lines.
+    static func bridgeOptions(_ lines: [String], dataDirectory: URL) throws -> [(key: String, value: String)] {
+        guard !lines.isEmpty else { return [] }
+        var options: [(key: String, value: String)] = [("UseBridges", "1")]
+        for transport in TorBridges.transports(in: lines) {
+            let port = try transportPort(transport, dataDirectory: dataDirectory)
+            options.append(("ClientTransportPlugin", "\(transport) socks5 127.0.0.1:\(port)"))
+        }
+        for line in lines {
+            guard TorBridges.normalized(line) == line else { throw TorError.control("not a usable bridge line") }
+            options.append(("Bridge", line))
+        }
+        return options
+    }
+
+    /// The local SOCKS port of one of lyrebird's transports, which run inside the app.
+    /// The first call starts them; obfs4 keeps its state in `pt_state` next to Tor's.
+    static func transportPort(_ name: String, dataDirectory: URL) throws -> Int {
+        let state = dataDirectory.appending(path: "pt_state", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: state, withIntermediateDirectories: true,
+                                                attributes: [.posixPermissions: 0o700])
+        let started = state.path.withCString { OpenLemmyPTStart(UnsafeMutablePointer(mutating: $0)) }
+        guard started == 0 else { throw TorError.control("the bridge transports did not start") }
+        let port = name.withCString { Int(OpenLemmyPTPort(UnsafeMutablePointer(mutating: $0))) }
+        guard port > 0 else { throw TorError.control("no \(name) transport") }
+        return port
     }
 
     /// Turns Tor's network use on or off. Off closes its connections.

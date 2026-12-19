@@ -207,6 +207,8 @@ struct BundledLicense: Identifiable {
         BundledLicense(id: "tor", name: "Tor", kind: "BSD-3-Clause"),
         BundledLicense(id: "openssl", name: "OpenSSL", kind: "Apache-2.0"),
         BundledLicense(id: "libevent", name: "libevent", kind: "BSD-3-Clause"),
+        // lyrebird (BSD-2-Clause), Go and the modules linked with it; written by build-bridges.sh.
+        BundledLicense(id: "bridges", name: "obfs4 and Snowflake (lyrebird)", kind: "BSD-2-Clause and others"),
     ]
 
     var text: String {

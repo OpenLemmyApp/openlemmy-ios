@@ -14,7 +14,12 @@ let package = Package(
         // Tor, OpenSSL and libevent, built from signed sources by scripts/tor/build-tor.sh.
         // Not kept in git: run that script once after cloning. See docs/TOR.md.
         .binaryTarget(name: "CTor", path: "Vendor/CTor.xcframework"),
-        .target(name: "OpenLemmyTor", dependencies: ["CTor"], linkerSettings: [.linkedLibrary("z")]),
+        // obfs4 and Snowflake (the Tor Project's lyrebird), built by scripts/tor/build-bridges.sh.
+        .binaryTarget(name: "CPT", path: "Vendor/CPT.xcframework"),
+        .target(name: "OpenLemmyTor", dependencies: ["CTor", "CPT"], linkerSettings: [
+            .linkedLibrary("z"), .linkedLibrary("resolv"),
+            .linkedFramework("CoreFoundation"), .linkedFramework("Security"),
+        ]),
         .testTarget(
             name: "OpenLemmyKitTests",
             dependencies: ["OpenLemmyKit", "OpenLemmyTor"],

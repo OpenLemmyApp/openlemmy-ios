@@ -5,6 +5,7 @@ import OpenLemmyKit
 struct TorConnectingView: View {
     @Environment(AppModel.self) private var app
     @State private var confirmsTurningOff = false
+    @State private var showsBridges = false
 
     var body: some View {
         VStack(spacing: 20) {
@@ -44,12 +45,27 @@ struct TorConnectingView: View {
                 ProgressView()
             }
             Spacer()
+            // Where Tor itself is blocked, a bridge is the way in.
+            Button("Bridges…") { showsBridges = true }
+                .buttonStyle(.bordered)
             Button("Connect without Tor") { confirmsTurningOff = true }
                 .buttonStyle(.bordered)
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(.systemBackground))
+        .sheet(isPresented: $showsBridges) {
+            NavigationStack {
+                List { TorBridgesSection() }
+                    .navigationTitle("Bridges")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") { showsBridges = false }
+                        }
+                    }
+            }
+        }
         .confirmationDialog("Turn off Tor?", isPresented: $confirmsTurningOff, titleVisibility: .visible) {
             Button("Turn off Tor", role: .destructive) { app.tor.setEnabled(false) }
         } message: {
@@ -116,14 +132,19 @@ struct TorSettingsView: View {
                 }
             }
 
+            TorBridgesSection()
+
             Section {
                 LabeledContent("Tor version", value: app.tor.version)
+                LabeledContent("Bridge transports", value: app.tor.transportsVersion)
             } footer: {
-                Text("Tor is built into the app from the Tor Project's signed source code.")
+                Text("Tor and its bridge transports (obfs4 and Snowflake) are built into the app from the Tor Project's signed source code.")
             }
         }
         .navigationTitle("Tor")
         .navigationBarTitleDisplayMode(.inline)
+        // A check result belongs to the connection it was made on.
+        .onChange(of: app.tor.bridges) { check = .idle }
     }
 
     @ViewBuilder private var statusText: some View {

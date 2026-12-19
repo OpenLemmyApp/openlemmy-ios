@@ -127,7 +127,11 @@ not offered while Tor is on, and links leaving the app ask first.
 other; it is spoken to over `http://` inside Tor, and App Transport Security allows plain HTTP
 for `.onion` only. Without Tor, requests to onion addresses fail before anything goes out.
 When Cloudflare or DDoS-Guard answers with a challenge page, the app says so and suggests New
-identity or turning Tor off for that instance. Still open: bridges. The original plan:
+identity or turning Tor off for that instance. 
+
+✅ 2026-12-20: bridges. Snowflake, Tor Browser's built-in obfs4 bridges, or pasted lines
+(Settings → Tor → Bridges, also on the connecting screen). Built from the Tor Project's signed
+lyrebird by `scripts/tor/build-bridges.sh`; details in [TOR.md](TOR.md). The original plan:
 
 - **Available from the very first launch**, on the welcome screen before any instance is
   contacted (the instance list and site info are requests too). It can also be changed

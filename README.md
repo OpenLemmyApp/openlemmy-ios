@@ -28,6 +28,7 @@ Early development (v0.1). Working today:
 - Running an instance, for admins: sign-up applications, instance bans, purging, reports about messages and communities, removing communities, instance settings with icon and banner, taglines, custom emojis, blocked and allowed instances, admins, and every uploaded image
 - Sign in with the services an instance offers (OAuth, Lemmy 1.0), in a private in-app browser
 - Connect over Tor, built into the app: switch it on from the welcome screen or Settings; nothing is sent until Tor is connected
+- Tor bridges where Tor is blocked: Snowflake, Tor Browser's built-in obfs4 bridges, or your own
 - Account deletion (App Store requirement)
 - In English and Turkish: the app follows the phone's language, or the one picked in Settings → OpenLemmy → Language
 - Home / Inbox / You tabs; menu, search bar and "+" on top; a side menu with feeds and your communities
@@ -40,7 +41,8 @@ Early development (v0.1). Working today:
 Requirements: Xcode 26 or later, [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```sh
-scripts/tor/build-tor.sh   # once after cloning: builds Tor from signed sources (see docs/TOR.md)
+scripts/tor/build-tor.sh       # once after cloning: builds Tor from signed sources (see docs/TOR.md)
+scripts/tor/build-bridges.sh   # once after cloning: obfs4 and Snowflake from the Tor Project's signed lyrebird (needs Go)
 xcodegen generate
 open OpenLemmy.xcodeproj
 ```
@@ -58,6 +60,7 @@ cd OpenLemmyKit
 swift test                       # offline tests against recorded fixtures
 OPENLEMMY_LIVE=1 swift test      # also hits lemmy.world (v3) and voyager.lemmy.ml (v4), read-only
 OPENLEMMY_TOR_LIVE=1 swift test --filter "Tor live"   # starts the real Tor client and checks it
+OPENLEMMY_TOR_BRIDGES_LIVE=1 swift test --filter "Tor bridges live"   # Tor through Snowflake, then obfs4
 OPENLEMMY_REDGIFS_LIVE=1 swift test --filter "RedGifs"  # asks RedGifs' API for a video (add OPENLEMMY_TOR_LIVE=1 where it is blocked)
 ```
 

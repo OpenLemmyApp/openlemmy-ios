@@ -19,6 +19,8 @@ final class TorModel {
 
     private(set) var isEnabled: Bool
     private(set) var state: State = .off
+    /// Bridges for reaching the Tor network where it is blocked. Kept on this device.
+    private(set) var bridges: BridgeSettings
 
     /// Called with the network the app must use from now on.
     @ObservationIgnored var onNetworkChange: ((NetworkConfiguration) -> Void)?
@@ -26,10 +28,13 @@ final class TorModel {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var connectTask: Task<Void, Never>?
     static let enabledKey = "network.tor"
+    static let bridgesKey = "network.tor.bridges"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         self.isEnabled = defaults.bool(forKey: Self.enabledKey)
+        self.bridges = defaults.data(forKey: Self.bridgesKey)
+            .flatMap { try? JSONDecoder().decode(BridgeSettings.self, from: $0) } ?? BridgeSettings()
     }
 
     var isReady: Bool {
@@ -45,6 +50,20 @@ final class TorModel {
     }
 
     var version: String { TorService.shared.version }
+    var transportsVersion: String { TorService.shared.transportsVersion }
+
+    /// Saves the bridge choice. While Tor is on, it closes every connection and connects again
+    /// through the new bridges; nothing is sent in between.
+    func setBridges(_ new: BridgeSettings) {
+        guard new != bridges else { return }
+        bridges = new
+        if let data = try? JSONEncoder().encode(new) { defaults.set(data, forKey: Self.bridgesKey) }
+        guard isEnabled else { return }
+        connectTask?.cancel()
+        connectTask = nil
+        state = .off
+        connect()
+    }
 
     func setEnabled(_ enabled: Bool) {
         guard enabled != isEnabled else { return }
@@ -71,12 +90,20 @@ final class TorModel {
         connectTask?.cancel()
         // The model lives as long as the app, so holding it here is fine.
         let model = self
+        let bridgeLines = bridges.lines
         connectTask = Task {
             let service = TorService.shared
             do {
                 let folder = try Self.dataDirectory()
                 try await Task.detached {
-                    try service.start(dataDirectory: folder)
+                    if service.isStarted {
+                        // Close what is open, then connect again with the current bridges.
+                        try service.setNetworkEnabled(false)
+                        try service.setBridges(bridgeLines)
+                    } else {
+                        // Bridges from the first moment: Tor never contacts the Tor network directly.
+                        try service.start(dataDirectory: folder, bridges: bridgeLines)
+                    }
                     try service.setNetworkEnabled(true)
                 }.value
                 // Switched off while Tor was starting: leave its network off too. (Only when

@@ -16,9 +16,15 @@ be looked after over time.
 | Swift side: starts Tor, talks to its control port | `OpenLemmyKit/Sources/OpenLemmyTor/TorService.swift` | yes |
 | App side: the switch, waiting screen, settings, link prompts | `OpenLemmy/App/TorModel.swift`, `OpenLemmy/Features/Privacy/TorViews.swift` | yes |
 | Licence texts shipped in the app (BSD/Apache require it) | `OpenLemmy/Resources/Licenses/` | yes |
+| Bridge transports: build script (tag, commit, signer fingerprints pinned in it) | `scripts/tor/build-bridges.sh` | yes |
+| Our glue that runs obfs4 and Snowflake inside the app (Go, ~100 lines) | `scripts/tor/pt/openlemmy_pt.go` | yes |
+| Built bridge library (lyrebird + Go runtime) | `OpenLemmyKit/Vendor/CPT.xcframework`, `CPT-versions.txt` | **no** |
+| The built-in bridge lines | `OpenLemmyKit/Sources/OpenLemmyTor/BuiltInBridges.swift` | yes |
+| Bridge settings and the pasted-line checker | `OpenLemmyKit/Sources/OpenLemmyTor/TorBridges.swift`, `OpenLemmy/Features/Privacy/TorBridgesView.swift` | yes |
 
-**After cloning, run `scripts/tor/build-tor.sh` once** (about 5 minutes on an M-series Mac).
-Without it the package does not resolve, because `Vendor/` is not in git.
+**After cloning, run `scripts/tor/build-tor.sh` and `scripts/tor/build-bridges.sh` once**
+(about 5 minutes and 2 minutes on an M-series Mac; the second needs Go). Without them the
+package does not resolve, because `Vendor/` is not in git.
 
 Slices built: iPhone (arm64), simulator (arm64, Apple Silicon Macs only), macOS (arm64, so
 `swift test` can build and run the kit).
@@ -167,8 +173,81 @@ header, a 403/429 from such a server, or a challenge page) into
 `LemmyError.browserCheck`, which suggests New identity or using that instance without Tor.
 An ordinary error page, such as a 503 while an instance is down, stays a plain HTTP error.
 
+## Bridges (obfs4 and Snowflake)
+
+For places where Tor itself is blocked. Settings → Tor → Bridges (also on the "Connecting
+through Tor" screen): None, Snowflake, obfs4 (built in), or bridge lines the user pastes.
+
+**How it works.** Both transports come from the Tor Project's **lyrebird** (Tor Browser runs
+Snowflake from lyrebird too). Tor normally starts lyrebird as a separate program, which iOS
+does not allow, so `openlemmy_pt.go` runs lyrebird's obfs4 and Snowflake client code inside
+the app, each behind a SOCKS5 listener on 127.0.0.1, and Tor gets
+`ClientTransportPlugin obfs4 socks5 127.0.0.1:<port>`. The glue is lyrebird's own
+`clientHandler` minus process plumbing; it adds no module of its own and is built inside the
+lyrebird checkout, so it uses exactly lyrebird's signed `go.sum`.
+
+- With bridges chosen, Tor is **started** with them (`--UseBridges 1 --Bridge …`), so it
+  never contacts the Tor network directly first. Changing bridges while Tor runs: network
+  off (closes every connection), `SETCONF`, network on; the app shows the waiting screen in
+  between and sends nothing.
+- Pasted lines are checked (`TorBridges.normalized`): only obfs4 and Snowflake, an IPv4 or
+  [IPv6] address, a 40-hex fingerprint, `key=value` arguments, obfs4 needs `cert=`, and no
+  quotes, backslashes or control characters (they would change the control command).
+- Size: the phone app grows by about 18 MB (Release, before App Store compression; the app
+  binary went from 38 MB to 56 MB). Most of it is Snowflake's WebRTC stack and the Go runtime.
+- The Go runtime starts when the app loads (that is how a Go library works); the listeners
+  only start when bridges are first used.
+
+**Who sees what** (also said in the app):
+- obfs4: the bridge sees the user's IP address and that they use Tor, not what they do.
+  The built-in bridges are public, so some countries block them; private ones come from
+  bridges.torproject.org (picture test), email (bridges@torproject.org, from Gmail or Riseup)
+  or Telegram (@GetBridgesBot).
+- Snowflake: the volunteer proxy sees the IP address. To find a proxy, the client first
+  asks Snowflake's broker through a CDN (domain fronting; today CDN77 with datapacket.com
+  fronts, from the built-in line). STUN servers listed in the line see the IP too (WebRTC).
+- Snowflake brings far more third-party code than obfs4 (WebRTC from pion, an AWS SDK for its
+  SQS rendezvous, kcp, smux…): 61 Go modules in all. They are the ones Tor Browser ships.
+
+**Checked** (2026-12-20): `OPENLEMMY_TOR_BRIDGES_LIVE=1 swift test --filter "Tor bridges live"`
+starts Tor with Snowflake, then switches to obfs4, then back to none, and each time checks
+that every built circuit's first hop is one of the chosen bridges and that check.torproject.org
+sees Tor. In the simulator: Snowflake (about 50 s to connect), obfs4, a pasted obfs4 line, and
+back to none. Not tried yet on the phone or on a network that really blocks Tor.
+
+### Updating the bridge transports
+
+Same rhythm as Tor (monthly, before releases, at once on a security fix), following
+Tor Browser:
+
+1. In tor-browser-build (`main`), `projects/lyrebird/config` gives the version Tor Browser
+   ships (`version:`); its tags are signed (`tag_gpg_id: 1`) with `keyring/anti-censorship.gpg`.
+2. Clone lyrebird, `git verify-tag <version>` with that keyring, note the commit
+   (`git rev-parse <version>^{commit}`).
+3. In `build-bridges.sh` set `LYREBIRD_TAG` and `LYREBIRD_COMMIT`. Run it. It stops on a wrong
+   commit, a signature from a key not in `SIGNERS`, or any module that doesn't match go.sum.
+4. If lyrebird's `clientHandler` (cmd/lyrebird/lyrebird.go) changed, bring the same change to
+   `openlemmy_pt.go`. If the module list changed, look at what is new.
+5. Commit `bridges.txt` (licences, rewritten by the script), run the bridge live test, build
+   the phone app.
+
+Keys: `scripts/tor/keys/anti-censorship.asc` holds Cecylia Bocovich (cohosh,
+5A61 8CE8 4088 3942 BAF1 334F 009D E379 FD9B 7B90) and Shelikhoo
+(40BB CBED 223F 5EB2 A03E F657 D7D7 A110 ABC7 9A6C), the current, unexpired keys in Tor
+Browser's anti-censorship keyring. If a release is signed by someone new, check the key
+against that keyring and the Tor Project's GitLab before adding it to `SIGNERS`.
+
+### Updating the built-in bridges
+
+`BuiltInBridges.swift` is `conf/builtin.json` from
+https://gitlab.torproject.org/tpo/anti-censorship/rdsys-admin at the commit tor-browser-build
+pins in `projects/moat-settings/config`. When Tor Browser moves that pin (bridges are retired
+and replaced from time to time), copy the new obfs4 and Snowflake lines over (leave meek
+out) and update the commit in the file's comment. The "builtInBridgesAreUsable" test checks
+every line still passes the checker.
+
 ## Not done yet
 
-- Bridges / pluggable transports (obfs4, Snowflake) for places where Tor itself is blocked.
-  They are separate programs that would also have to be built and verified like Tor.
+- webtunnel, meek and Conjure (lyrebird has the first two; not offered, to keep it simple).
+- Asking the Tor Project for bridges from inside the app (Moat, which Tor Browser uses).
 - GeoIP files (only needed to choose exit countries; not used).
