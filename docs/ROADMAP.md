@@ -48,7 +48,13 @@ Reddit plays them in the feed.
 `VideoStore` (same network setting as the API, no cookies, 200 MB limit, kept files trimmed
 to 500 MB) and the player only gets the local file. WebM and pages such as YouTube stay link
 cards. GIFs, APNG and animated WebP play in posts and Markdown, following the account's
-"animated images" setting and Reduce Motion. Steps 2–4 are still open.
+"animated images" setting and Reduce Motion.
+
+✅ 2026-12-20: steps 2 and 4. Imgur `.gifv` links play as the `.mp4` beside them on
+i.imgur.com (no other host is contacted). Other web links open in a Safari view inside the
+app (Settings → App settings → Open links in the app). With Tor on they never do: Safari
+views and the browser don't use the app's Tor, so the app asks first and offers only the
+browser. Step 3 (redgifs) is still open.
 
 Possible approaches, cheapest first:
 

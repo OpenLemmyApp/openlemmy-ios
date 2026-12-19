@@ -11,7 +11,7 @@ struct LemmyLinkView: View {
     @Environment(AppModel.self) private var app
     @Environment(HomeModel.self) private var home
     @State private var state: LoadState = .loading
-    @State private var outsideTorLink: URL?
+    @State private var externalLink: URL?
 
     private enum LoadState {
         case loading
@@ -46,7 +46,7 @@ struct LemmyLinkView: View {
                 } actions: {
                     if SafeLinks.isWebURL(url) {
                         Button("Open in browser") {
-                            if app.tor.isEnabled { outsideTorLink = url } else { UIApplication.shared.open(url) }
+                            externalLink = url
                         }
                             .buttonStyle(.borderedProminent)
                     }
@@ -54,7 +54,7 @@ struct LemmyLinkView: View {
             }
         }
         .task { if case .loading = state { await load() } }
-        .outsideTorLinkDialog($outsideTorLink)
+        .externalLinks($externalLink)
     }
 
     private func load() async {

@@ -239,7 +239,9 @@ public enum PostMedia: Hashable, Sendable {
         }
         let ext = url.pathExtension.lowercased()
         let type = post.urlContentType?.lowercased() ?? ""
-        if type.hasPrefix("image/") || Self.imageExtensions.contains(ext) {
+        if let video = Self.knownHostVideo(url) {
+            self = .video(video)
+        } else if type.hasPrefix("image/") || Self.imageExtensions.contains(ext) {
             self = .image(url)
         } else if type.hasPrefix("video/") || Self.videoExtensions.contains(ext) {
             self = .video(url)
@@ -249,6 +251,21 @@ public enum PostMedia: Hashable, Sendable {
         } else {
             self = .link(url, thumbnail: post.thumbnailURL)
         }
+    }
+
+    /// Links to a page that only wraps a video file on the same host. Imgur's `.gifv` page
+    /// plays `<same name>.mp4` from i.imgur.com, so the app asks for that file directly and
+    /// no other site is contacted.
+    static func knownHostVideo(_ url: URL) -> URL? {
+        guard url.scheme?.lowercased() == "https", let host = url.host()?.lowercased(),
+              host == "i.imgur.com" || host == "imgur.com",
+              url.pathExtension.lowercased() == "gifv" else { return nil }
+        let name = url.deletingPathExtension().lastPathComponent
+        // Imgur ids are short and plain; anything else is not rewritten.
+        guard !name.isEmpty, name.count <= 16, name.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }) else {
+            return nil
+        }
+        return URL(string: "https://i.imgur.com/\(name).mp4")
     }
 }
 

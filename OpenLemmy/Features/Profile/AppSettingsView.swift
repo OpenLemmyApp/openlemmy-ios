@@ -58,6 +58,7 @@ struct AppSettingsView: View {
     @AppStorage(AppPrefs.startFeedKey) private var startFeed = ListingType.all
     @AppStorage(AppPrefs.commentSortKey) private var commentSort = CommentSort.hot
     @AppStorage(AppSettingsKey.swipeActions) private var swipeActions = true
+    @AppStorage(ExternalLinkPrefs.inAppBrowserKey) private var inAppBrowser = true
     @State private var postSort = AppPrefs.postSort
 
     var body: some View {
@@ -82,6 +83,14 @@ struct AppSettingsView: View {
                 Text("Feeds")
             } footer: {
                 Text("Where Home starts and how posts and comments are first sorted. You can still change them on each page. These stay on this device; your account's own defaults (in Content and account) are what the website uses.")
+            }
+
+            Section {
+                Toggle("Open links in the app", isOn: $inAppBrowser)
+            } header: {
+                Text("Links")
+            } footer: {
+                Text("Web links open in a Safari view without leaving OpenLemmy. It keeps its own cookies and history, apart from Safari's. With Tor on, links always ask first and open in the browser, since neither uses Tor.")
             }
 
             Section {

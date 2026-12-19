@@ -153,29 +153,3 @@ struct TorExplanation: View {
         Text("Everything the app loads goes through Tor, so instances and image hosts don't see your IP address. If Tor isn't connected, nothing is sent. Slower than a direct connection, and some instances block Tor. Signing in with another service and links you open in the browser don't use Tor.")
     }
 }
-
-extension View {
-    /// Asks before a link leaves the app while Tor is on: the browser doesn't use the app's Tor.
-    func outsideTorLinkDialog(_ link: Binding<URL?>) -> some View {
-        modifier(OutsideTorLinkDialog(link: link))
-    }
-}
-
-private struct OutsideTorLinkDialog: ViewModifier {
-    @Binding var link: URL?
-
-    func body(content: Content) -> some View {
-        content.confirmationDialog(
-            "Open outside Tor?",
-            isPresented: Binding(get: { link != nil }, set: { if !$0 { link = nil } }),
-            titleVisibility: .visible,
-            presenting: link
-        ) { url in
-            Button("Open in browser without Tor") { UIApplication.shared.open(url) }
-            Button("Copy link") { UIPasteboard.general.url = url }
-            Button("Cancel", role: .cancel) {}
-        } message: { url in
-            Text("\(url.host() ?? url.absoluteString) will see your IP address. The browser doesn't use the app's Tor connection.")
-        }
-    }
-}

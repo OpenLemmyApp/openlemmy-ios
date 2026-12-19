@@ -76,6 +76,21 @@ struct ModelTests {
         #expect(post.media == .link(URL(string: "https://news.example/story")!, thumbnail: nil))
     }
 
+    @Test func imgurGifvPlaysAsItsMP4() {
+        var post = makePost()
+        post.url = URL(string: "https://i.imgur.com/AbC123x.gifv")
+        post.urlContentType = "text/html"
+        #expect(post.media == .video(URL(string: "https://i.imgur.com/AbC123x.mp4")!))
+        post.url = URL(string: "https://imgur.com/AbC123x.gifv")
+        #expect(post.media == .video(URL(string: "https://i.imgur.com/AbC123x.mp4")!))
+        // Not imgur, not https, or an odd name: left as it is.
+        for link in ["https://evil.example/AbC123x.gifv", "http://i.imgur.com/AbC123x.gifv",
+                     "https://i.imgur.com/a%2F..%2Fb.gifv", "https://i.imgur.com.evil.example/x.gifv"] {
+            post.url = URL(string: link)
+            #expect(PostMedia.knownHostVideo(post.url!) == nil, "\(link)")
+        }
+    }
+
     @Test func dates() {
         #expect(LemmyJSON.parseDate("2026-12-13T08:47:51.084027Z") != nil)
         #expect(LemmyJSON.parseDate("2026-12-13T08:47:51Z") != nil)

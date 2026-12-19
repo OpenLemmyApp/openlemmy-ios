@@ -42,6 +42,7 @@
 		53B74DEC46DC4B58E4717DF3 /* InstanceDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C38F92CC76D11D99A5CDB88 /* InstanceDetailView.swift */; };
 		5654633EA43B742697936E47 /* OpenLemmyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5548F3ED6F8E509F934EFDFB /* OpenLemmyApp.swift */; };
 		56F99FC7304EDAF9CA103F5B /* tor.txt in Resources */ = {isa = PBXBuildFile; fileRef = C488B3DD8BF9F9BEBD71F246 /* tor.txt */; };
+		5864B74182D408C82BFC3149 /* ExternalLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A89D61A42A729BCB3B8F86 /* ExternalLinks.swift */; };
 		5BEC6178A0897E5D747D8353 /* MarkdownEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F752AD2976ED2A6B93E70A17 /* MarkdownEditor.swift */; };
 		5D9ED57EB7F54588136A3BD1 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5213B3BAB925D1605180FA4 /* AccountView.swift */; };
 		61E084888AB7B24793C9728D /* OpenLemmyTor in Frameworks */ = {isa = PBXBuildFile; productRef = 4F316053A0DBB5BB9A424998 /* OpenLemmyTor */; };
@@ -201,6 +202,7 @@
 		EF5836E7F33FEE991FE86D5D /* InvitesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvitesView.swift; sourceTree = "<group>"; };
 		F03E1E68BFA3DB21773B33AE /* ManageCommunityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManageCommunityView.swift; sourceTree = "<group>"; };
 		F190ACC0F16F108F3F622365 /* PostCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostCard.swift; sourceTree = "<group>"; };
+		F2A89D61A42A729BCB3B8F86 /* ExternalLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalLinks.swift; sourceTree = "<group>"; };
 		F752AD2976ED2A6B93E70A17 /* MarkdownEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownEditor.swift; sourceTree = "<group>"; };
 		FAD6CADDFA4775F0E32F4BE1 /* SettingsMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsMenu.swift; sourceTree = "<group>"; };
 		FBFCFADE5D32676B52B4D116 /* OAuthSignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OAuthSignInView.swift; sourceTree = "<group>"; };
@@ -401,6 +403,7 @@
 		B3A9DB96790CFA7705555120 /* Privacy */ = {
 			isa = PBXGroup;
 			children = (
+				F2A89D61A42A729BCB3B8F86 /* ExternalLinks.swift */,
 				2B56277E1165567B3DF1F4BF /* TorViews.swift */,
 			);
 			path = Privacy;
@@ -600,6 +603,7 @@
 				6F57FD085E64E15A6DFD6F44 /* EditProfileView.swift in Sources */,
 				76449A4451E12D1058F9110B /* ErasedComments.swift in Sources */,
 				BB7B63FCD98AA2D5A373667C /* ExploreCommunitiesView.swift in Sources */,
+				5864B74182D408C82BFC3149 /* ExternalLinks.swift in Sources */,
 				C38E5E06DE88DB3059DACAD3 /* FeedModel.swift in Sources */,
 				39D15635A223E08D041A704A /* FeedView.swift in Sources */,
 				97A0C6210BDFCC3872751D2A /* ForgotPasswordView.swift in Sources */,

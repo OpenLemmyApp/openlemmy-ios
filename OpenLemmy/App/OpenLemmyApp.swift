@@ -18,7 +18,7 @@ struct OpenLemmyApp: App {
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
-    @State private var outsideTorLink: URL?
+    @State private var externalLink: URL?
 
     var body: some View {
         Group {
@@ -33,15 +33,12 @@ struct RootView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         // Content links come from strangers: only the web and email open. See SafeLinks.
-        .environment(\.openURL, OpenURLAction { [host = model.activeAccount?.host, tor = model.tor.isEnabled] url in
+        .environment(\.openURL, OpenURLAction { [host = model.activeAccount?.host] url in
             guard let safe = SafeLinks.resolve(url, relativeTo: host) else { return .discarded }
-            if tor {
-                outsideTorLink = safe
-                return .handled
-            }
-            return .systemAction(safe)
+            externalLink = safe
+            return .handled
         })
-        .outsideTorLinkDialog($outsideTorLink)
+        .externalLinks($externalLink)
         .overlay {
             // With Tor on, the app waits here until Tor is connected.
             if model.tor.isEnabled, !model.tor.isReady {

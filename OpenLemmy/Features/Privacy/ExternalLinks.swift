@@ -1,0 +1,82 @@
+import SafariServices
+import SwiftUI
+import UIKit
+import OpenLemmyKit
+
+/// App settings key: web links open in a Safari view inside the app. On by default.
+enum ExternalLinkPrefs {
+    static let inAppBrowserKey = "app.inAppBrowser"
+}
+
+extension View {
+    /// Opens a link that leaves Lemmy. With Tor on it asks first and only offers the
+    /// browser: Safari views and the browser don't use the app's Tor. Otherwise web links
+    /// open in a Safari view inside the app (unless turned off), and mail links in Mail.
+    func externalLinks(_ link: Binding<URL?>) -> some View {
+        modifier(ExternalLinkModifier(link: link))
+    }
+}
+
+private struct ExternalLinkModifier: ViewModifier {
+    @Binding var link: URL?
+    @Environment(AppModel.self) private var app
+    @AppStorage(ExternalLinkPrefs.inAppBrowserKey) private var inAppBrowser = true
+    @State private var outsideTor: URL?
+    @State private var inApp: IdentifiedURL?
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: link) { _, url in
+                guard let url else { return }
+                link = nil
+                open(url)
+            }
+            .confirmationDialog(
+                "Open outside Tor?",
+                isPresented: Binding(get: { outsideTor != nil }, set: { if !$0 { outsideTor = nil } }),
+                titleVisibility: .visible,
+                presenting: outsideTor
+            ) { url in
+                Button("Open in browser without Tor") { UIApplication.shared.open(url) }
+                Button("Copy link") { UIPasteboard.general.url = url }
+                Button("Cancel", role: .cancel) {}
+            } message: { url in
+                Text("\(url.host() ?? url.absoluteString) will see your IP address. The browser doesn't use the app's Tor connection.")
+            }
+            .fullScreenCover(item: $inApp) { item in
+                SafariView(url: item.url)
+                    .ignoresSafeArea()
+            }
+    }
+
+    private func open(_ url: URL) {
+        if app.tor.isEnabled {
+            outsideTor = url
+        } else if inAppBrowser, SafeLinks.isWebURL(url) {
+            inApp = IdentifiedURL(url: url)
+        } else {
+            UIApplication.shared.open(url)
+        }
+    }
+}
+
+private struct IdentifiedURL: Identifiable {
+    let id = UUID()
+    let url: URL
+}
+
+/// Safari inside the app. It keeps its own cookies and history, apart from Safari's.
+private struct SafariView: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        let configuration = SFSafariViewController.Configuration()
+        configuration.entersReaderIfAvailable = false
+        configuration.barCollapsingEnabled = true
+        let controller = SFSafariViewController(url: url, configuration: configuration)
+        controller.dismissButtonStyle = .close
+        return controller
+    }
+
+    func updateUIViewController(_ controller: SFSafariViewController, context: Context) {}
+}
