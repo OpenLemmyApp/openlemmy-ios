@@ -34,6 +34,8 @@ enum OnboardingRoute: Hashable {
 
 struct WelcomeView: View {
     var onFinish: (() -> Void)?
+    @Environment(AppModel.self) private var app
+    @State private var showsTorInfo = false
 
     var body: some View {
         VStack(spacing: 24) {
@@ -70,9 +72,29 @@ struct WelcomeView: View {
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
+
+                // Before any instance is contacted: the instance list is a request too.
+                HStack {
+                    Toggle(isOn: Binding(get: { app.tor.isEnabled }, set: { app.tor.setEnabled($0) })) {
+                        Label("Connect over Tor", systemImage: "network.badge.shield.half.filled")
+                    }
+                    Button {
+                        showsTorInfo = true
+                    } label: {
+                        Image(systemName: "info.circle")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("About Tor")
+                }
+                .padding(.top, 8)
             }
         }
         .padding(24)
+        .alert("Connect over Tor", isPresented: $showsTorInfo) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            TorExplanation()
+        }
         .toolbar {
             if let onFinish {
                 ToolbarItem(placement: .cancellationAction) {

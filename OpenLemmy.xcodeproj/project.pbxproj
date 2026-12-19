@@ -20,6 +20,7 @@
 		1941F794CDDECF417B4AAAAF /* InboxModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBB57049640D50DA7D30AE89 /* InboxModel.swift */; };
 		19607DAE60AD228D898DD3E8 /* ReportsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12E063971A8134ADF7B50F9F /* ReportsView.swift */; };
 		1CCCCE6B6C3B7ACA7C2C488E /* ApplicationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1978F631686072A65366BC0 /* ApplicationsView.swift */; };
+		1EC03E9FCBDE691F1CA3E6DB /* libevent.txt in Resources */ = {isa = PBXBuildFile; fileRef = 7744C8BB0EC9A8413CB3EF41 /* libevent.txt */; };
 		2474B242F6910B6541895528 /* Glass.swift in Sources */ = {isa = PBXBuildFile; fileRef = DADB9C6FC17C90C314AD649A /* Glass.swift */; };
 		25DC08B327501CA555560FEE /* PersonProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C102B4A9F9EF205F36E0298 /* PersonProfileView.swift */; };
 		29691EC2A8806C11B926256C /* PostMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB925FB95F919E3C744EA9FD /* PostMenu.swift */; };
@@ -39,8 +40,10 @@
 		5356BB6743602B203A73A499 /* YouView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88E6D2A9A803F54129988344 /* YouView.swift */; };
 		53B74DEC46DC4B58E4717DF3 /* InstanceDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C38F92CC76D11D99A5CDB88 /* InstanceDetailView.swift */; };
 		5654633EA43B742697936E47 /* OpenLemmyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5548F3ED6F8E509F934EFDFB /* OpenLemmyApp.swift */; };
+		56F99FC7304EDAF9CA103F5B /* tor.txt in Resources */ = {isa = PBXBuildFile; fileRef = C488B3DD8BF9F9BEBD71F246 /* tor.txt */; };
 		5BEC6178A0897E5D747D8353 /* MarkdownEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F752AD2976ED2A6B93E70A17 /* MarkdownEditor.swift */; };
 		5D9ED57EB7F54588136A3BD1 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5213B3BAB925D1605180FA4 /* AccountView.swift */; };
+		61E084888AB7B24793C9728D /* OpenLemmyTor in Frameworks */ = {isa = PBXBuildFile; productRef = 4F316053A0DBB5BB9A424998 /* OpenLemmyTor */; };
 		640DE3B614CCC71109B68E57 /* SignUpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 326DF4B815A313C3C4EE5E76 /* SignUpView.swift */; };
 		651B8AD44CB47290A9C0025F /* InstanceMediaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 117E245FC16F530FFFCEE966 /* InstanceMediaView.swift */; };
 		668BB9CC3E5FD3E9DBDD03B9 /* OAuthSignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBFCFADE5D32676B52B4D116 /* OAuthSignInView.swift */; };
@@ -48,6 +51,7 @@
 		6EC0613505003BD4A6FFB1E3 /* HomeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCC13C336D32B4323C86881E /* HomeModel.swift */; };
 		6F57FD085E64E15A6DFD6F44 /* EditProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16AAEE3E2AEBBBDF837EBF5E /* EditProfileView.swift */; };
 		71CFCA9870DFB5D7E443A0D0 /* CustomEmojisView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E897F96FDBBCE1536D9F8BE /* CustomEmojisView.swift */; };
+		73F40B978C88BC6096AFDF9D /* TorModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66D57283C82AA4D73CB34FCA /* TorModel.swift */; };
 		743468F07E9884917554045C /* PostCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F190ACC0F16F108F3F622365 /* PostCard.swift */; };
 		7488F05342D1B23994D28736 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BDB2FD0897550265BDE4D4B /* LoginView.swift */; };
 		76449A4451E12D1058F9110B /* ErasedComments.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBA5E8F05D2BFCC60DCC191F /* ErasedComments.swift */; };
@@ -58,6 +62,7 @@
 		8FEDD181133E024E98A3756A /* MoreModeration.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0927ED85B8A601FD568D386 /* MoreModeration.swift */; };
 		9502A77F3D50BE2FCA4D4664 /* CommunityRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A658BDA7457D426DBEA97C5C /* CommunityRow.swift */; };
 		97A0C6210BDFCC3872751D2A /* ForgotPasswordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EA71105B863E02F93373D3B /* ForgotPasswordView.swift */; };
+		994D081AB7DB275294F5E43C /* TorViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B56277E1165567B3DF1F4BF /* TorViews.swift */; };
 		9F2CF32225A6D3F7C608DEF8 /* CommunityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 310674A8EF24B4A661601246 /* CommunityView.swift */; };
 		A2C5D31E0AA63A9E6D091F5E /* InlineVideoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 642ACFB47A5687D3F7934B25 /* InlineVideoView.swift */; };
 		A402BC29E8231F00E3E9D0FB /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C272E4D63904463C30E8FDF9 /* HomeView.swift */; };
@@ -88,6 +93,7 @@
 		D9B27343402F7F6FB401CE58 /* PostTags.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EC0B2911AE9EE710876B017 /* PostTags.swift */; };
 		DB1794EB7DACD520AE6365CD /* SettingsMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAD6CADDFA4775F0E32F4BE1 /* SettingsMenu.swift */; };
 		DCD85552EEF7C626EC2F6D3B /* UploadsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E424635225BAB6F7EA152E8 /* UploadsView.swift */; };
+		DEC7E04071BB224FF7066235 /* openssl.txt in Resources */ = {isa = PBXBuildFile; fileRef = E325221984C54C85F24FF59A /* openssl.txt */; };
 		E8FCCC1BA9E4D4E4FF350C02 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D2A920DDF82E441E35798A6F /* Assets.xcassets */; };
 		E9C2B2C6EAEFBF0E2C7BEA36 /* PersonNoteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AF4C591D52FEB1346F87DB2 /* PersonNoteView.swift */; };
 		EB5EC4F7AFC6F786BE84A1B4 /* DeleteChoices.swift in Sources */ = {isa = PBXBuildFile; fileRef = E554EE496869661B3CFC5E52 /* DeleteChoices.swift */; };
@@ -117,6 +123,7 @@
 		1C38F92CC76D11D99A5CDB88 /* InstanceDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstanceDetailView.swift; sourceTree = "<group>"; };
 		26BD6FBEBD0F6CF6B982A677 /* OnboardingFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlow.swift; sourceTree = "<group>"; };
 		26CBA40B2AC1518ADD813A03 /* ModlogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModlogView.swift; sourceTree = "<group>"; };
+		2B56277E1165567B3DF1F4BF /* TorViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorViews.swift; sourceTree = "<group>"; };
 		310674A8EF24B4A661601246 /* CommunityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityView.swift; sourceTree = "<group>"; };
 		326DF4B815A313C3C4EE5E76 /* SignUpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignUpView.swift; sourceTree = "<group>"; };
 		3BDB2FD0897550265BDE4D4B /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
@@ -133,12 +140,14 @@
 		5DB4A63D11E8F5818BE8A817 /* DirectoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectoryViews.swift; sourceTree = "<group>"; };
 		642ACFB47A5687D3F7934B25 /* InlineVideoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InlineVideoView.swift; sourceTree = "<group>"; };
 		65590BB9AF0FDE07578DD7C8 /* OpenLemmyKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = OpenLemmyKit; path = OpenLemmyKit; sourceTree = SOURCE_ROOT; };
+		66D57283C82AA4D73CB34FCA /* TorModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorModel.swift; sourceTree = "<group>"; };
 		677AC9D72C609859A7013B76 /* ExploreCommunitiesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreCommunitiesView.swift; sourceTree = "<group>"; };
 		69DBCEB87F384166CDCB0754 /* CommunityEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityEditor.swift; sourceTree = "<group>"; };
 		6AD7B3A0C67AC0A4B618148C /* AdminsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminsView.swift; sourceTree = "<group>"; };
 		6E424635225BAB6F7EA152E8 /* UploadsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadsView.swift; sourceTree = "<group>"; };
 		6EC0B2911AE9EE710876B017 /* PostTags.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostTags.swift; sourceTree = "<group>"; };
 		71A89874876306E91B203E08 /* MultiCommunityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiCommunityView.swift; sourceTree = "<group>"; };
+		7744C8BB0EC9A8413CB3EF41 /* libevent.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = libevent.txt; sourceTree = "<group>"; };
 		7B0FE61E26F74184C2E6E075 /* AvatarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarView.swift; sourceTree = "<group>"; };
 		7E897F96FDBBCE1536D9F8BE /* CustomEmojisView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomEmojisView.swift; sourceTree = "<group>"; };
 		88E6D2A9A803F54129988344 /* YouView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouView.swift; sourceTree = "<group>"; };
@@ -160,6 +169,7 @@
 		BFDC0EB663CBEBC223F6D943 /* ConversationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationView.swift; sourceTree = "<group>"; };
 		C272E4D63904463C30E8FDF9 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		C355C5991115000F5EBBC49D /* InboxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxView.swift; sourceTree = "<group>"; };
+		C488B3DD8BF9F9BEBD71F246 /* tor.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = tor.txt; sourceTree = "<group>"; };
 		C530FBB1CFAA00BCEAD70C7E /* ReportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportSheet.swift; sourceTree = "<group>"; };
 		C5BE44294518A24CB5B305B7 /* TagChoiceRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagChoiceRows.swift; sourceTree = "<group>"; };
 		C9B08C4E7E47764D7190FCCB /* FeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedView.swift; sourceTree = "<group>"; };
@@ -178,6 +188,7 @@
 		DD299C2E359053FAD9736A25 /* ModerationSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModerationSheets.swift; sourceTree = "<group>"; };
 		DDF6E2CCE596B26862919FE7 /* TwoFactorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwoFactorView.swift; sourceTree = "<group>"; };
 		E17415C5C70DD217BD45BAA6 /* AdminView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminView.swift; sourceTree = "<group>"; };
+		E325221984C54C85F24FF59A /* openssl.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = openssl.txt; sourceTree = "<group>"; };
 		E542B909CEB3CCEB6A93DD59 /* RowSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RowSheets.swift; sourceTree = "<group>"; };
 		E554EE496869661B3CFC5E52 /* DeleteChoices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteChoices.swift; sourceTree = "<group>"; };
 		E5C42323F8BBF17527F8738D /* RemoteImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteImage.swift; sourceTree = "<group>"; };
@@ -197,6 +208,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				0046EEBBD1A7E02F095F4B82 /* OpenLemmyKit in Frameworks */,
+				61E084888AB7B24793C9728D /* OpenLemmyTor in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -302,6 +314,7 @@
 				02B8E578147C9FFD6876080F /* Moderation */,
 				7A2248A4B8CDA8975DE3D373 /* Onboarding */,
 				204E5E5B16FF58407C168AC4 /* Post */,
+				B3A9DB96790CFA7705555120 /* Privacy */,
 				3DF90AE2FDA6BCB2B866AEDD /* Profile */,
 				CFF5D99AAC1A699B193BB876 /* Safety */,
 			);
@@ -349,6 +362,7 @@
 				CBCC8CA042CDA9FFAB99BADD /* AppModel.swift */,
 				45293F3AC3C46EFF54CDE9C8 /* NSFWPrefs.swift */,
 				5548F3ED6F8E509F934EFDFB /* OpenLemmyApp.swift */,
+				66D57283C82AA4D73CB34FCA /* TorModel.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -374,6 +388,14 @@
 				426BA348B2BDC9B8665148CF /* UnderlineTabBar.swift */,
 			);
 			path = Components;
+			sourceTree = "<group>";
+		};
+		B3A9DB96790CFA7705555120 /* Privacy */ = {
+			isa = PBXGroup;
+			children = (
+				2B56277E1165567B3DF1F4BF /* TorViews.swift */,
+			);
+			path = Privacy;
 			sourceTree = "<group>";
 		};
 		B4CB6724111075435DD16F43 = {
@@ -442,11 +464,22 @@
 			path = Home;
 			sourceTree = "<group>";
 		};
+		EC495DDC95A83091E8ABA1B8 /* Licenses */ = {
+			isa = PBXGroup;
+			children = (
+				7744C8BB0EC9A8413CB3EF41 /* libevent.txt */,
+				E325221984C54C85F24FF59A /* openssl.txt */,
+				C488B3DD8BF9F9BEBD71F246 /* tor.txt */,
+			);
+			path = Licenses;
+			sourceTree = "<group>";
+		};
 		FF9375A17BA2D736F746B16F /* Resources */ = {
 			isa = PBXGroup;
 			children = (
 				D2A920DDF82E441E35798A6F /* Assets.xcassets */,
 				B67C775761F2B949D68B0039 /* PrivacyInfo.xcprivacy */,
+				EC495DDC95A83091E8ABA1B8 /* Licenses */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -469,6 +502,7 @@
 			name = OpenLemmy;
 			packageProductDependencies = (
 				F35F724B58706DDC1ABBA1F5 /* OpenLemmyKit */,
+				4F316053A0DBB5BB9A424998 /* OpenLemmyTor */,
 			);
 			productName = OpenLemmy;
 			productReference = 53E1D86F284B49FB96203E3F /* OpenLemmy.app */;
@@ -517,6 +551,9 @@
 			files = (
 				E8FCCC1BA9E4D4E4FF350C02 /* Assets.xcassets in Resources */,
 				0A4B0C36FD026C4D2A83A0CC /* PrivacyInfo.xcprivacy in Resources */,
+				1EC03E9FCBDE691F1CA3E6DB /* libevent.txt in Resources */,
+				DEC7E04071BB224FF7066235 /* openssl.txt in Resources */,
+				56F99FC7304EDAF9CA103F5B /* tor.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -609,6 +646,8 @@
 				44EE7F00E30484B59879239F /* StatusLabel.swift in Sources */,
 				CC76B4157C7A7BCBEECF7AC6 /* TagChoiceRows.swift in Sources */,
 				D475B2105296E944C71095C2 /* TaglinesView.swift in Sources */,
+				73F40B978C88BC6096AFDF9D /* TorModel.swift in Sources */,
+				994D081AB7DB275294F5E43C /* TorViews.swift in Sources */,
 				69FA230E6B6631F337186A4E /* TwoFactorView.swift in Sources */,
 				45E6CF8C2C7AEA1923AC8DBC /* UnderlineTabBar.swift in Sources */,
 				DCD85552EEF7C626EC2F6D3B /* UploadsView.swift in Sources */,
@@ -825,6 +864,10 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		4F316053A0DBB5BB9A424998 /* OpenLemmyTor */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = OpenLemmyTor;
+		};
 		F35F724B58706DDC1ABBA1F5 /* OpenLemmyKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = OpenLemmyKit;

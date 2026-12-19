@@ -7,3 +7,6 @@ build/
 .swiftpm/
 *.ipa
 *.dSYM.zip
+
+# Built by scripts/tor/build-tor.sh from signed sources (see docs/TOR.md)
+OpenLemmyKit/Vendor/

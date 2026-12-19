@@ -174,11 +174,59 @@ struct AboutView: View {
                 Text("Lemmy logo by Andy Cuccaro, CC BY-SA 4.0.")
             }
             Section {
+                ForEach(BundledLicense.all) { license in
+                    NavigationLink {
+                        BundledLicenseView(license: license)
+                    } label: {
+                        LabeledContent(license.name, value: license.kind)
+                    }
+                }
+            } header: {
+                Text("Built into the app")
+            } footer: {
+                Text("Used for the Tor connection.")
+            }
+            Section {
                 Link(destination: URL(string: "https://join-lemmy.org")!) {
                     Label("About Lemmy", systemImage: "globe")
                 }
             }
         }
         .navigationTitle("About")
+    }
+}
+
+/// Licence texts of the code built into the app (Resources/Licenses), which their licences
+/// ask to be shipped with it.
+struct BundledLicense: Identifiable {
+    let id: String
+    let name: String
+    let kind: String
+
+    static let all = [
+        BundledLicense(id: "tor", name: "Tor", kind: "BSD-3-Clause"),
+        BundledLicense(id: "openssl", name: "OpenSSL", kind: "Apache-2.0"),
+        BundledLicense(id: "libevent", name: "libevent", kind: "BSD-3-Clause"),
+    ]
+
+    var text: String {
+        Bundle.main.url(forResource: id, withExtension: "txt")
+            .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+    }
+}
+
+private struct BundledLicenseView: View {
+    let license: BundledLicense
+
+    var body: some View {
+        ScrollView {
+            Text(license.text)
+                .font(.caption.monospaced())
+                .textSelection(.enabled)
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .navigationTitle(license.name)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

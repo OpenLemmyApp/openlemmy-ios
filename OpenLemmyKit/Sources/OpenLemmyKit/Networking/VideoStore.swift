@@ -17,6 +17,7 @@ public final class VideoStore: @unchecked Sendable {
     nonisolated(unsafe) public private(set) static var shared = VideoStore(network: .direct)
 
     public static func configure(_ network: NetworkConfiguration) {
+        shared.invalidate()
         shared = VideoStore(network: network)
     }
 
@@ -37,6 +38,11 @@ public final class VideoStore: @unchecked Sendable {
     public convenience init(network: NetworkConfiguration) {
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
         self.init(session: network.makeImageSession(), folder: caches.appending(path: "OpenLemmyVideos", directoryHint: .isDirectory))
+    }
+
+    /// Cancels downloads in flight; used when the app switches network.
+    public func invalidate() {
+        session.invalidateAndCancel()
     }
 
     init(session: URLSession, folder: URL, limit: Int64 = maxBytes) {

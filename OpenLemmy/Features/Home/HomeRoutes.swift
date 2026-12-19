@@ -23,6 +23,7 @@ private struct RoutesModifier: ViewModifier {
     @Environment(AppModel.self) private var app
     // Kept for the life of the stack so rows don't redraw when the path changes.
     @State private var opener = RouteOpener()
+    @State private var outsideTorLink: URL?
 
     func body(content: Content) -> some View {
         let path = $path
@@ -31,14 +32,19 @@ private struct RoutesModifier: ViewModifier {
             .environment(\.openRoute, opener)
             // Content links come from strangers: only the web and email open (see
             // SafeLinks). Links to Lemmy pages open here, in this stack.
-            .environment(\.openURL, OpenURLAction { [host = app.activeAccount?.host] url in
+            .environment(\.openURL, OpenURLAction { [host = app.activeAccount?.host, tor = app.tor.isEnabled] url in
                 guard let safe = SafeLinks.resolve(url, relativeTo: host) else { return .discarded }
                 if LemmyLink.parse(safe) != nil {
                     path.wrappedValue.append(.link(safe))
                     return .handled
                 }
+                if tor {
+                    outsideTorLink = safe
+                    return .handled
+                }
                 return .systemAction(safe)
             })
+            .outsideTorLinkDialog($outsideTorLink)
     }
 }
 

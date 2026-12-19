@@ -27,6 +27,7 @@ Early development (v0.1). Working today:
 - On Lemmy 1.0 also: warnings, post tags (make them, and change any post's tags and NSFW mark), private communities with join requests, and reporting a whole community to the admins
 - Running an instance, for admins: sign-up applications, instance bans, purging, reports about messages and communities, removing communities, instance settings with icon and banner, taglines, custom emojis, blocked and allowed instances, admins, and every uploaded image
 - Sign in with the services an instance offers (OAuth, Lemmy 1.0), in a private in-app browser
+- Connect over Tor, built into the app: switch it on from the welcome screen or Settings; nothing is sent until Tor is connected
 - Account deletion (App Store requirement)
 - Home / Inbox / You tabs; menu, search bar and "+" on top; a side menu with feeds and your communities
 - Search for posts and communities
@@ -38,6 +39,7 @@ Early development (v0.1). Working today:
 Requirements: Xcode 26 or later, [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```sh
+scripts/tor/build-tor.sh   # once after cloning: builds Tor from signed sources (see docs/TOR.md)
 xcodegen generate
 open OpenLemmy.xcodeproj
 ```
@@ -54,6 +56,7 @@ The networking and model layer lives in the `OpenLemmyKit` Swift package and is 
 cd OpenLemmyKit
 swift test                       # offline tests against recorded fixtures
 OPENLEMMY_LIVE=1 swift test      # also hits lemmy.world (v3) and voyager.lemmy.ml (v4), read-only
+OPENLEMMY_TOR_LIVE=1 swift test --filter "Tor live"   # starts the real Tor client and checks it
 ```
 
 ## Layout
@@ -66,7 +69,8 @@ OpenLemmy/                 SwiftUI app
   Features/Post/           post view and comment tree
   Features/Account/        account switcher, deletion, about
 OpenLemmyKit/              Swift package, no UI
-  Networking/              HTTP client, errors, network configuration (single place for a future Tor proxy)
+  Networking/              HTTP client, errors, network configuration (the single place the Tor proxy is set)
+  ../Sources/OpenLemmyTor/ starts the built-in Tor client and talks to it
   Models/                  version-independent models and queries
   API/V3, API/V4           one adapter per Lemmy API version
   Accounts/                account list, Keychain token store
@@ -82,14 +86,15 @@ The UI only sees the `LemmyClient` protocol. Each API version has its own wire t
 - No analytics, no tracking, no servers of our own. The privacy manifest declares no collected data.
 - Photos are redrawn before upload, so GPS position, camera model and other metadata never leave the device. Large photos are scaled to 2560 px.
 - Uploads only go to the account's own instance. An image you remove, or leave behind by closing the composer, is deleted from the instance again.
-- Images in posts are loaded from wherever the post points, which shows your IP address to that host. A setting to limit this is planned.
+- Images in posts are loaded from wherever the post points, which shows your IP address to that host, unless Tor is on.
+- With Tor on, every request (API, pictures, videos) goes through Tor, or fails while Tor isn't connected; it never falls back to a direct connection. Tor resolves host names, so the phone's DNS sees nothing. Sign-in through another service (a web page) is turned off, and links that leave the app ask first. How Tor is built and kept up to date: [docs/TOR.md](docs/TOR.md).
 
 ## Roadmap
 
 1. Community page: banner, icon and description, with Liquid Glass buttons over the banner (back; search in the community, post, share, and a menu for block, contact moderators, about)
 2. Inbox and notifications
 3. Reddit-style swipe gestures; app settings (themes, defaults), drafts and reading history in the settings menu
-4. Optional privacy mode: connect through an embedded Tor client
+4. ✅ Optional privacy mode: connect through an embedded Tor client
 
 ## License
 

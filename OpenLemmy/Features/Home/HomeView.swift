@@ -55,6 +55,10 @@ struct HomeView: View {
             home.feed.listing = .all
             await home.feed.reload(using: app.client)
         }
+        .onChange(of: app.networkID) {
+            // Tor was switched on or off: the old requests were cancelled.
+            Task { await home.feed.reload(using: app.client) }
+        }
         .onChange(of: app.feedFilterKey) {
             // The account finished loading, or a setting changed what feeds should hold.
             Task { await home.feed.reload(using: app.client) }

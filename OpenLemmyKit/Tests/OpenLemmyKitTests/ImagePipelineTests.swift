@@ -69,11 +69,11 @@ struct ImagePipelineTests {
     @Test func imageSessionMatchesTheNetworkSetting() {
         let tor = NetworkConfiguration(socksProxy: .init(port: 9050))
         let session = tor.makeImageSession()
-        let proxy = session.configuration.connectionProxyDictionary
-        #expect(proxy?["SOCKSPort"] as? Int == 9050)
-        #expect(proxy?["SOCKSEnable"] as? Int == 1)
+        #expect(session.configuration.proxyConfigurations.count == 1)
+        #expect(session.configuration.proxyConfigurations.first?.allowFailover == false)
         #expect(session.configuration.httpShouldSetCookies == false)
         #expect(session.configuration.httpCookieStorage == nil)
-        #expect(NetworkConfiguration.direct.makeImageSession().configuration.connectionProxyDictionary == nil)
+        #expect(NetworkConfiguration.direct.makeImageSession().configuration.proxyConfigurations.isEmpty)
+        #expect(NetworkConfiguration.blocked.makeImageSession().configuration.protocolClasses?.first == BlockedURLProtocol.self)
     }
 }

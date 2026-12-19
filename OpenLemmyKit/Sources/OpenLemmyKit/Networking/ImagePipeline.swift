@@ -59,6 +59,7 @@ public final class ImagePipeline: @unchecked Sendable {
     nonisolated(unsafe) public private(set) static var shared = ImagePipeline(network: .direct)
 
     public static func configure(_ network: NetworkConfiguration) {
+        shared.invalidate()
         shared = ImagePipeline(network: network)
     }
 
@@ -72,6 +73,11 @@ public final class ImagePipeline: @unchecked Sendable {
 
     public convenience init(network: NetworkConfiguration) {
         self.init(session: network.makeImageSession())
+    }
+
+    /// Cancels downloads in flight; used when the app switches network.
+    public func invalidate() {
+        session.invalidateAndCancel()
     }
 
     init(session: URLSession) {

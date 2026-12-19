@@ -20,13 +20,17 @@ targets:
       - OpenLemmy
     dependencies:
       - package: OpenLemmyKit
+        product: OpenLemmyKit
+      - package: OpenLemmyKit
+        product: OpenLemmyTor
     scheme: {}
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: me.arifcinartekin.openlemmy
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: OpenLemmy
-        # Only standard HTTPS for now. Revisit before shipping a Tor mode.
+        # Must be answered properly before the first App Store upload: Tor ships its own
+        # encryption beyond HTTPS (see docs/TOR.md, "App Store export compliance").
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES

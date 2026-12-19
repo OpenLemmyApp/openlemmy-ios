@@ -24,24 +24,31 @@ final class AppModel {
     private(set) var instance: InstanceInfo?
     private(set) var me: MyUser?
 
-    let connector: LemmyConnector
+    /// Replaced whenever the network changes (Tor on or off), with its old session cancelled.
+    private(set) var connector: LemmyConnector
+    /// Changes whenever the app switches network, so screens reload through the new route.
+    private(set) var networkID = 0
+    let tor: TorModel
     private let tokens: any TokenStore
     private let defaults: UserDefaults
 
     init(
-        connector: LemmyConnector = LemmyConnector(),
         tokens: any TokenStore = KeychainTokenStore(),
         defaults: UserDefaults = .standard
     ) {
-        self.connector = connector
+        let tor = TorModel(defaults: defaults)
+        self.tor = tor
+        // With Tor on, nothing goes out until Tor is connected.
+        self.connector = LemmyConnector(network: tor.network)
         // Pictures take the same way out as the API.
-        ImagePipeline.configure(connector.network)
-        VideoStore.configure(connector.network)
+        ImagePipeline.configure(tor.network)
+        VideoStore.configure(tor.network)
         self.tokens = tokens
         self.defaults = defaults
         self.accounts = AccountList.load(from: defaults)
         self.nsfwPrefsByAccount = NSFWPrefs.load(from: defaults)
         FeedModel.nsfwPolicySource = { [weak self] in self?.nsfw ?? .signedOut }
+        tor.onNetworkChange = { [weak self] network in self?.networkChanged(to: network) }
     }
 
     var activeAccount: Account? { accounts.active }
@@ -53,10 +60,40 @@ final class AppModel {
 
     func start() async {
         guard phase == .launching else { return }
+        if tor.isEnabled, !tor.isReady {
+            // The session starts once Tor is connected (see networkChanged).
+            tor.connect()
+            return
+        }
+        await startSession()
+    }
+
+    private func startSession() async {
         if let account = accounts.active {
             await activate(account)
         } else {
             phase = .onboarding
+        }
+    }
+
+    // MARK: Network
+
+    /// Every connection goes over the new network from here on; the old ones are cancelled.
+    private func networkChanged(to network: NetworkConfiguration) {
+        connector.invalidate()
+        connector = LemmyConnector(network: network)
+        ImagePipeline.configure(network)
+        VideoStore.configure(network)
+        if let account = activeAccount, client != nil {
+            client = connector.client(host: account.host, apiVersion: account.apiVersion,
+                                      token: tokens.token(for: account.id))
+        }
+        networkID += 1
+        guard !network.isBlocked else { return }
+        switch phase {
+        case .launching: Task { await startSession() }
+        case .ready: Task { await refreshSession() }
+        case .onboarding: break
         }
     }
 
@@ -148,7 +185,9 @@ final class AppModel {
     }
 
     func startOAuth(with provider: OAuthProvider, on info: InstanceInfo) throws -> OAuthAttempt {
-        try connector.client(host: info.host, apiVersion: info.apiVersion, token: nil).startOAuth(with: provider)
+        // The sign-in page is a web view, which doesn't go through Tor.
+        guard !tor.isEnabled else { throw LemmyError.unsupported }
+        return try connector.client(host: info.host, apiVersion: info.apiVersion, token: nil).startOAuth(with: provider)
     }
 
     func signIn(with oauth: OAuthSignIn, on info: InstanceInfo) async throws -> LoginOutcome {

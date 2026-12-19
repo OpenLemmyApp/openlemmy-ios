@@ -38,6 +38,10 @@ struct NetworkPathTests {
             if !path.hasSuffix("Components/InlineVideoView.swift") {
                 #expect(!code.contains("AVURLAsset(url:"), "\(path): videos play through InlineVideoView")
             }
+            // Leaving the app skips Tor; the only places allowed to are the ones that ask first.
+            if !path.hasSuffix("Privacy/TorViews.swift"), !path.hasSuffix("Discovery/LemmyLinkView.swift") {
+                #expect(!code.contains("UIApplication.shared.open("), "\(path): open links through openURL, which asks first when Tor is on")
+            }
             // The sign-in page is the one web view; a proxy has to be set on it as well.
             if !path.hasSuffix("Onboarding/OAuthSignInView.swift") {
                 #expect(!code.contains("WKWebView("), "\(path): a new web view needs the network setting")

@@ -10,6 +10,41 @@ public struct LemmyConnector: Sendable {
         self.session = network.makeSession()
     }
 
+    /// Cancels everything in flight on this connector's session. Called when the app switches
+    /// network (Tor on or off), so no old connection stays open.
+    public func invalidate() {
+        session.invalidateAndCancel()
+    }
+
+    /// What check.torproject.org says about where requests come from.
+    public struct TorCheck: Decodable, Sendable, Equatable {
+        public let isTor: Bool
+        public let ip: String
+        enum CodingKeys: String, CodingKey { case isTor = "IsTor", ip = "IP" }
+    }
+
+    /// Asks the Tor Project whether this connector's requests arrive through Tor. Only on the
+    /// user's request (it contacts a site other than the instance).
+    public func checkTor() async throws -> TorCheck {
+        var request = URLRequest(url: URL(string: "https://check.torproject.org/api/ip")!)
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: request)
+        } catch {
+            throw LemmyError.transport(error.localizedDescription)
+        }
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+            throw LemmyError.http(status: (response as? HTTPURLResponse)?.statusCode ?? 0)
+        }
+        do {
+            return try JSONDecoder().decode(TorCheck.self, from: data)
+        } catch {
+            throw LemmyError.decoding("check.torproject.org: \(error)")
+        }
+    }
+
     /// Cleans up what a user types: `https://Lemmy.World/c/memes` → `lemmy.world`.
     public static func normalizeHost(_ input: String) throws -> String {
         var text = input.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()

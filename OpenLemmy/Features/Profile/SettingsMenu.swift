@@ -86,6 +86,15 @@ struct SettingsMenu: View {
                 }
                 Section {
                     NavigationLink {
+                        TorSettingsView()
+                    } label: {
+                        LabeledContent {
+                            Text(app.tor.isEnabled ? "On" : "Off")
+                        } label: {
+                            Label("Tor", systemImage: "network.badge.shield.half.filled")
+                        }
+                    }
+                    NavigationLink {
                         AboutView()
                     } label: {
                         Label("About OpenLemmy", systemImage: "info.circle")

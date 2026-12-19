@@ -1,12 +1,16 @@
 import Foundation
+import Network
 
 /// How the app reaches the network.
 ///
-/// Every request in the app goes through a session made here, so a later privacy mode
-/// (Tor through a local SOCKS proxy, for example) only has to change this one place.
+/// Every request in the app goes through a session made here (a kit test checks this), so
+/// the Tor mode only has to change this one place.
 public struct NetworkConfiguration: Sendable, Hashable {
-    /// A local SOCKS5 proxy, such as an embedded Tor client.
+    /// A local SOCKS5 proxy, such as the embedded Tor client.
     public var socksProxy: SOCKSProxy?
+    /// Nothing may go out: every request fails at once. Used while Tor is switched on but not
+    /// connected yet, so nothing can slip out directly.
+    public var isBlocked: Bool
     public var timeout: TimeInterval
 
     public struct SOCKSProxy: Sendable, Hashable {
@@ -18,12 +22,19 @@ public struct NetworkConfiguration: Sendable, Hashable {
         }
     }
 
-    public init(socksProxy: SOCKSProxy? = nil, timeout: TimeInterval = 30) {
+    public init(socksProxy: SOCKSProxy? = nil, isBlocked: Bool = false, timeout: TimeInterval = 30) {
         self.socksProxy = socksProxy
+        self.isBlocked = isBlocked
         self.timeout = timeout
     }
 
     public static let direct = NetworkConfiguration()
+    public static let blocked = NetworkConfiguration(isBlocked: true)
+
+    /// Through Tor's SOCKS port. Tor circuits are slower, so requests get more time.
+    public static func tor(socksPort: Int) -> NetworkConfiguration {
+        NetworkConfiguration(socksProxy: SOCKSProxy(port: socksPort), timeout: 60)
+    }
 
     public func makeSession() -> URLSession {
         let config = URLSessionConfiguration.default
@@ -40,17 +51,33 @@ public struct NetworkConfiguration: Sendable, Hashable {
 
     /// Every session the app makes goes through here.
     func applyProxy(to config: URLSessionConfiguration) {
-        if let socksProxy {
-            config.connectionProxyDictionary = [
-                "SOCKSEnable": 1,
-                "SOCKSProxy": socksProxy.host,
-                "SOCKSPort": socksProxy.port,
-            ]
+        if isBlocked {
+            config.protocolClasses = [BlockedURLProtocol.self]
+            return
         }
+        guard let socksProxy, let port = NWEndpoint.Port(rawValue: UInt16(clamping: socksProxy.port)) else { return }
+        var proxy = ProxyConfiguration(socksv5Proxy: .hostPort(host: NWEndpoint.Host(socksProxy.host), port: port))
+        // Never fall back to a direct connection when the proxy can't be reached.
+        proxy.allowFailover = false
+        config.proxyConfigurations = [proxy]
     }
 
     /// Identifies the app to instance admins without saying anything about the user.
     public static let userAgent = "OpenLemmy/0.1 (iOS)"
+}
+
+/// Fails every request at once. See `NetworkConfiguration.isBlocked`.
+final class BlockedURLProtocol: URLProtocol {
+    static let message = String(localized: "Waiting for Tor to connect. Nothing is sent until it does.")
+
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        let error = NSError(domain: NSURLErrorDomain, code: NSURLErrorNotConnectedToInternet,
+                            userInfo: [NSLocalizedDescriptionKey: Self.message])
+        client?.urlProtocol(self, didFailWithError: error)
+    }
+    override func stopLoading() {}
 }
 
 /// A small JSON-over-HTTPS client bound to one instance and, optionally, one login token.

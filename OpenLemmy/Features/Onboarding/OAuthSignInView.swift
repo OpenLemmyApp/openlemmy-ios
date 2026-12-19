@@ -15,7 +15,19 @@ struct OAuthProvidersSection: View {
     @State private var problem: String?
 
     var body: some View {
-        if let info, !info.oauthProviders.isEmpty {
+        if let info, !info.oauthProviders.isEmpty, app.tor.isEnabled {
+            // The sign-in page is a web view, and WebKit has been shown to leak the real
+            // address past an app's proxy. So with Tor on it isn't offered at all.
+            Section {
+                Label("Signing in with \(info.oauthProviders.map(\.name).formatted()) isn't available while Tor is on.",
+                      systemImage: "network.badge.shield.half.filled")
+                    .foregroundStyle(.secondary)
+            } header: {
+                Text("Or")
+            } footer: {
+                Text("Its sign-in page would load without Tor. Turn Tor off in Settings to use it.")
+            }
+        } else if let info, !info.oauthProviders.isEmpty {
                 Section {
                     ForEach(info.oauthProviders) { provider in
                         Button {
@@ -109,6 +121,10 @@ struct OAuthSignInView: View {
     @ViewBuilder
     private var content: some View {
         switch step {
+        case .browsing where app.tor.isEnabled:
+            // Tor was switched on while this was open; the web view would not use it.
+            ContentUnavailableView("Not available while Tor is on", systemImage: "network.badge.shield.half.filled",
+                                   description: Text("This sign-in page would load without Tor."))
         case let .browsing(attempt):
             OAuthWebView(attempt: attempt, store: store, pageHost: $pageHost) { answer in
                 received(answer, for: attempt)
