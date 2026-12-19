@@ -29,6 +29,7 @@ Early development (v0.1). Working today:
 - Sign in with the services an instance offers (OAuth, Lemmy 1.0), in a private in-app browser
 - Connect over Tor, built into the app: switch it on from the welcome screen or Settings; nothing is sent until Tor is connected
 - Account deletion (App Store requirement)
+- In English and Turkish: the app follows the phone's language, or the one picked in Settings → OpenLemmy → Language
 - Home / Inbox / You tabs; menu, search bar and "+" on top; a side menu with feeds and your communities
 - Search for posts and communities
 - Profiles: banner, picture, name, bio, post and comment counts, account age, moderated communities; Posts / Comments / About tabs. Tap any author to open theirs
@@ -58,6 +59,22 @@ swift test                       # offline tests against recorded fixtures
 OPENLEMMY_LIVE=1 swift test      # also hits lemmy.world (v3) and voyager.lemmy.ml (v4), read-only
 OPENLEMMY_TOR_LIVE=1 swift test --filter "Tor live"   # starts the real Tor client and checks it
 ```
+
+### Translations
+
+Every translation is in one String Catalog, `OpenLemmy/Localizable.xcstrings` (English is the
+source; Turkish is the only other language so far). Xcode adds new strings from the app's
+code there when you build in Xcode. Strings from `OpenLemmyKit` use `String(localized:)`, which
+looks them up in the app's bundle, so they live in the same catalog, marked as added by hand
+(`extractionState: manual`); add new kit strings there yourself. To list every string, for
+example to find untranslated ones:
+
+```sh
+xcodebuild -exportLocalizations -project OpenLemmy.xcodeproj -localizationPath build/loc -exportLanguage tr
+```
+
+To see the app in Turkish in the simulator without changing the simulator's language, launch it
+with `-AppleLanguages "(tr)"`.
 
 ## Layout
 

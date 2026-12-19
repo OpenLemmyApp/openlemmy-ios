@@ -70,7 +70,7 @@ public struct UserAgentSummary: Hashable, Sendable {
         guard let text = userAgent.nilIfBlank else { return nil }
         system = Self.systems.first { text.contains($0.mark) }?.name
         if text.hasPrefix("Mozilla/") {
-            name = Self.browsers.first { text.contains($0.mark) }?.name ?? "Browser"
+            name = Self.browsers.first { text.contains($0.mark) }?.name ?? String(localized: "Browser")
         } else {
             // Apps usually send "Name/version (details)".
             let end = text.firstIndex { $0 == "/" || $0 == "(" } ?? text.endIndex

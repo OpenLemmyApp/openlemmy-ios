@@ -249,7 +249,7 @@ struct SiteSettingsView: View {
 extension RegistrationMode {
     var settingTitle: LocalizedStringKey {
         switch self {
-        case .open: "Open"
+        case .open: "Open sign-up"
         case .requireApplication: "With an application"
         case .requireInvitation: "With an invite"
         case .closed: "Closed"

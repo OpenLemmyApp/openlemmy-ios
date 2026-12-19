@@ -2,6 +2,13 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- The languages the app is translated into (OpenLemmy/Localizable.xcstrings). Listing them
+	     lets iOS offer a per-app language in Settings → OpenLemmy. -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>tr</string>
+	</array>
 	<!-- Merged with the generated Info.plist. Plain HTTP is allowed only to onion services,
 	     which the app reaches only through Tor (encrypted and authenticated by Tor itself).
 	     Everything else stays HTTPS-only. -->
