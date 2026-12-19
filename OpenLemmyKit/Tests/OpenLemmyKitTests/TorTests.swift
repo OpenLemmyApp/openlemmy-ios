@@ -84,6 +84,11 @@ struct TorLiveTests {
         let onionPage = try await onionClient.posts(PostQuery(listing: .local, sort: .new, limit: 3))
         #expect(!onionPage.items.isEmpty)
 
+        // RedGifs through Tor, only when asked for (OPENLEMMY_REDGIFS_LIVE=1).
+        if RedGifsLiveTests.wanted {
+            try await RedGifsLiveTests.check(network: .tor(socksPort: port))
+        }
+
         // Off closes the network: requests fail instead of going direct.
         try service.setNetworkEnabled(false)
         await #expect(throws: (any Error).self) { _ = try await connector.checkTor() }

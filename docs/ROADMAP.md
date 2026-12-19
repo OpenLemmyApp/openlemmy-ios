@@ -54,7 +54,14 @@ cards. GIFs, APNG and animated WebP play in posts and Markdown, following the ac
 i.imgur.com (no other host is contacted). Other web links open in a Safari view inside the
 app (Settings → App settings → Open links in the app). With Tor on they never do: Safari
 views and the browser don't use the app's Tor, so the app asks first and offers only the
-browser. Step 3 (redgifs) is still open.
+browser.
+
+✅ 2026-12-20: step 3. RedGifs links can play in the post, if turned on in App settings
+(off by default; the setting names api.redgifs.com and media.redgifs.com). The guest token
+stays in memory, requests keep no cookies and take the app's network setting, and only `.mp4`
+files on redgifs.com hosts are fetched. RedGifs is blocked in some countries (Turkey among
+them, by DNS); there it works with Tor on. Checked live through Tor
+(`OPENLEMMY_TOR_LIVE=1 OPENLEMMY_REDGIFS_LIVE=1 swift test --filter "Tor live"`).
 
 Possible approaches, cheapest first:
 

@@ -45,6 +45,7 @@ final class AppModel {
         // Pictures take the same way out as the API.
         ImagePipeline.configure(tor.network)
         VideoStore.configure(tor.network)
+        RedGifs.configure(tor.network)
         self.tokens = tokens
         self.defaults = defaults
         self.accounts = AccountList.load(from: defaults)
@@ -86,6 +87,7 @@ final class AppModel {
         connector = LemmyConnector(network: network)
         ImagePipeline.configure(network)
         VideoStore.configure(network)
+        RedGifs.configure(network)
         if let account = activeAccount, client != nil {
             client = connector.client(host: account.host, apiVersion: account.apiVersion,
                                       token: tokens.token(for: account.id))

@@ -13,7 +13,7 @@ Early development (v0.1). Working today:
 - Multiple accounts, tokens kept in the Keychain
 - Feed with Subscribed / Local / All, every sort including Top windows, cursor paging
 - Card-style posts, image previews, link cards, NSFW blur, voting and saving
-- GIFs play in place; video files play inside the post after a tap, starting muted
+- GIFs play in place; video files play inside the post after a tap, starting muted; Imgur `.gifv` too, and RedGifs if turned on in App settings
 - Post view with a collapsible comment tree and on-demand loading of deep replies
 - Lemmy Markdown: quotes, lists, code, spoilers, inline images
 - Guests are asked to sign in when they try to vote, post or comment
@@ -58,6 +58,7 @@ cd OpenLemmyKit
 swift test                       # offline tests against recorded fixtures
 OPENLEMMY_LIVE=1 swift test      # also hits lemmy.world (v3) and voyager.lemmy.ml (v4), read-only
 OPENLEMMY_TOR_LIVE=1 swift test --filter "Tor live"   # starts the real Tor client and checks it
+OPENLEMMY_REDGIFS_LIVE=1 swift test --filter "RedGifs"  # asks RedGifs' API for a video (add OPENLEMMY_TOR_LIVE=1 where it is blocked)
 ```
 
 ### Translations

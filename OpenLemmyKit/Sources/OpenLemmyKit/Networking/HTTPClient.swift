@@ -49,6 +49,21 @@ public struct NetworkConfiguration: Sendable, Hashable {
         return URLSession(configuration: config)
     }
 
+    /// For services that are not Lemmy instances (such as a video host's API): no cache, and
+    /// no cookies kept or sent, so that site can't recognise the app from one visit to the next.
+    public func makeThirdPartySession() -> URLSession {
+        let config = URLSessionConfiguration.ephemeral
+        config.timeoutIntervalForRequest = timeout
+        config.httpAdditionalHeaders = ["User-Agent": Self.userAgent]
+        config.requestCachePolicy = .reloadIgnoringLocalCacheData
+        config.urlCache = nil
+        config.httpCookieAcceptPolicy = .never
+        config.httpShouldSetCookies = false
+        config.httpCookieStorage = nil
+        applyProxy(to: config)
+        return URLSession(configuration: config)
+    }
+
     /// Every session the app makes goes through here.
     func applyProxy(to config: URLSessionConfiguration) {
         if isBlocked {

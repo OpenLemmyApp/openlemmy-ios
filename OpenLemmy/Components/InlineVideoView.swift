@@ -11,6 +11,8 @@ struct InlineVideoView: View {
     let url: URL
     let thumbnail: URL?
     var aspectRatio: CGFloat?
+    /// For a page that wraps a video (RedGifs): finds the file's address when play is tapped.
+    var findFile: (@Sendable () async throws -> URL)?
 
     @Environment(\.openURL) private var openURL
     @State private var step: Step = .idle
@@ -105,7 +107,9 @@ struct InlineVideoView: View {
         step = .loading(0)
         loading = Task {
             do {
-                let file = try await VideoStore.shared.file(for: url) { fraction in
+                let source = try await findFile?() ?? url
+                guard !Task.isCancelled else { return }
+                let file = try await VideoStore.shared.file(for: source) { fraction in
                     Task { @MainActor in
                         if case .loading = step { step = .loading(fraction) }
                     }

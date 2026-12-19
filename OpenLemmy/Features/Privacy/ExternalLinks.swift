@@ -8,6 +8,12 @@ enum ExternalLinkPrefs {
     static let inAppBrowserKey = "app.inAppBrowser"
 }
 
+/// App settings key: RedGifs links play in the post. Off by default, because it means asking
+/// RedGifs' own servers for the video on the user's behalf.
+enum VideoHostPrefs {
+    static let redGifsKey = "app.redgifs"
+}
+
 extension View {
     /// Opens a link that leaves Lemmy. With Tor on it asks first and only offers the
     /// browser: Safari views and the browser don't use the app's Tor. Otherwise web links

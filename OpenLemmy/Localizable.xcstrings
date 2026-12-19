@@ -6329,6 +6329,16 @@
         }
       }
     },
+    "Off: RedGifs posts show as links. On: tapping play asks api.redgifs.com for the video and downloads it from media.redgifs.com, so RedGifs sees your IP address unless Tor is on. No cookies are kept.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapalı: RedGifs gönderileri bağlantı olarak görünür. Açık: oynat'a dokununca video api.redgifs.com'dan istenir ve media.redgifs.com'dan indirilir; Tor açık değilse RedGifs IP adresini görür. Çerez saklanmaz."
+          }
+        }
+      }
+    },
     "Old": {
       "localizations": {
         "tr": {
@@ -7047,6 +7057,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "GIF'leri ve hareketli resimleri oynat"
+          }
+        }
+      }
+    },
+    "Play RedGifs videos in the app": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RedGifs videolarını uygulamada oynat"
           }
         }
       }
@@ -11415,6 +11435,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sürüm"
+          }
+        }
+      }
+    },
+    "Videos": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videolar"
           }
         }
       }

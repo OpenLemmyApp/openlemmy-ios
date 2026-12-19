@@ -155,6 +155,7 @@ struct PostMediaView: View {
     var media: PostMedia?
 
     @State private var revealed = false
+    @AppStorage(VideoHostPrefs.redGifsKey) private var redGifs = false
     @Environment(\.openURL) private var openURL
     @Environment(AppModel.self) private var app
 
@@ -174,7 +175,15 @@ struct PostMediaView: View {
                 }
             }
         case let .link(url, thumbnail):
-            guarded { linkCard(url: url, thumbnail: thumbnail, systemImage: "link") }
+            if redGifs, let id = RedGifs.videoID(in: url) {
+                // Only when turned on in App settings: it contacts RedGifs.
+                guarded {
+                    InlineVideoView(url: url, thumbnail: thumbnail, aspectRatio: post.imageSize.map { CGFloat($0.aspectRatio) },
+                                    findFile: { try await RedGifs.shared.videoFile(id: id) })
+                }
+            } else {
+                guarded { linkCard(url: url, thumbnail: thumbnail, systemImage: "link") }
+            }
         }
     }
 

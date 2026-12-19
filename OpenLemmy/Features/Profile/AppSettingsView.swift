@@ -59,6 +59,7 @@ struct AppSettingsView: View {
     @AppStorage(AppPrefs.commentSortKey) private var commentSort = CommentSort.hot
     @AppStorage(AppSettingsKey.swipeActions) private var swipeActions = true
     @AppStorage(ExternalLinkPrefs.inAppBrowserKey) private var inAppBrowser = true
+    @AppStorage(VideoHostPrefs.redGifsKey) private var redGifs = false
     @State private var postSort = AppPrefs.postSort
 
     var body: some View {
@@ -91,6 +92,14 @@ struct AppSettingsView: View {
                 Text("Links")
             } footer: {
                 Text("Web links open in a Safari view without leaving OpenLemmy. It keeps its own cookies and history, apart from Safari's. With Tor on, links always ask first and open in the browser, since neither uses Tor.")
+            }
+
+            Section {
+                Toggle("Play RedGifs videos in the app", isOn: $redGifs)
+            } header: {
+                Text("Videos")
+            } footer: {
+                Text("Off: RedGifs posts show as links. On: tapping play asks api.redgifs.com for the video and downloads it from media.redgifs.com, so RedGifs sees your IP address unless Tor is on. No cookies are kept.")
             }
 
             Section {
