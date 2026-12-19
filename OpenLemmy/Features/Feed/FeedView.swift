@@ -33,6 +33,18 @@ struct PostListView<Header: View>: View {
                 }
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
+                .postSwipeActions(
+                    post,
+                    onVote: { vote in
+                        if app.requireSignIn() { Task { await feed.vote(post, vote, using: app.client) } }
+                    },
+                    onSave: {
+                        if app.requireSignIn() { Task { await feed.toggleSave(post, using: app.client) } }
+                    },
+                    onHide: app.activeAccount?.isGuest == false
+                        ? { Task { await feed.hide(post, using: app.client) } }
+                        : nil
+                )
                 .task { await feed.loadMoreIfNeeded(current: post, using: app.client) }
             }
 

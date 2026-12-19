@@ -155,6 +155,23 @@ final class FeedModel {
         }
     }
 
+    /// Hides the post on the account; it leaves the list at once.
+    func hide(_ post: Post, using client: (any LemmyClient)?) async {
+        guard let client, client.isAuthenticated else {
+            error = LemmyError.notLoggedIn.localizedDescription
+            return
+        }
+        var hidden = post
+        hidden.isHidden = true
+        replace(hidden)
+        do {
+            try await client.hide(postID: post.id, true)
+        } catch {
+            if !posts.contains(where: { $0.id == post.id }) { posts.append(post) }
+            self.error = error.localizedDescription
+        }
+    }
+
     /// Applies a change made elsewhere. A post its author deleted, or you hid, leaves the
     /// list. A post you just read stays until the next refresh, so it does not vanish
     /// under your thumb.

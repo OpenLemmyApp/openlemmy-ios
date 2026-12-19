@@ -126,6 +126,22 @@ final class PostDetailModel {
         }
     }
 
+    func toggleSave(comment: Comment, using client: (any LemmyClient)?) async {
+        guard let client, client.isAuthenticated else {
+            error = LemmyError.notLoggedIn.localizedDescription
+            return
+        }
+        var optimistic = comment
+        optimistic.isSaved.toggle()
+        update(optimistic)
+        do {
+            update(try await client.save(commentID: comment.id, optimistic.isSaved))
+        } catch {
+            update(comment)
+            self.error = error.localizedDescription
+        }
+    }
+
     /// Fetches the replies the first request left out (Lemmy caps it at 300 comments).
     func loadReplies(to comment: Comment, using client: (any LemmyClient)?) async {
         guard let client, !loadingReplies.contains(comment.id) else { return }
@@ -333,6 +349,17 @@ struct PostDetailView: View {
                 )
                 .contentShape(Rectangle())
                 .onTapGesture { withAnimation(.snappy) { model.toggleCollapse(node.id) } }
+                .commentSwipeActions(
+                    node.comment,
+                    canReply: !model.post.isLocked && !node.comment.isLocked,
+                    onVote: { vote in
+                        if app.requireSignIn() { Task { await model.vote(comment: node.comment, vote, using: app.client) } }
+                    },
+                    onReply: { if app.requireSignIn() { composer = .replyToComment(node.comment) } },
+                    onSave: {
+                        if app.requireSignIn() { Task { await model.toggleSave(comment: node.comment, using: app.client) } }
+                    }
+                )
                 .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                 .listRowBackground(model.focus?.id == node.id ? Color.accentColor.opacity(0.08) : nil)
             }

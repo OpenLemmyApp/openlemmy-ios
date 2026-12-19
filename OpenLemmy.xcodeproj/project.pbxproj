@@ -36,6 +36,7 @@
 		42CC6DEB1F82C1D87FEE58F8 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBCC8CA042CDA9FFAB99BADD /* AppModel.swift */; };
 		44EE7F00E30484B59879239F /* StatusLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB795278106003731E4EA0BB /* StatusLabel.swift */; };
 		45E6CF8C2C7AEA1923AC8DBC /* UnderlineTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 426BA348B2BDC9B8665148CF /* UnderlineTabBar.swift */; };
+		526A9406C43A8F72B3FB55DA /* SwipeActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1724DA7509F5B87D3DF77853 /* SwipeActions.swift */; };
 		52C728E0C2EE515F17C8C1BC /* ProfileModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07FAC21910ABD16CBCE23B97 /* ProfileModel.swift */; };
 		5356BB6743602B203A73A499 /* YouView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88E6D2A9A803F54129988344 /* YouView.swift */; };
 		53B74DEC46DC4B58E4717DF3 /* InstanceDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C38F92CC76D11D99A5CDB88 /* InstanceDetailView.swift */; };
@@ -117,6 +118,7 @@
 		12E063971A8134ADF7B50F9F /* ReportsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportsView.swift; sourceTree = "<group>"; };
 		163D23819888DCCDFBF29F1E /* SettingsBackupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsBackupView.swift; sourceTree = "<group>"; };
 		16AAEE3E2AEBBBDF837EBF5E /* EditProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditProfileView.swift; sourceTree = "<group>"; };
+		1724DA7509F5B87D3DF77853 /* SwipeActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeActions.swift; sourceTree = "<group>"; };
 		17BEA279FCA26C0F841D5F9A /* BlockedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockedView.swift; sourceTree = "<group>"; };
 		1AFD728F015B94E0B7320A3D /* BannedPeopleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BannedPeopleView.swift; sourceTree = "<group>"; };
 		1B67B4242666CBEB2178BFA2 /* PagedList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PagedList.swift; sourceTree = "<group>"; };
@@ -384,6 +386,7 @@
 				E5C42323F8BBF17527F8738D /* RemoteImage.swift */,
 				E542B909CEB3CCEB6A93DD59 /* RowSheets.swift */,
 				CB795278106003731E4EA0BB /* StatusLabel.swift */,
+				1724DA7509F5B87D3DF77853 /* SwipeActions.swift */,
 				C5BE44294518A24CB5B305B7 /* TagChoiceRows.swift */,
 				426BA348B2BDC9B8665148CF /* UnderlineTabBar.swift */,
 			);
@@ -644,6 +647,7 @@
 				D7C5D4E06B5EA5BFACE4E53E /* SignedInDevicesView.swift in Sources */,
 				A73595F0176174C49271226E /* SiteSettingsView.swift in Sources */,
 				44EE7F00E30484B59879239F /* StatusLabel.swift in Sources */,
+				526A9406C43A8F72B3FB55DA /* SwipeActions.swift in Sources */,
 				CC76B4157C7A7BCBEECF7AC6 /* TagChoiceRows.swift in Sources */,
 				D475B2105296E944C71095C2 /* TaglinesView.swift in Sources */,
 				73F40B978C88BC6096AFDF9D /* TorModel.swift in Sources */,
