@@ -48,18 +48,12 @@ struct MultiCommunityView: View {
                 }
                 Spacer()
                 if isSignedIn {
-                    Button {
-                        toggleFollow()
-                    } label: {
-                        if isChangingFollow {
-                            ProgressView().controlSize(.small)
-                        } else {
-                            Text(multi.subscription == .notSubscribed ? "Follow" : "Following")
-                        }
+                    // Filled to follow, plain once following, as Join and Joined are elsewhere.
+                    if multi.subscription == .notSubscribed {
+                        followButton.buttonStyle(.accentProminent)
+                    } else {
+                        followButton.buttonStyle(.bordered).tint(.primary)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(multi.subscription == .notSubscribed ? .accentColor : Color(.systemGray3))
-                    .disabled(isChangingFollow)
                 }
             }
             if let summary = multi.summary {
@@ -106,6 +100,19 @@ struct MultiCommunityView: View {
         } catch {
             self.error = error.localizedDescription
         }
+    }
+
+    private var followButton: some View {
+        Button {
+            toggleFollow()
+        } label: {
+            if isChangingFollow {
+                ProgressView().controlSize(.small)
+            } else {
+                Text(multi.subscription == .notSubscribed ? "Follow" : "Following")
+            }
+        }
+        .disabled(isChangingFollow)
     }
 
     private func toggleFollow() {

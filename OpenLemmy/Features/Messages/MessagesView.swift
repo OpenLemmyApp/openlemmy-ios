@@ -29,7 +29,7 @@ struct MessagesView: View {
                         Text("Sign in to send and read private messages.")
                     } actions: {
                         Button("Sign in") { app.isSignInSheetShown = true }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.accentProminent)
                     }
                 } else if locksTab && !chats.isUnlocked {
                     locked
@@ -90,7 +90,7 @@ struct MessagesView: View {
             Text("Unlock with \(PrivacyShield.method ?? String(localized: "your passcode")) to see your chats.")
         } actions: {
             Button("Unlock") { Task { await chats.unlockTab() } }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.accentProminent)
         }
         .task(id: scenePhase) {
             if scenePhase == .active { await chats.unlockTab() }

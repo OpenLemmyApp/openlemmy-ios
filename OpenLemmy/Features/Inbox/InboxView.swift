@@ -26,7 +26,7 @@ struct InboxView: View {
                         Text("Sign in to see replies and mentions.")
                     } actions: {
                         Button("Sign in") { app.isSignInSheetShown = true }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.accentProminent)
                     }
                 }
             }

@@ -34,7 +34,7 @@ struct RootView: View {
             case .launching:
                 ProgressView()
             case .onboarding:
-                OnboardingFlow()
+                OnboardingFlow().appAccent()
             case .ready:
                 MainTabView()
             }
@@ -163,7 +163,7 @@ struct MainTabView: View {
             .animation(.snappy(duration: 0.25), value: home.notice)
             .task(id: "\(app.sessionID)|\(app.activeAccount?.avatarURL?.absoluteString ?? "")") { await loadTabAvatar() }
             .sheet(isPresented: $isAddingAccount) {
-                OnboardingFlow(onFinish: { isAddingAccount = false })
+                OnboardingFlow(onFinish: { isAddingAccount = false }).appAccent()
             }
 
             if home.isMenuOpen {

@@ -42,7 +42,7 @@ struct TorConnectingView: View {
                     .foregroundStyle(.orange)
                     .multilineTextAlignment(.center)
                 Button("Try again") { app.tor.connect() }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.accentProminent)
             case .off, .ready:
                 ProgressView()
             }

@@ -63,6 +63,30 @@ private struct AccentSwitchStyle: ToggleStyle {
     }
 }
 
+/// A filled button in the accent colour, with its text black or white so it reads on any
+/// accent. The system style keeps the text white, which vanishes on the default white.
+struct AccentProminentButtonStyle: PrimitiveButtonStyle {
+    @AppStorage(AppAccent.key) private var hex = ""
+    @Environment(\.colorScheme) private var colorScheme
+
+    func makeBody(configuration: Configuration) -> some View {
+        Button(configuration)
+            .buttonStyle(.borderedProminent)
+            .foregroundStyle(textColor)
+    }
+
+    private var textColor: Color {
+        // The default accent is white in dark mode and black in light mode.
+        if AppAccent.uiColor(hex) == nil { return colorScheme == .dark ? .black : .white }
+        return AppAccent.onAccent(hex)
+    }
+}
+
+extension PrimitiveButtonStyle where Self == AccentProminentButtonStyle {
+    /// `.borderedProminent` with text that reads on the accent colour.
+    static var accentProminent: AccentProminentButtonStyle { AccentProminentButtonStyle() }
+}
+
 extension View {
     /// Tints this view with the accent colour picked in the app's settings.
     func appAccent() -> some View {

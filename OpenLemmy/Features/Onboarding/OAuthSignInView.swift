@@ -155,7 +155,7 @@ struct OAuthSignInView: View {
             } description: {
                 Text(message)
             } actions: {
-                Button("Done") { dismiss() }.buttonStyle(.borderedProminent)
+                Button("Done") { dismiss() }.buttonStyle(.accentProminent)
             }
         }
     }

@@ -40,9 +40,10 @@ struct WelcomeView: View {
     var body: some View {
         VStack(spacing: 24) {
             Spacer()
-            Image(systemName: "bubble.left.and.text.bubble.right.fill")
-                .font(.system(size: 72))
-                .foregroundStyle(.tint)
+            Image("LemmingMark")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 190)
                 .accessibilityHidden(true)
             VStack(spacing: 8) {
                 Text("OpenLemmy")
@@ -63,7 +64,7 @@ struct WelcomeView: View {
                     Text("Choose an instance")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.accentProminent)
                 .controlSize(.large)
 
                 NavigationLink(value: OnboardingRoute.login(nil)) {

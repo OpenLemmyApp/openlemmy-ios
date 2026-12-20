@@ -523,7 +523,7 @@ struct JoinRequestsView: View {
                     if working.contains(request.id) {
                         ProgressView()
                     } else {
-                        Button("Approve") { decide(request, true) }.buttonStyle(.borderedProminent)
+                        Button("Approve") { decide(request, true) }.buttonStyle(.accentProminent)
                         Button("Deny", role: .destructive) { decide(request, false) }.buttonStyle(.bordered)
                     }
                 case .approved:

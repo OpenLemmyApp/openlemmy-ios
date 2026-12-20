@@ -48,7 +48,7 @@ struct LemmyLinkView: View {
                         Button("Open in browser") {
                             externalLink = url
                         }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.accentProminent)
                     }
                 }
             }

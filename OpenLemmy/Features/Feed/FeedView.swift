@@ -72,7 +72,7 @@ struct PostListView<Header: View>: View {
                             feed.listing = .all
                             Task { await feed.reload(using: app.client) }
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.accentProminent)
                     }
                     .listRowSeparator(.hidden)
                 } else {

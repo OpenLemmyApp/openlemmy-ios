@@ -259,7 +259,7 @@ private struct ExploreCommunityRow: View {
                 switch item.subscription {
                 case .notSubscribed:
                     Button("Join", action: onFollow)
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.accentProminent)
                 case .subscribed:
                     Button("Joined", action: onFollow)
                         .buttonStyle(.bordered)

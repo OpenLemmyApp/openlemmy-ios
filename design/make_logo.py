@@ -166,3 +166,19 @@ def avatar(name="openlemmy-avatar", size=1024):
     with open(path, "w") as f:
         f.write(svg)
     return path
+
+
+def mark(name, outline, width=600):
+    """The lemming alone on a transparent background, for the app itself (the welcome
+    screen, the search bar). `outline` gives it an edge for light backgrounds."""
+    ldefs, lbody = lemming(outline)
+    pad = 24 if outline else 0   # room for the edge and shadows
+    h = width * LH / LW
+    s = (width - 2 * pad) / LW
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{h + 2 * pad:.0f}" '
+           f'viewBox="0 0 {width} {h + 2 * pad:.0f}">\n<defs>{ldefs}</defs>\n'
+           f'<g transform="translate({pad} {pad}) scale({s:.5f}) translate({-LX} {-LY})">{lbody}</g>\n</svg>\n')
+    path = os.path.join(OUT, f"{name}.svg")
+    with open(path, "w") as f:
+        f.write(svg)
+    return path

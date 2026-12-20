@@ -84,7 +84,7 @@ struct ApplicationsView: View {
                     if working.contains(application.id) {
                         ProgressView()
                     } else {
-                        Button("Approve") { approve(application) }.buttonStyle(.borderedProminent)
+                        Button("Approve") { approve(application) }.buttonStyle(.accentProminent)
                         Button("Deny…", role: .destructive) { denying = application }.buttonStyle(.bordered)
                     }
                 case .approved:

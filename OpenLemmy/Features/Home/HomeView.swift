@@ -101,8 +101,12 @@ struct HomeView: View {
                 home.path.append(.search)
             } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: "magnifyingglass")
-                        .fontWeight(.medium)
+                    // The lemming in place of the magnifying glass, as a brand mark.
+                    Image("LemmingMark")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 30)
+                        .accessibilityHidden(true)
                     Text("Search Lemmy")
                     Spacer(minLength: 0)
                 }

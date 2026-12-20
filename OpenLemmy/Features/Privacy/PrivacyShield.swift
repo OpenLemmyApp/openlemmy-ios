@@ -142,7 +142,7 @@ struct ShieldView: View {
                 Text(verbatim: "OpenLemmy").font(.title2.bold())
                 if shield.isLocked {
                     Button("Unlock") { Task { await shield.unlock() } }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.accentProminent)
                         .disabled(shield.isAuthenticating)
                     if let failure = shield.failure {
                         Text(failure).font(.footnote).foregroundStyle(.secondary)

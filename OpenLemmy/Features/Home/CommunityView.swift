@@ -510,7 +510,7 @@ struct CommunityHeader: View {
             switch details?.subscription ?? .notSubscribed {
             case .notSubscribed:
                 Button("Join", action: onFollow)
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.accentProminent)
                     .buttonBorderShape(.capsule)
                     .fontWeight(.semibold)
                     .disabled(details == nil)

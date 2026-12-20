@@ -136,7 +136,7 @@ private struct GuestYouView<TopBar: View>: View {
                 } label: {
                     Text("Sign in").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.accentProminent)
                 Button {
                     isAddingAccount = true
                 } label: {
