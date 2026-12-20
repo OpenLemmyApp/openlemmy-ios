@@ -139,6 +139,15 @@ struct KnownInstancesView: View {
             .listRowInsets(EdgeInsets())
             .listRowSeparator(.hidden)
 
+            if kind == .blocked, let host = app.instance?.host {
+                Text("\(host) has cut these instances off: their new posts and comments no longer reach it.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 16)
+                    .listRowInsets(EdgeInsets())
+                    .listRowSeparator(.hidden)
+            }
+
             ForEach(model.items) { instance in
                 Button {
                     if let url = URL(string: "https://\(instance.domain)") { openURL(url) }
@@ -190,7 +199,8 @@ struct KnownInstancesView: View {
                     do { try await app.unblock(block) } catch { self.error = error.localizedDescription }
                 }
             }
-        } else if let target = app.blockableInstance(id: instance.id, host: instance.domain) {
+        } else if kind != .blocked, let target = app.blockableInstance(id: instance.id, host: instance.domain) {
+            // On the Blocked list your instance has already cut them off: blocking again does nothing.
             // Red by tint: the destructive role would make the row slide away.
             Button("Block", systemImage: "nosign") {
                 if app.requireSignIn() { blocking = .instance(target) }

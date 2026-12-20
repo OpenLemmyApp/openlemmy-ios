@@ -54,9 +54,9 @@ struct CommunityView: View {
         .environment(\.shownCommunityID, community.id)
         .ignoresSafeArea(.container, edges: .top)
         .topFade(after: 150)
-        .overlay(alignment: .top) { topBar.padding(.horizontal, 16) }
+        .overlay(alignment: .top) { topBar.padding(.horizontal, 16).clearOfSheetEdge() }
         .toolbar(.hidden, for: .navigationBar)
-        .refreshable { await model.load(using: app.client) }
+        .refreshableOutsideSheets { await model.load(using: app.client) }
         .task { await model.loadIfNeeded(using: app.client) }
         .onChange(of: home.updatedPost) { _, post in if let post { model.feed.replace(post) } }
         .onChange(of: home.updatedBan) { _, ban in if let ban { model.feed.apply(ban) } }

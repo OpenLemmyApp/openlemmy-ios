@@ -271,5 +271,9 @@ struct NSFWPolicyTests {
         let nowhere = NSFWPolicy(accountShowsNSFW: true, blurScope: .nowhere)
         #expect(!nowhere.blurs(nsfw, in: .frontPage))
         #expect(NSFWPolicy.signedOut.blurs(nsfw, in: .chosen))
+        // Guests see no NSFW on All or Local, only where they open it on purpose.
+        #expect(!NSFWPolicy.signedOut.allows(nsfw, in: .frontPage))
+        #expect(NSFWPolicy.signedOut.allows(safe, in: .frontPage))
+        #expect(NSFWPolicy.signedOut.allows(nsfw, in: .chosen))
     }
 }

@@ -692,6 +692,8 @@ private struct CommentsSheet: View {
             }
             .homeRouteDestinations()
         }
+        // Pulling down at the top moves the sheet; screens opened in here leave room at its edge.
+        .environment(\.isInSheet, true)
         .routes(into: $path)
         .imageViewer()
         .commentsSheet()
@@ -699,7 +701,9 @@ private struct CommentsSheet: View {
         .plainSheet()
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .presentationContentInteraction(.scrolls)
+        // Swiping moves the sheet first, as elsewhere in iOS: up to full height, and back down
+        // from the top of the list. With .scrolls only the very top edge could move it.
+        .presentationContentInteraction(.resizes)
     }
 
     private var list: some View {
@@ -810,7 +814,7 @@ private struct CommentsSheet: View {
                 if case .edit = target { model.update(saved) } else { model.add(saved) }
             }
         }
-        .refreshable { await load() }
+        .refreshableOutsideSheets { await load() }
         .task(id: model.sort) { await load() }
         .alert(
             "Something went wrong",
@@ -903,10 +907,17 @@ struct CommentRow: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 4) {
+                    // Picture and name together: one target big enough for a thumb.
                     Button { openRoute(.person(comment.creator)) } label: {
-                        Text(comment.creator.shownName)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(comment.isDistinguished ? .green : .primary)
+                        HStack(spacing: 8) {
+                            PersonAvatarView(person: comment.creator, size: 26)
+                            Text(comment.creator.shownName)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(comment.isDistinguished ? .green : .primary)
+                                .lineLimit(1)
+                        }
+                        .frame(minHeight: 34)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.borderless)
                     .accessibilityHint("Opens the profile")
@@ -926,7 +937,7 @@ struct CommentRow: View {
                             .accessibilityLabel("Replies locked")
                     }
                     Text("· \(comment.published.shortAge)")
-                        .font(.caption)
+                        .font(.footnote)
                         .foregroundStyle(.secondary)
                     Spacer()
                     if isCollapsed {
@@ -937,12 +948,12 @@ struct CommentRow: View {
                                 Image(systemName: "chevron.down").accessibilityLabel("Collapsed")
                             }
                         }
-                        .font(.caption.bold())
+                        .font(.footnote.bold())
                         .foregroundStyle(.secondary)
                     }
                     if app.showsScores {
                         Text(comment.score.compact)
-                            .font(.caption.monospacedDigit())
+                            .font(.footnote.monospacedDigit())
                             .foregroundStyle(comment.myVote == .up ? Color.upvote : comment.myVote == .down ? Color.downvote : .secondary)
                     }
                 }
@@ -954,7 +965,7 @@ struct CommentRow: View {
                                 Text("Removed by a moderator").italic()
                                 // The instance still sends the text to moderators.
                                 if moderates != nil, !comment.content.isEmpty {
-                                    MarkdownView(comment.content, font: .subheadline)
+                                    MarkdownView(comment.content, font: .body)
                                 }
                             }
                         } else if comment.isDeleted {
@@ -962,28 +973,31 @@ struct CommentRow: View {
                         } else if app.isHidden(comment.creator) {
                             Text("From someone you blocked").italic()
                         } else {
-                            MarkdownView(comment.content, font: .subheadline)
+                            MarkdownView(comment.content, font: .body)
                         }
                     }
-                    .font(.subheadline)
+                    .font(.body)
                     .foregroundStyle(comment.isRemoved || comment.isDeleted || app.isHidden(comment.creator) ? .secondary : .primary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                    HStack(spacing: 18) {
+                    HStack(spacing: 4) {
                         Button { onVote(.up) } label: {
                             Image(systemName: comment.myVote == .up ? "arrowshape.up.fill" : "arrowshape.up")
                                 .foregroundStyle(comment.myVote == .up ? Color.upvote : .secondary)
+                                .actionTarget()
                         }
                         .accessibilityLabel("Upvote")
                         Button { onVote(.down) } label: {
                             Image(systemName: comment.myVote == .down ? "arrowshape.down.fill" : "arrowshape.down")
                                 .foregroundStyle(comment.myVote == .down ? Color.downvote : .secondary)
+                                .actionTarget()
                         }
                         .accessibilityLabel("Downvote")
                         if offersReply {
                             Button(action: onReply) {
                                 Image(systemName: "arrowshape.turn.up.left")
                                     .foregroundStyle(.secondary)
+                                    .actionTarget()
                             }
                             .accessibilityLabel("Reply")
                         }
@@ -1006,8 +1020,10 @@ struct CommentRow: View {
                             .disabled(isLoadingReplies)
                         }
                     }
-                    .font(.footnote)
+                    .font(.body)
                     .buttonStyle(.borderless)
+                    // The first button's tap area reaches past the text's edge; line its icon up instead.
+                    .padding(.leading, -12)
                 }
             }
             .contextMenu {
@@ -1091,6 +1107,13 @@ struct CommentRow: View {
             .padding(.trailing, 16)
             .padding(.vertical, 10)
         }
+    }
+}
+
+private extension View {
+    /// An icon in a comment's action row: drawn small, tapped like a full-size button.
+    func actionTarget() -> some View {
+        frame(minWidth: 44, minHeight: 36).contentShape(Rectangle())
     }
 }
 

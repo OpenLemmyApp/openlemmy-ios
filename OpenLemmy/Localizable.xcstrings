@@ -14255,6 +14255,26 @@
           }
         }
       }
+    },
+    "Look around without an account": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesapsız göz at"
+          }
+        }
+      }
+    },
+    "%@ has cut these instances off: their new posts and comments no longer reach it.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ bu sunucularla bağını kesti: yeni gönderi ve yorumları artık oraya ulaşmıyor."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

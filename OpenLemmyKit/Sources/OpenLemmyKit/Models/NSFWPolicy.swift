@@ -50,8 +50,9 @@ public struct NSFWPolicy: Hashable, Sendable {
         self.joinedCommunityIDs = joinedCommunityIDs
     }
 
-    /// Leaves nothing out and blurs everything: for guests.
-    public static let signedOut = NSFWPolicy(accountShowsNSFW: true)
+    /// For guests: no NSFW on the front page, and blurred everywhere else.
+    /// A guest has no age or choice on record, so All starts the way old Reddit did, safe.
+    public static let signedOut = NSFWPolicy(accountShowsNSFW: true, showOnFrontPage: false)
 
     /// Whether a post belongs where it is shown. Only the front page leaves anything out:
     /// other places are ones you opened on purpose, and they keep the blur.

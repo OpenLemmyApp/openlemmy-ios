@@ -36,6 +36,11 @@ struct WelcomeView: View {
     var onFinish: (() -> Void)?
     @Environment(AppModel.self) private var app
     @State private var showsTorInfo = false
+    @State private var joiningAsGuest = false
+    @State private var guestError: String?
+
+    /// Where "Look around" reads from: the largest instance, so All has the most in it.
+    static let guestHost = "lemmy.world"
 
     var body: some View {
         VStack(spacing: 24) {
@@ -61,7 +66,7 @@ struct WelcomeView: View {
             Spacer()
             VStack(spacing: 12) {
                 NavigationLink(value: OnboardingRoute.pickInstance) {
-                    Text("Choose an instance")
+                    Text("Create an account")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.accentProminent)
@@ -73,6 +78,17 @@ struct WelcomeView: View {
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
+
+                Button {
+                    Task { await lookAround() }
+                } label: {
+                    HStack(spacing: 8) {
+                        Text("Look around without an account")
+                        if joiningAsGuest { ProgressView() }
+                    }
+                }
+                .disabled(joiningAsGuest)
+                .padding(.top, 4)
 
                 // Before any instance is contacted: the instance list is a request too.
                 HStack {
@@ -91,6 +107,13 @@ struct WelcomeView: View {
             }
         }
         .padding(24)
+        .alert("Can't reach \(Self.guestHost)", isPresented: Binding(
+            get: { guestError != nil }, set: { if !$0 { guestError = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(guestError ?? "")
+        }
         .alert("Connect over Tor", isPresented: $showsTorInfo) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -102,6 +125,18 @@ struct WelcomeView: View {
                     Button("Cancel", action: onFinish)
                 }
             }
+        }
+    }
+
+    /// Reads All on a large instance as a guest. NSFW posts stay off the front page for guests.
+    private func lookAround() async {
+        joiningAsGuest = true
+        defer { joiningAsGuest = false }
+        do {
+            try await app.addGuest(host: Self.guestHost)
+            onFinish?()
+        } catch {
+            guestError = error.localizedDescription
         }
     }
 }

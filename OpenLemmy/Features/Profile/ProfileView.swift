@@ -48,9 +48,9 @@ struct ProfileView<TopBar: View>: View {
         .rowSheets()
         .ignoresSafeArea(.container, edges: .top)
         .topFade(after: 160)
-        .overlay(alignment: .top) { topBar(model).padding(.horizontal, 16) }
+        .overlay(alignment: .top) { topBar(model).padding(.horizontal, 16).clearOfSheetEdge() }
         .toolbar(.hidden, for: .navigationBar)
-        .refreshable { await model.load(using: app.client) }
+        .refreshableOutsideSheets { await model.load(using: app.client) }
         .sheet(item: $model.editingNote) { target in
             PersonNoteEditor(target: target, onSaved: model.noteSaved)
         }
