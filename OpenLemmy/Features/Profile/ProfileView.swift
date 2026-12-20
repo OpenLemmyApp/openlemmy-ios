@@ -130,16 +130,29 @@ struct ProfileHeader: View {
     let onSelectTab: (ProfileModel.Tab) -> Void
 
     @Environment(AppModel.self) private var app
+    @Environment(\.colorScheme) private var colorScheme
+    /// A thin ring, only when the picture's edge would melt into the banner or the page.
+    @State private var ring: Color?
 
     private var person: Person? { profile?.person ?? fallback }
+    private var avatarURL: URL? { isMe || app.display.showAvatars ? person?.avatarURL : nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             banner
             VStack(alignment: .leading, spacing: 12) {
-                AvatarView(url: isMe || app.display.showAvatars ? person?.avatarURL : nil, name: person?.name ?? "?", size: 88)
+                AvatarView(url: avatarURL, name: person?.name ?? "?", size: 88)
                     .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 4))
+                    .overlay {
+                        if let ring { Circle().stroke(ring, lineWidth: 1.5) }
+                    }
                     .padding(.top, -56)
+                    .task(id: "\(avatarURL?.absoluteString ?? "")|\(profile?.bannerURL?.absoluteString ?? "")|\(colorScheme)") {
+                        guard let avatarURL else { ring = nil; return }
+                        let page = UIColor.systemBackground.resolvedColor(
+                            with: UITraitCollection(userInterfaceStyle: colorScheme == .dark ? .dark : .light))
+                        ring = await EdgeContrast.ring(avatar: avatarURL, banner: profile?.bannerURL, page: page)
+                    }
 
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text(person?.shownName ?? " ")

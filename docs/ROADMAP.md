@@ -159,6 +159,9 @@ black in light mode). Switches stay green when the accent is too light for them,
 your own chat bubbles turns black on a light accent. The profile editor can make a banner or
 profile picture from a single colour (uploaded as a plain PNG).
 
+On a profile, the picture gets a thin ring only when its edge is close in colour to the
+banner corner behind it or to the page (worked out once per picture, banner and theme).
+
 Tor's mark in the app is a single-colour, faded drawing of the Tor Browser logo, drawn for
 OpenLemmy rather than copied from Tor's files. Before the store release, check the Tor
 Project's trademark FAQ for using the mark in a third-party app.
