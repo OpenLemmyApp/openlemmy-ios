@@ -7,25 +7,24 @@
       "name": "Eyes and nose",
       "layers": [
         {
+          "image-name": "shine.svg",
+          "name": "shine",
+          "glass": false
+        },
+        {
           "image-name": "nose.svg",
           "name": "nose",
-          "glass": true,
-          "fill": {
-            "solid": "srgb:0.00000,0.40000,0.98000,1.00000"
-          }
+          "glass": true
         },
         {
           "image-name": "eyes.svg",
           "name": "eyes",
-          "glass": true,
-          "fill": {
-            "solid": "srgb:0.00000,0.40000,0.98000,1.00000"
-          }
+          "glass": true
         }
       ],
       "shadow": {
         "kind": "layer-color",
-        "opacity": 0.6
+        "opacity": 0.7
       },
       "translucency": {
         "enabled": false,
@@ -50,11 +49,11 @@
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.5
+        "opacity": 0.6
       },
       "translucency": {
-        "enabled": true,
-        "value": 0.3
+        "enabled": false,
+        "value": 0.0
       },
       "specular": true
     },
@@ -72,8 +71,8 @@
         "opacity": 0.5
       },
       "translucency": {
-        "enabled": true,
-        "value": 0.45
+        "enabled": false,
+        "value": 0.0
       },
       "specular": true
     }
