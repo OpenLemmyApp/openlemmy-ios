@@ -105,6 +105,7 @@
 		D24500F9BAE83BE13C1600A1 /* MessagesSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 558A0B3A64587C499A212A08 /* MessagesSettingsView.swift */; };
 		D3EBB411F90316C68DA7875E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D0A13F02920DE6C63E781988 /* InfoPlist.xcstrings */; };
 		D475B2105296E944C71095C2 /* TaglinesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D36E1F8167DF20B032ECB04C /* TaglinesView.swift */; };
+		D76FA26F130CF28FDA577FEF /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = A1CE34FF0BEE5131DF56C311 /* AppIcon.icon */; };
 		D7C5D4E06B5EA5BFACE4E53E /* SignedInDevicesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AF30BFEC2C77848DD1681B6 /* SignedInDevicesView.swift */; };
 		D8C7618527D819B51BD10A7E /* PagedList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B67B4242666CBEB2178BFA2 /* PagedList.swift */; };
 		D9B27343402F7F6FB401CE58 /* PostTags.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EC0B2911AE9EE710876B017 /* PostTags.swift */; };
@@ -192,6 +193,7 @@
 		97614E6A12062C1854098D45 /* ChatsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatsModel.swift; sourceTree = "<group>"; };
 		9C102B4A9F9EF205F36E0298 /* PersonProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonProfileView.swift; sourceTree = "<group>"; };
 		A1978F631686072A65366BC0 /* ApplicationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationsView.swift; sourceTree = "<group>"; };
+		A1CE34FF0BEE5131DF56C311 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		A5213B3BAB925D1605180FA4 /* AccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountView.swift; sourceTree = "<group>"; };
 		A53C50D72AA32E5C4CDFD349 /* TorBridgesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorBridgesView.swift; sourceTree = "<group>"; };
 		A658BDA7457D426DBEA97C5C /* CommunityRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityRow.swift; sourceTree = "<group>"; };
@@ -547,6 +549,7 @@
 		FF9375A17BA2D736F746B16F /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				A1CE34FF0BEE5131DF56C311 /* AppIcon.icon */,
 				D2A920DDF82E441E35798A6F /* Assets.xcassets */,
 				B67C775761F2B949D68B0039 /* PrivacyInfo.xcprivacy */,
 				EC495DDC95A83091E8ABA1B8 /* Licenses */,
@@ -620,6 +623,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D76FA26F130CF28FDA577FEF /* AppIcon.icon in Resources */,
 				E8FCCC1BA9E4D4E4FF350C02 /* Assets.xcassets in Resources */,
 				D3EBB411F90316C68DA7875E /* InfoPlist.xcstrings in Resources */,
 				0957105330E91C063E799303 /* Localizable.xcstrings in Resources */,
