@@ -493,7 +493,8 @@ struct CommunityHeader: View {
         .overlay {
             if let url = community.bannerURL {
                 RemoteImage(url: url, maxSize: 700) { phase in
-                    if let image = phase.image { image.resizable().scaledToFill() }
+                    // Never an empty view: SwiftUI would not start loading the picture.
+                    if let image = phase.image { image.resizable().scaledToFill() } else { Color.clear }
                 }
             }
         }
