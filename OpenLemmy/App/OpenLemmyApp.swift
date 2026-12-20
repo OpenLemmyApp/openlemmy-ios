@@ -84,7 +84,7 @@ struct MainTabView: View {
                 Tab("Home", systemImage: "house", value: HomeModel.AppTab.home) {
                     HomeView().appAccent()
                 }
-                Tab("Messages", image: "MessagesPlane", value: HomeModel.AppTab.messages) {
+                Tab("Messages", systemImage: "paperplane", value: HomeModel.AppTab.messages) {
                     MessagesView().appAccent()
                 }
                 .badge(chats.unreadCount(me: app.me?.person.id ?? -1))
