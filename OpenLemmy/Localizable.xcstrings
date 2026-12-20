@@ -14216,22 +14216,22 @@
         }
       }
     },
-    "Trans flag": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trans bayrağı"
-          }
-        }
-      }
-    },
     "Amber": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Kehribar"
+          }
+        }
+      }
+    },
+    "Transgender": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transgender"
           }
         }
       }

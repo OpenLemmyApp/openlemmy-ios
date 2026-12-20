@@ -27,7 +27,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .pink: "Pink"
         case .rainbow: "Rainbow"
         case .progressPride: "Progress Pride"
-        case .trans: "Trans flag"
+        case .trans: "Transgender"
         case .wink: "Wink"
         case .sleepy: "Sleepy"
         case .hurt: "Bumped"
