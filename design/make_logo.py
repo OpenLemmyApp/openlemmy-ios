@@ -148,3 +148,21 @@ def build():
 
 if __name__ == "__main__":
     build()
+    avatar()
+
+
+def avatar(name="openlemmy-avatar", size=1024):
+    """A square profile picture (GitHub and the like): the lemming on the icon's blue,
+    with room around it so a circular crop doesn't cut the ears."""
+    ldefs, lbody = lemming(False)
+    w = size * 0.70
+    s = w / LW
+    x = (size - w) / 2
+    y = (size - LH * s) / 2 + size * 0.02
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}">\n'
+           f'<defs>{ldefs}{BLUE_BG}</defs>\n<rect width="{size}" height="{size}" fill="url(#bg)"/>\n'
+           f'<g transform="translate({x:.2f} {y:.2f}) scale({s:.5f}) translate({-LX} {-LY})">{lbody}</g>\n</svg>\n')
+    path = os.path.join(OUT, f"{name}.svg")
+    with open(path, "w") as f:
+        f.write(svg)
+    return path
