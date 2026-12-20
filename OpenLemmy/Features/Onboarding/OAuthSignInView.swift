@@ -20,7 +20,7 @@ struct OAuthProvidersSection: View {
             // address past an app's proxy. So with Tor on it isn't offered at all.
             Section {
                 Label("Signing in with \(info.oauthProviders.map(\.name).formatted()) isn't available while Tor is on.",
-                      systemImage: "network.badge.shield.half.filled")
+                      image: "TorOnion")
                     .foregroundStyle(.secondary)
             } header: {
                 Text("Or")
@@ -123,7 +123,7 @@ struct OAuthSignInView: View {
         switch step {
         case .browsing where app.tor.isEnabled:
             // Tor was switched on while this was open; the web view would not use it.
-            ContentUnavailableView("Not available while Tor is on", systemImage: "network.badge.shield.half.filled",
+            ContentUnavailableView("Not available while Tor is on", image: "TorOnion",
                                    description: Text("This sign-in page would load without Tor."))
         case let .browsing(attempt):
             OAuthWebView(attempt: attempt, store: store, pageHost: $pageHost) { answer in

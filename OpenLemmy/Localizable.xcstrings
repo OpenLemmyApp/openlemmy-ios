@@ -1006,16 +1006,6 @@
         }
       }
     },
-    "Add an image": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resim ekle"
-          }
-        }
-      }
-    },
     "Add details (optional)": {
       "localizations": {
         "tr": {
@@ -4530,16 +4520,6 @@
         }
       }
     },
-    "History": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geçmiş"
-          }
-        }
-      }
-    },
     "Home": {
       "localizations": {
         "tr": {
@@ -4658,16 +4638,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Resim"
-          }
-        }
-      }
-    },
-    "Images are uploaded to your instance. Location and camera details are removed first.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resimler sunucuna yüklenir. Konum ve kamera bilgileri önce silinir."
           }
         }
       }
@@ -5750,16 +5720,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lemmy'deki mesajlar uçtan uca şifreli değildir. İki sunucunun yöneticileri de okuyabilir."
-          }
-        }
-      }
-    },
-    "Mode": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mod"
           }
         }
       }
@@ -12656,16 +12616,6 @@
         }
       }
     },
-    "Write": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yaz"
-          }
-        }
-      }
-    },
     "Write a reply. Markdown works.": {
       "localizations": {
         "tr": {
@@ -13192,6 +13142,216 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kayıt başvurun hâlâ onay bekliyor."
+          }
+        }
+      }
+    },
+    "Accent colour": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vurgu rengi"
+          }
+        }
+      }
+    },
+    "Activity": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hareketler"
+          }
+        }
+      }
+    },
+    "Attach": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekle"
+          }
+        }
+      }
+    },
+    "Attachments are uploaded to your instance, without location or camera details. The first picture or video becomes the post's own, if it has no link.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekler, konum ve kamera bilgileri olmadan sunucuna yüklenir. Bağlantı yoksa ilk resim ya da video gönderinin kendi görseli olur."
+          }
+        }
+      }
+    },
+    "Back to writing": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yazmaya dön"
+          }
+        }
+      }
+    },
+    "Buttons, links and highlights use the accent colour. By default it is white, or black in light mode, like the tab bar.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Butonlar, bağlantılar ve vurgular bu rengi kullanır. Varsayılan olarak sekme çubuğu gibi beyazdır, açık temada siyahtır."
+          }
+        }
+      }
+    },
+    "Colour": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renk"
+          }
+        }
+      }
+    },
+    "Couldn't attach": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eklenemedi"
+          }
+        }
+      }
+    },
+    "File": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya"
+          }
+        }
+      }
+    },
+    "Hidden text": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizli metin"
+          }
+        }
+      }
+    },
+    "Insert a spoiler": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spoiler ekle"
+          }
+        }
+      }
+    },
+    "Photo or video": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraf ya da video"
+          }
+        }
+      }
+    },
+    "Readers see the title and tap to show the rest.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okuyanlar başlığı görür, gerisini görmek için dokunur."
+          }
+        }
+      }
+    },
+    "Remove video": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videoyu kaldır"
+          }
+        }
+      }
+    },
+    "The colour is uploaded to your instance as a plain picture.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renk, sunucuna düz bir resim olarak yüklenir."
+          }
+        }
+      }
+    },
+    "This file can't be attached. Pictures and videos can.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dosya eklenemiyor. Resim ve video eklenebilir."
+          }
+        }
+      }
+    },
+    "Title (optional)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlık (isteğe bağlı)"
+          }
+        }
+      }
+    },
+    "Use": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kullan"
+          }
+        }
+      }
+    },
+    "Use a colour": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renk kullan"
+          }
+        }
+      }
+    },
+    "Use the default colour": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varsayılan rengi kullan"
+          }
+        }
+      }
+    },
+    "Video attached": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video eklendi"
           }
         }
       }

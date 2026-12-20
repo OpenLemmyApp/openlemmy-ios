@@ -1,37 +1,67 @@
 import SwiftUI
 import OpenLemmyKit
 
-/// A plain text editor with a Write / Preview switch, used for comments and post bodies.
+/// A plain text editor for comments, post bodies and bios, with a row of tools over it:
+/// attach, spoiler, emoji, and an eye that shows how the Markdown will look.
 struct MarkdownEditor: View {
     @Binding var text: String
     let placeholder: LocalizedStringKey
     var minHeight: CGFloat = 160
     @FocusState.Binding var isFocused: Bool
+    /// Whether the paperclip shows.
+    var allowsAttachments = true
+    /// Given each upload first; returns true if it took it (a post's own picture), else the
+    /// upload goes into the text.
+    var onAttach: ((Attachment) -> Bool)? = nil
 
     @Environment(AppModel.self) private var app
     @State private var isPreviewing = false
     @State private var isPickingEmoji = false
+    @State private var isAddingSpoiler = false
+    @State private var spoilerTitle = ""
+    @State private var spoilerText = ""
+
+    private var canAttach: Bool { allowsAttachments && app.activeAccount?.isGuest == false }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
-                Picker("Mode", selection: $isPreviewing) {
-                    Text("Write").tag(false)
-                    Text("Preview").tag(true)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                if !app.customEmojis.isEmpty, !isPreviewing {
+            HStack(spacing: 16) {
+                if !isPreviewing {
+                    if canAttach {
+                        AttachButton { attachment in
+                            if onAttach?(attachment) != true { insert(attachment.markdown, onOwnLine: true) }
+                        }
+                    }
                     Button {
-                        isPickingEmoji = true
+                        spoilerTitle = ""
+                        spoilerText = ""
+                        isAddingSpoiler = true
                     } label: {
-                        Image(systemName: "face.smiling")
+                        Image(systemName: "text.badge.xmark")
                             .font(.title3)
                     }
-                    .buttonStyle(.borderless)
-                    .accessibilityLabel("Insert a custom emoji")
+                    .accessibilityLabel("Insert a spoiler")
+                    if !app.customEmojis.isEmpty {
+                        Button {
+                            isPickingEmoji = true
+                        } label: {
+                            Image(systemName: "face.smiling")
+                                .font(.title3)
+                        }
+                        .accessibilityLabel("Insert a custom emoji")
+                    }
                 }
+                Spacer(minLength: 0)
+                Button {
+                    isPreviewing.toggle()
+                } label: {
+                    Image(systemName: isPreviewing ? "eye.fill" : "eye")
+                        .font(.title3)
+                        .symbolRenderingMode(.hierarchical)
+                }
+                .accessibilityLabel(isPreviewing ? "Back to writing" : "Preview")
             }
+            .buttonStyle(.borderless)
 
             if isPreviewing {
                 Group {
@@ -64,16 +94,37 @@ struct MarkdownEditor: View {
             if !previewing { isFocused = true }
         }
         .task { await app.loadCustomEmojis() }
+        // The typing point can't be placed inside a block, so the hidden text is asked for here.
+        .alert("Spoiler", isPresented: $isAddingSpoiler) {
+            TextField("Title (optional)", text: $spoilerTitle)
+            TextField("Hidden text", text: $spoilerText, axis: .vertical)
+            Button("Cancel", role: .cancel) {}
+            Button("Add") {
+                let title = spoilerTitle.trimmingCharacters(in: .whitespaces)
+                let hidden = spoilerText.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !hidden.isEmpty else { return }
+                insert("::: spoiler \(title.isEmpty ? String(localized: "Spoiler") : title)\n\(hidden)\n:::", onOwnLine: true)
+            }
+        } message: {
+            Text("Readers see the title and tap to show the rest.")
+        }
         .sheet(isPresented: $isPickingEmoji) {
             EmojiPicker(emojis: app.customEmojis) { insert($0.markdown) }
                 .presentationDetents([.medium, .large])
         }
     }
 
-    /// Adds the text at the end.
-    private func insert(_ snippet: String) {
-        let gap = text.isEmpty || text.hasSuffix(" ") || text.hasSuffix("\n") ? "" : " "
-        text += gap + snippet
+    /// Adds the text at the end; blocks such as pictures and spoilers on a line of their own.
+    private func insert(_ snippet: String, onOwnLine: Bool = false) {
+        let gap: String
+        if text.isEmpty || text.hasSuffix("\n") {
+            gap = ""
+        } else if onOwnLine {
+            gap = "\n\n"
+        } else {
+            gap = text.hasSuffix(" ") ? "" : " "
+        }
+        text += gap + snippet + (onOwnLine ? "\n" : "")
         isFocused = true
     }
 }

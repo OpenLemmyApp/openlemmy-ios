@@ -57,13 +57,29 @@ struct AppSettingsView: View {
     @AppStorage(AppPrefs.themeKey) private var theme = AppPrefs.Theme.system
     @AppStorage(AppSettingsKey.swipeActions) private var swipeActions = true
     @AppStorage(ExternalLinkPrefs.inAppBrowserKey) private var inAppBrowser = true
+    @AppStorage(AppAccent.key) private var accentHex = ""
+
+    private var accent: Binding<Color> {
+        Binding(
+            get: { AppAccent.uiColor(accentHex).map(Color.init(uiColor:)) ?? .white },
+            set: { accentHex = AppAccent.hex($0) }
+        )
+    }
 
     var body: some View {
         List {
-            Section("Appearance") {
+            Section {
                 Picker("Theme", selection: $theme) {
                     ForEach(AppPrefs.Theme.allCases) { Text($0.title).tag($0) }
                 }
+                ColorPicker("Accent colour", selection: accent, supportsOpacity: false)
+                if !accentHex.isEmpty {
+                    Button("Use the default colour") { accentHex = "" }
+                }
+            } header: {
+                Text("Appearance")
+            } footer: {
+                Text("Buttons, links and highlights use the accent colour. By default it is white, or black in light mode, like the tab bar.")
             }
 
             Section {

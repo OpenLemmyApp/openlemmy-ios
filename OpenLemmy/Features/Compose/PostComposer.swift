@@ -20,11 +20,8 @@ struct PostComposer: View {
     @State private var availableTags: [PostTag]?
     @State private var chosenTags: Set<Int>
 
-    @State private var photo: PhotosPickerItem?
     @State private var uploaded: UploadedImage?
-    @State private var uploadTask: Task<Void, Never>?
     @State private var didPost = false
-    @State private var isUploading = false
     @State private var isSending = false
     @State private var error: String?
     @State private var isConfirmingDiscard = false
@@ -86,7 +83,7 @@ struct PostComposer: View {
         return !title.isEmpty || !trimmedLink.isEmpty || !bodyText.isEmpty
     }
 
-    private var canSend: Bool { draft != nil && hasChanges && !isSending && !isUploading }
+    private var canSend: Bool { draft != nil && hasChanges && !isSending }
 
     private var titleCount: Int { title.trimmingCharacters(in: .whitespacesAndNewlines).count }
 
@@ -104,7 +101,10 @@ struct PostComposer: View {
                 titleSection
                 linkSection
                 Section {
-                    MarkdownEditor(text: $bodyText, placeholder: "Body (optional). Markdown works.", isFocused: $isBodyFocused)
+                    MarkdownEditor(text: $bodyText, placeholder: "Body (optional). Markdown works.",
+                                   isFocused: $isBodyFocused, onAttach: takeAsPostMedia)
+                } footer: {
+                    Text("Attachments are uploaded to your instance, without location or camera details. The first picture or video becomes the post's own, if it has no link.")
                 }
                 if let availableTags, !availableTags.isEmpty {
                     Section {
@@ -164,10 +164,6 @@ struct PostComposer: View {
                 actions: { Button("OK") { error = nil } },
                 message: { Text(error ?? "") }
             )
-            .onChange(of: photo) { _, item in
-                guard let item else { return }
-                uploadTask = Task { await upload(item) }
-            }
             .task(id: uploaded == nil ? parsedLink : nil) { [parsedLink] in await fetchPreview(of: parsedLink) }
             .task(id: community?.id) { await loadTags() }
             .task(id: draftFields) {
@@ -177,10 +173,10 @@ struct PostComposer: View {
                 saveDraft()
             }
         }
+        .plainSheet()
         // On the sheet's root, not the form: pushing the community picker must not count.
         .onAppear { restoreDraft() }
         .onDisappear {
-            uploadTask?.cancel()
             saveDraft()
             // A picture kept with a draft stays on the instance until the draft is posted or thrown away.
             if !didPost, !keepsDraft, let uploaded { Self.discard(uploaded, using: app.client) }
@@ -241,7 +237,6 @@ struct PostComposer: View {
     private func startOver() {
         if let uploaded { Self.discard(uploaded, using: app.client) }
         uploaded = nil
-        photo = nil
         title = ""
         link = ""
         bodyText = ""
@@ -346,7 +341,14 @@ struct PostComposer: View {
 
     private var linkSection: some View {
         Section {
-            if let uploaded {
+            if let uploaded, Self.isVideo(uploaded.url) {
+                Label("Video attached", systemImage: "video")
+                Button("Remove video", systemImage: "xmark.circle", role: .destructive) {
+                    Self.discard(uploaded, using: app.client)
+                    self.uploaded = nil
+                    if trimmedLink == uploaded.url.absoluteString { link = "" }
+                }
+            } else if let uploaded {
                 RemoteImage(url: uploaded.url) { phase in
                     if let image = phase.image {
                         image.resizable().scaledToFit()
@@ -366,7 +368,6 @@ struct PostComposer: View {
                     self.uploaded = nil
                     if trimmedLink == uploaded.url.absoluteString { link = "" }
                     altText = ""
-                    photo = nil
                 }
             } else {
                 TextField("Link (optional)", text: $link)
@@ -386,24 +387,10 @@ struct PostComposer: View {
                     }
                 }
 
-                // PhotosPicker builds its label off the main actor, so pass a plain copy.
-                let uploading = isUploading
-                PhotosPicker(selection: $photo, matching: .images, photoLibrary: .shared()) {
-                    HStack {
-                        Label(uploading ? "Uploading…" : "Add an image", systemImage: "photo")
-                        if uploading {
-                            Spacer()
-                            ProgressView()
-                        }
-                    }
-                }
-                .disabled(isUploading || !trimmedLink.isEmpty)
             }
         } footer: {
             if linkIsInvalid {
                 Text("Enter a web address starting with https://").foregroundStyle(.red)
-            } else if uploaded == nil {
-                Text("Images are uploaded to your instance. Location and camera details are removed first.")
             }
         }
     }
@@ -424,34 +411,16 @@ struct PostComposer: View {
         availableTags = tags
     }
 
-    @MainActor
-    private func upload(_ item: PhotosPickerItem) async {
-        guard let client = app.client else { return }
-        isUploading = true
-        defer { isUploading = false }
-        do {
-            guard let original = try await item.loadTransferable(type: Data.self) else {
-                throw ImagePreparation.Failure.unreadable
-            }
-            // Decoding and re-encoding a large photo is slow; keep it off the main thread.
-            let prepared = try await Task.detached(priority: .userInitiated) {
-                try ImagePreparation.prepare(original)
-            }.value
-            let image = try await client.uploadImage(prepared.data, filename: prepared.filename, mimeType: prepared.mimeType)
-            guard !Task.isCancelled else {
-                // The composer closed while the upload was running.
-                Self.discard(image, using: client)
-                return
-            }
-            uploaded = image
-            link = image.url.absoluteString
-        } catch is ImagePreparation.Failure {
-            error = String(localized: "This image could not be read. Try another one.")
-            photo = nil
-        } catch {
-            self.error = error.localizedDescription
-            photo = nil
-        }
+    /// The first upload with no link yet becomes the post's own picture or video.
+    private func takeAsPostMedia(_ attachment: Attachment) -> Bool {
+        guard editing == nil || uploaded == nil, uploaded == nil, trimmedLink.isEmpty else { return false }
+        uploaded = attachment.upload
+        link = attachment.upload.url.absoluteString
+        return true
+    }
+
+    private static func isVideo(_ url: URL) -> Bool {
+        ["mp4", "mov", "webm", "m4v"].contains(url.pathExtension.lowercased())
     }
 
     /// Deletes an upload that will not be posted. Best effort: if it fails, the image stays

@@ -10,9 +10,11 @@ struct TorConnectingView: View {
     var body: some View {
         VStack(spacing: 20) {
             Spacer()
-            Image(systemName: "network.badge.shield.half.filled")
-                .font(.system(size: 60))
-                .foregroundStyle(.tint)
+            Image("TorOnion")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 64, height: 64)
+                .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
             Text("Connecting through Tor")
                 .font(.title2.bold())
@@ -172,5 +174,14 @@ struct TorSettingsView: View {
 struct TorExplanation: View {
     var body: some View {
         Text("Everything the app loads goes through Tor, so instances and image hosts don't see your IP address. If Tor isn't connected, nothing is sent. Slower than a direct connection, and some instances block Tor. Signing in with another service and links you open in the browser don't use Tor.")
+    }
+}
+
+/// Tor's mark in lists: an onion drawn for OpenLemmy, plain and faded rather than tinted.
+struct TorOnionIcon: View {
+    var body: some View {
+        Image("TorOnion")
+            .foregroundStyle(.secondary)
+            .accessibilityHidden(true)
     }
 }

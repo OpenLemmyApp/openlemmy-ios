@@ -56,7 +56,7 @@ struct HistoryView: View {
                 HistoryPosts(emptyTitle: "Nothing read yet", emptyImage: "envelope.open") { try await $0.readPosts(cursor: $1) }.id("read")
             }
         }
-        .navigationTitle("History")
+        .navigationTitle("Activity")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -101,6 +101,7 @@ private struct HistoryComments: View {
                 Text(error).foregroundStyle(.secondary)
             } else if comments.comments.isEmpty, comments.hasLoaded {
                 ContentUnavailableView("Nothing here yet", systemImage: "clock")
+                    .listRowSeparator(.hidden)
             }
         }
         .listStyle(.plain)

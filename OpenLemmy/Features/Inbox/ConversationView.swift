@@ -8,6 +8,7 @@ struct ConversationView: View {
     let person: Person
 
     @Environment(AppModel.self) private var app
+    @AppStorage(AppAccent.key) private var accentHex = ""
     @Environment(\.openRoute) private var openRoute
     /// The inbox list this chat was opened from, if any, so it can show what changed here.
     @Environment(InboxModel.self) private var inbox: InboxModel?
@@ -83,6 +84,9 @@ struct ConversationView: View {
         // Like Messages: the field sits at the bottom, without the tab bar under it.
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                header
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button("View profile", systemImage: "person.crop.circle") { openRoute(.person(person)) }
@@ -105,6 +109,38 @@ struct ConversationView: View {
         }
     }
 
+    // MARK: Header
+
+    /// Their picture, tucked in at the start of a capsule with their name and, fainter,
+    /// their instance. Tapping it opens their profile.
+    private var header: some View {
+        Button { openRoute(.person(person)) } label: {
+            HStack(spacing: -12) {
+                AvatarView(url: person.avatarURL, name: person.name, size: 36)
+                    .overlay(Circle().strokeBorder(Color.plainBackground, lineWidth: 2))
+                    .zIndex(1)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(person.displayName ?? person.name)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                    if let host = person.actorID?.host() {
+                        Text(verbatim: host)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+                .padding(.leading, 18)
+                .padding(.trailing, 14)
+                .padding(.vertical, 4)
+                .background(Color(.secondarySystemBackground), in: Capsule())
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Opens the profile")
+    }
+
     // MARK: Bubbles
 
     private func bubble(_ message: PrivateMessage) -> some View {
@@ -115,11 +151,11 @@ struct ConversationView: View {
                 Group {
                     if message.isDeleted {
                         Text("Message deleted").italic()
-                            .foregroundStyle(isMine ? Color.white.opacity(0.8) : .secondary)
+                            .foregroundStyle(isMine ? AppAccent.onAccent(accentHex).opacity(0.8) : .secondary)
                     } else {
                         MarkdownView(message.content, fillsWidth: false)
-                            .foregroundStyle(isMine ? Color.white : .primary)
-                            .tint(isMine ? Color.white : Color.accentColor)
+                            .foregroundStyle(isMine ? AppAccent.onAccent(accentHex) : .primary)
+                            .tint(isMine ? AppAccent.onAccent(accentHex) : Color.accentColor)
                             .textSelection(.enabled)
                     }
                 }
@@ -201,12 +237,21 @@ struct ConversationView: View {
                     .padding(.horizontal, 16)
                 }
                 HStack(alignment: .bottom, spacing: 8) {
+                    if editing == nil {
+                        AttachButton { attachment in
+                            let gap = draft.isEmpty || draft.hasSuffix("\n") ? "" : "\n"
+                            draft += gap + attachment.markdown
+                            isComposerFocused = true
+                        }
+                        .padding(8)
+                        .glassBackground(in: Circle())
+                    }
                     TextField("Message", text: $draft, axis: .vertical)
                         .lineLimit(1...6)
                         .focused($isComposerFocused)
                         .padding(.horizontal, 14)
-                        .padding(.vertical, 9)
-                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .padding(.vertical, 10)
+                        .glassBackground(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                     Button(action: send) {
                         Group {
                             if isSending {
@@ -230,7 +275,6 @@ struct ConversationView: View {
             }
         }
         .padding(.vertical, 8)
-        .background(.bar)
     }
 
     // MARK: Actions

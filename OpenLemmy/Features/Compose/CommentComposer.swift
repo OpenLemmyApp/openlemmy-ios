@@ -137,6 +137,7 @@ struct CommentComposer: View {
             }
             .onDisappear { saveDraft() }
         }
+        .plainSheet()
     }
 
     // MARK: Drafts

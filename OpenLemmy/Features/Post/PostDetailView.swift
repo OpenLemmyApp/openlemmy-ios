@@ -640,6 +640,7 @@ private struct CommentsPresenter: ViewModifier {
             .environment(\.openComments) { post = $0 }
             .sheet(item: $post) { post in
                 StandaloneComments(post: post)
+                    .appAccent()
             }
     }
 }
@@ -695,7 +696,7 @@ private struct CommentsSheet: View {
         .imageViewer()
         .commentsSheet()
         // Plain black (or white) behind the comments: glass under text tires the eyes.
-        .presentationBackground(Color.plainBackground)
+        .plainSheet()
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .presentationContentInteraction(.scrolls)
@@ -1112,8 +1113,3 @@ extension CommentSort {
     }
 }
 
-extension Color {
-    /// Pure black in dark mode and white in light mode, even in a sheet, where the system
-    /// background turns grey.
-    static let plainBackground = Color(UIColor { $0.userInterfaceStyle == .dark ? .black : .white })
-}

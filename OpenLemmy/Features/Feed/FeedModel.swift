@@ -46,6 +46,15 @@ final class FeedModel {
         self.loader = loader
     }
 
+    /// A list that already has its first posts, such as search results, and goes on from
+    /// `cursor` with `loader`.
+    convenience init(seed: [Post], cursor: String?, loader: @escaping Loader) {
+        self.init(loader: loader)
+        posts = seed
+        self.cursor = cursor
+        reachedEnd = cursor == nil
+    }
+
     /// The setting that leaves read posts out of feeds.
     static let hideReadKey = "feed.hideRead"
 

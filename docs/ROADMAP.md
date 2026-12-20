@@ -140,6 +140,32 @@ The post buttons sit in three grey pills of one height: votes, comments, and sav
 the list, without opening the post. The comments sheet is plain black (white in light mode),
 not glass; only the "Add a comment" bar stays glass. The tab bar marks the chosen tab in white.
 
+## Writing, attachments, colours
+
+Every text box (posts, comments, messages, bio) has one tool row: a paperclip for pictures and
+videos (from Photos or Files), a spoiler button, emoji, and an eye at the side that switches
+to the preview. Pictures lose location and camera details before upload; videos are copied
+to MP4 without their metadata (not re-encoded). Lemmy's picture server (pict-rs) takes no
+audio, and video only when the instance allows it. In a new post the first attachment becomes
+the post's own picture or video if there is no link. An attachment taken out of the text again
+stays on the instance; My uploads lists it for deleting.
+
+Lemmy has no spoiler flag for posts (only NSFW and tags). Spoilers are a text block,
+`::: spoiler Title` … `:::`, which the app shows closed until tapped, so there is no blur
+setting for them.
+
+The accent colour is chosen under App → Appearance; by default it follows the tab bar (white,
+black in light mode). Switches stay green when the accent is too light for them, and text on
+your own chat bubbles turns black on a light accent. The profile editor can make a banner or
+profile picture from a single colour (uploaded as a plain PNG).
+
+Tor's mark in the app is a single-colour, faded drawing of the Tor Browser logo, drawn for
+OpenLemmy rather than copied from Tor's files. Before the store release, check the Tor
+Project's trademark FAQ for using the mark in a third-party app.
+
+Settings, Saved, Activity (was History) and the composers use a plain black/white background
+instead of glass. Opening a post from search results lets you swipe on to the next results.
+
 ### Later: previews for video sites
 
 YouTube and other video links still show as a plain link card. The plan is to list the most

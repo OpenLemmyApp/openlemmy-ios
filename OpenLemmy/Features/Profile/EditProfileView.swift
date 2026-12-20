@@ -18,6 +18,7 @@ struct EditProfileView: View {
     @State private var isSaving = false
     @State private var error: String?
     @State private var imagesChanged = false
+    @State private var colourFor: ProfileImageKind?
     @FocusState private var bioFocused: Bool
 
     private var hasTextChanges: Bool {
@@ -55,7 +56,7 @@ struct EditProfileView: View {
                 }
 
                 Section {
-                    MarkdownEditor(text: $bio, placeholder: "Tell people about yourself", minHeight: 120, isFocused: $bioFocused)
+                    MarkdownEditor(text: $bio, placeholder: "Tell people about yourself", minHeight: 120, isFocused: $bioFocused, allowsAttachments: false)
                 } header: {
                     Text("Bio")
                 } footer: {
@@ -88,7 +89,13 @@ struct EditProfileView: View {
             .task { await load() }
             .onChange(of: avatarItem) { _, item in if let item { Task { await setImage(.avatar, item) } } }
             .onChange(of: bannerItem) { _, item in if let item { Task { await setImage(.banner, item) } } }
+            .sheet(item: $colourFor) { kind in
+                ColourImageSheet(kind: kind) { data in
+                    Task { await upload(kind, data: data, filename: "colour.png", mimeType: "image/png") }
+                }
+            }
         }
+        .plainSheet()
     }
 
     @ViewBuilder
@@ -116,6 +123,7 @@ struct EditProfileView: View {
                     PhotosPicker(selection: item, matching: .images) {
                         Label("Choose photo", systemImage: "photo.on.rectangle")
                     }
+                    Button("Use a colour", systemImage: "paintpalette") { colourFor = kind }
                     if current != nil {
                         Button("Remove", systemImage: "trash", role: .destructive) {
                             Task { await removeImage(kind) }
@@ -151,11 +159,7 @@ struct EditProfileView: View {
     }
 
     private func setImage(_ kind: ProfileImageKind, _ item: PhotosPickerItem) async {
-        guard let client = app.client else { return }
-        busy = kind
-        error = nil
         defer {
-            busy = nil
             avatarItem = nil
             bannerItem = nil
         }
@@ -168,11 +172,23 @@ struct EditProfileView: View {
             let prepared = try await Task.detached(priority: .userInitiated) {
                 try ImagePreparation.prepare(data, maxPixelSize: size)
             }.value
-            try await client.setProfileImage(kind, data: prepared.data, filename: prepared.filename, mimeType: prepared.mimeType)
+            await upload(kind, data: prepared.data, filename: prepared.filename, mimeType: prepared.mimeType)
+        } catch {
+            self.error = String(localized: "This image could not be read. Try another one.")
+        }
+    }
+
+    private func upload(_ kind: ProfileImageKind, data: Data, filename: String, mimeType: String) async {
+        guard let client = app.client else { return }
+        busy = kind
+        error = nil
+        defer { busy = nil }
+        do {
+            try await client.setProfileImage(kind, data: data, filename: filename, mimeType: mimeType)
             imagesChanged = true
             await reloadProfile()
-        } catch is ImagePreparation.Failure {
-            error = String(localized: "This image could not be read. Try another one.")
+            // The tab bar, side menu and account list show the new picture at once.
+            await app.refreshSession()
         } catch {
             self.error = error.localizedDescription
         }
@@ -187,6 +203,7 @@ struct EditProfileView: View {
             try await client.removeProfileImage(kind)
             imagesChanged = true
             await reloadProfile()
+            await app.refreshSession()
         } catch {
             self.error = error.localizedDescription
         }
@@ -211,5 +228,70 @@ struct EditProfileView: View {
     private func close() {
         if imagesChanged { onSaved() }
         dismiss()
+    }
+}
+
+extension ProfileImageKind: @retroactive Identifiable {
+    public var id: Self { self }
+}
+
+/// Picks a colour and turns it into a plain picture to use as a banner or profile picture.
+private struct ColourImageSheet: View {
+    let kind: ProfileImageKind
+    let onUse: (Data) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var colour = Color(red: 0.36, green: 0.42, blue: 0.75)
+
+    private var pixelSize: CGSize {
+        kind == .avatar ? CGSize(width: 512, height: 512) : CGSize(width: 1500, height: 500)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Group {
+                        if kind == .avatar {
+                            Circle().fill(colour).frame(width: 120, height: 120)
+                        } else {
+                            RoundedRectangle(cornerRadius: 12).fill(colour).aspectRatio(3, contentMode: .fit)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
+                }
+                Section {
+                    ColorPicker("Colour", selection: $colour, supportsOpacity: false)
+                } footer: {
+                    Text("The colour is uploaded to your instance as a plain picture.")
+                }
+            }
+            .navigationTitle(kind == .avatar ? "Profile picture" : "Banner")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Use") {
+                        if let data = render() { onUse(data) }
+                        dismiss()
+                    }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .plainSheet()
+    }
+
+    private func render() -> Data? {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let fill = UIColor(colour)
+        return UIGraphicsImageRenderer(size: pixelSize, format: format).pngData { context in
+            fill.setFill()
+            context.fill(CGRect(origin: .zero, size: pixelSize))
+        }
     }
 }

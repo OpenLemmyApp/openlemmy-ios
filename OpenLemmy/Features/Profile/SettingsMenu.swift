@@ -24,7 +24,7 @@ struct SettingsMenu: View {
                         NavigationLink {
                             HistoryView()
                         } label: {
-                            Label("History", systemImage: "clock.arrow.circlepath")
+                            Label("Activity", systemImage: "clock.arrow.circlepath")
                         }
                         NavigationLink {
                             DeletedContentView()
@@ -78,7 +78,7 @@ struct SettingsMenu: View {
                         LabeledContent {
                             Text(app.tor.isEnabled ? "On" : "Off")
                         } label: {
-                            Label("Tor", systemImage: "network.badge.shield.half.filled")
+                            Label { Text("Tor") } icon: { TorOnionIcon() }
                         }
                     }
                     NavigationLink {
@@ -105,6 +105,7 @@ struct SettingsMenu: View {
             .homeRouteDestinations()
         }
         .routes(into: $path)
+        .plainSheet()
     }
 }
 
@@ -139,6 +140,7 @@ struct SavedView: View {
                         HStack { Spacer(); ProgressView(); Spacer() }
                     } else if comments.comments.isEmpty, comments.hasLoaded {
                         ContentUnavailableView("No saved comments", systemImage: "bookmark")
+                            .listRowSeparator(.hidden)
                     } else if let error = comments.error {
                         Text(error).foregroundStyle(.secondary)
                     }

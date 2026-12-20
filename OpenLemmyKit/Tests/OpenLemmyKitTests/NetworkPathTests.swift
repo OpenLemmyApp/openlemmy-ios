@@ -35,7 +35,8 @@ struct NetworkPathTests {
             }
             // The player would fetch a web address itself; it only gets files VideoStore downloaded.
             #expect(!code.contains("AVPlayer(url:"), "\(path): give the player a downloaded file")
-            if !path.hasSuffix("Components/InlineVideoView.swift") {
+            // Attachments reads a picked video file, and checks it is one, to strip its details.
+            if !path.hasSuffix("Components/InlineVideoView.swift"), !path.hasSuffix("Components/Attachments.swift") {
                 #expect(!code.contains("AVURLAsset(url:"), "\(path): videos play through InlineVideoView")
             }
             // Leaving the app skips Tor; the only places allowed to are the ones that ask first.

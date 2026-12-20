@@ -81,14 +81,14 @@ struct MainTabView: View {
         ZStack(alignment: .leading) {
             TabView(selection: $home.selectedTab) {
                 Tab("Home", systemImage: "house", value: HomeModel.AppTab.home) {
-                    HomeView().tint(Color("AccentColor"))
+                    HomeView().appAccent()
                 }
                 Tab("Inbox", systemImage: "tray", value: HomeModel.AppTab.inbox) {
-                    InboxView().tint(Color("AccentColor"))
+                    InboxView().appAccent()
                 }
                 .badge(app.unread.total)
                 Tab(value: HomeModel.AppTab.you) {
-                    YouView().tint(Color("AccentColor"))
+                    YouView().appAccent()
                 } label: {
                     Label {
                         Text("You")

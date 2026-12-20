@@ -76,7 +76,7 @@ struct WelcomeView: View {
                 // Before any instance is contacted: the instance list is a request too.
                 HStack {
                     Toggle(isOn: Binding(get: { app.tor.isEnabled }, set: { app.tor.setEnabled($0) })) {
-                        Label("Connect over Tor", systemImage: "network.badge.shield.half.filled")
+                        Label { Text("Connect over Tor") } icon: { TorOnionIcon() }
                     }
                     Button {
                         showsTorInfo = true

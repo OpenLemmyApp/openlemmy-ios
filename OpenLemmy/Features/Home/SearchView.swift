@@ -9,6 +9,7 @@ struct SearchView: View {
 
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openRoute) private var openRoute
     @State private var query = ""
     @State private var kind: SearchKind = .all
     @FocusState private var fieldFocused: Bool
@@ -96,13 +97,18 @@ struct SearchView: View {
             }
         }
         if key.kind == .media, !results.posts.isEmpty {
-            MediaGrid(posts: results.posts)
+            MediaGrid(posts: results.posts) { openRoute(route(to: $0)) }
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
         } else if !results.posts.isEmpty {
             section(key.kind == .links ? "Links" : "Posts", show: false, kind: .posts) {
                 ForEach(results.posts) { post in
-                    NavigationLink(value: HomeRoute.post(post)) { SearchPostRow(post: post) }
+                    Button { openRoute(route(to: post)) } label: {
+                        SearchPostRow(post: post)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }
@@ -129,6 +135,19 @@ struct SearchView: View {
         } else if let error {
             Text(error).font(.footnote).foregroundStyle(.secondary)
         }
+    }
+
+    /// Opens a post from the results on a page that moves on through the other results,
+    /// fetching more as it nears the end. In "All" the paging mixes kinds, so a post opens
+    /// on its own.
+    private func route(to post: Post) -> HomeRoute {
+        guard key.kind != .all, searched == key else { return .post(post) }
+        let term = key.term, kind = key.kind, communityID = community?.id
+        let feed = FeedModel(seed: results.posts, cursor: results.nextCursor) { client, cursor in
+            let page = try await client.search(SearchQuery(term: term, kind: kind, communityID: communityID, cursor: cursor))
+            return Page(items: page.posts, nextCursor: page.nextCursor)
+        }
+        return .feedPost(post, FeedRef(feed))
     }
 
     /// A titled group of results. In "All", a long group offers its own tab.
@@ -361,16 +380,16 @@ struct SearchPersonRow: View {
 /// Picture and video posts from a search, as a grid of squares. A tap opens the post.
 private struct MediaGrid: View {
     let posts: [Post]
+    let onOpen: (Post) -> Void
 
     @Environment(AppModel.self) private var app
-    @Environment(\.openRoute) private var openRoute
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 3)
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: 2) {
             ForEach(posts) { post in
                 // A button, not a link: in a list a link draws a chevron beside every square.
-                Button { openRoute(.post(post)) } label: {
+                Button { onOpen(post) } label: {
                     tile(post)
                 }
                 .buttonStyle(.plain)
