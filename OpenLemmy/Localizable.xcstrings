@@ -14136,16 +14136,6 @@
         }
       }
     },
-    "Amber screen": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kehribar ekran"
-          }
-        }
-      }
-    },
     "Colours": {
       "localizations": {
         "tr": {
@@ -14232,6 +14222,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trans bayrağı"
+          }
+        }
+      }
+    },
+    "Amber": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kehribar"
           }
         }
       }

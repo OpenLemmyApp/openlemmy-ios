@@ -353,41 +353,13 @@ def progress_pride():
 def trans_flag():
     return canvas(stripes(["#5BCEFA", "#F5A9B8", "#FFFFFF", "#F5A9B8", "#5BCEFA"])), False
 
-def offset_polyline(points, d):
-    """The polyline moved sideways by d, with mitred corners."""
-    import math
-    lines = []
-    for (x1, y1), (x2, y2) in zip(points, points[1:]):
-        dx, dy = x2 - x1, y2 - y1
-        n = math.hypot(dx, dy)
-        nx, ny = -dy / n * d, dx / n * d
-        lines.append(((x1 + nx, y1 + ny), (x2 + nx, y2 + ny)))
-    out = [lines[0][0]]
-    for (a1, a2), (b1, b2) in zip(lines, lines[1:]):
-        # Where the two moved segments' lines meet.
-        d1 = (a2[0] - a1[0], a2[1] - a1[1]); d2 = (b2[0] - b1[0], b2[1] - b1[1])
-        den = d1[0] * d2[1] - d1[1] * d2[0]
-        t = ((b1[0] - a1[0]) * d2[1] - (b1[1] - a1[1]) * d2[0]) / den
-        out.append((a1[0] + d1[0] * t, a1[1] + d1[1] * t))
-    out.append(lines[-1][1])
-    return out
-
-def rainbow_ribbon():
-    """A six-colour ribbon folded into a Z behind the lemming; the slanted part, seen
-    from behind, is a little darker."""
-    z = [(-80, 230), (860, 230), (164, 800), (1104, 800)]
-    w = 34
+def rainbow_bands():
+    """Two six-colour bands running straight across, above and below the lemming."""
+    w = 24
     body = []
-    for i, colour in enumerate(RAINBOW):
-        line = offset_polyline(z, (i - 2.5) * w)
-        pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in line)
-        body.append(f'  <polyline points="{pts}" fill="none" stroke="{colour}" stroke-width="{w + 0.6}" '
-                    'stroke-linejoin="miter" stroke-miterlimit="10"/>')
-    # Shade the slanted part.
-    a = offset_polyline(z, -3 * w)
-    b = offset_polyline(z, 3 * w)
-    shade = f"{a[1][0]:.1f},{a[1][1]:.1f} {a[2][0]:.1f},{a[2][1]:.1f} {b[2][0]:.1f},{b[2][1]:.1f} {b[1][0]:.1f},{b[1][1]:.1f}"
-    body.append(f'  <polygon points="{shade}" fill="#000000" opacity="0.22"/>')
+    for top in (118, 768):
+        for i, colour in enumerate(RAINBOW):
+            body.append(f'  <rect x="-10" y="{top + i * w}" width="1044" height="{w + 0.5}" fill="{colour}"/>')
     return canvas("\n".join(body)), True
 
 
@@ -405,7 +377,7 @@ VARIANTS = {
     "Wink": lambda: version2(wink=True),
     "Hurt": lambda: version2(hurt="wrap"),
     "Sleepy": lambda: version2(sleepy=True),
-    "Rainbow": lambda: version2(srgb(0.12, 0.12, 0.15), flag=rainbow_ribbon()),
+    "Rainbow": lambda: version2(srgb(0.12, 0.12, 0.15), flag=rainbow_bands()),
     "ProgressPride": lambda: version2(srgb(0.0, 0.0, 0.0), flag=progress_pride()),
     "Trans": lambda: version2(srgb(0.36, 0.81, 0.98), flag=trans_flag()),
     "Terminal": lambda: screen("#45FF8A", srgb(0.02, 0.10, 0.05)),

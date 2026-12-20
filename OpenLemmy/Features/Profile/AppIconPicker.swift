@@ -32,7 +32,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .sleepy: "Sleepy"
         case .hurt: "Bumped"
         case .terminal: "Terminal"
-        case .amber: "Amber screen"
+        case .amber: "Amber"
         }
     }
 
