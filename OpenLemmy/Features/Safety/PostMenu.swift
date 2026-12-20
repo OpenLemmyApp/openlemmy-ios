@@ -8,6 +8,8 @@ struct PostMenu: View {
     var onSave: (() -> Void)?
     /// Edit and delete, on your own posts.
     var offersOwnerActions = true
+    /// In a top bar the dots match the bright back button beside them.
+    var inTopBar = false
 
     @Environment(AppModel.self) private var app
     @Environment(HomeModel.self) private var home
@@ -105,7 +107,7 @@ struct PostMenu: View {
                 } else {
                     Image(systemName: "ellipsis")
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(inTopBar ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
                 }
             }
             .frame(width: 36, height: 30)
@@ -113,7 +115,7 @@ struct PostMenu: View {
         }
         .disabled(isDeleting)
         .buttonStyle(.borderless)
-        .tint(.secondary)
+        .tint(inTopBar ? .primary : .secondary)
         .accessibilityLabel("More actions")
         // Asked from the button, so on iOS 26 the question opens beside it.
         .confirmationDialog("Delete this post?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {

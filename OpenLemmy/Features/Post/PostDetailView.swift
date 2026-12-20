@@ -314,8 +314,11 @@ struct PostDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let current {
+                ToolbarItem(placement: .principal) {
+                    CommunityTitle(community: current.community)
+                }
                 ToolbarItem(placement: .topBarTrailing) {
-                    PostMenu(post: current)
+                    PostMenu(post: current, inTopBar: true)
                 }
             }
         }
@@ -366,7 +369,7 @@ private struct PostPage: View {
         let post = model.post
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 10) {
-                PostHeader(post: post, offersOwnerActions: false, showsMenu: false)
+                PostByline(post: post)
                 Text(post.title)
                     .font(.title3.weight(.semibold))
                     .lineLimit(8)
@@ -477,7 +480,7 @@ private struct PostTextView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                PostHeader(post: post, offersOwnerActions: false, showsMenu: false)
+                PostByline(post: post)
                 Text(post.title)
                     .font(.title3.weight(.semibold))
                     .fixedSize(horizontal: false, vertical: true)
@@ -492,6 +495,74 @@ private struct PostTextView: View {
         .toolbarVisibility(.hidden, for: .tabBar)
         .navigationTitle("c/\(post.community.name)")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                CommunityTitle(community: post.community)
+            }
+        }
+    }
+}
+
+/// The top bar's title on a post: the community, its server small beneath. Opens the community.
+private struct CommunityTitle: View {
+    @Environment(\.openRoute) private var openRoute
+    let community: Community
+
+    var body: some View {
+        Button { openRoute(.community(community)) } label: {
+            VStack(spacing: 0) {
+                Text("c/\(community.name)")
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                if let host = community.host {
+                    Text(host)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .lineLimit(1)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityHint("Opens the community")
+    }
+}
+
+/// Who posted and when, over the title: the community is already in the top bar,
+/// and the person's server shows on their profile.
+private struct PostByline: View {
+    @Environment(\.openRoute) private var openRoute
+    let post: Post
+
+    var body: some View {
+        Button { openRoute(.person(post.creator)) } label: {
+            HStack(spacing: 8) {
+                AvatarView(url: post.creator.avatarURL, name: post.creator.name, size: 24)
+                    .accessibilityHidden(true)
+                Text(verbatim: "u/\(post.creator.name)")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                if post.creator.isModerator {
+                    Image(systemName: "shield.fill").foregroundStyle(.green).font(.caption)
+                }
+                if post.creator.isAdmin {
+                    Image(systemName: "checkmark.seal.fill").foregroundStyle(.red).font(.caption)
+                }
+                if post.creator.isBot {
+                    Image(systemName: "cpu").font(.caption).foregroundStyle(.secondary)
+                }
+                NoteMark(person: post.creator)
+                Text(verbatim: "· \(post.published.shortAge)")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Opens the profile")
     }
 }
 
