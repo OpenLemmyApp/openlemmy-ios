@@ -101,18 +101,20 @@ struct HomeView: View {
                 home.path.append(.search)
             } label: {
                 HStack(spacing: 8) {
-                    // The lemming in place of the magnifying glass, as a brand mark.
-                    Image("LemmingMark")
+                    // The lemming on its blue in place of the magnifying glass, sitting in
+                    // the bar's rounded end: 4 points from its edge all round.
+                    Image("LemmingBadge")
                         .resizable()
-                        .scaledToFit()
-                        .frame(width: 30)
+                        .interpolation(.high)
+                        .frame(width: Self.buttonSize - 8, height: Self.buttonSize - 8)
                         .accessibilityHidden(true)
                     Text("Search Lemmy")
                     Spacer(minLength: 0)
                 }
                 .font(.body)
                 .foregroundStyle(.secondary)
-                .padding(.horizontal, 14)
+                .padding(.leading, 4)
+                .padding(.trailing, 14)
                 .frame(height: Self.buttonSize)
                 .background(Color(.secondarySystemBackground), in: Capsule())
                 .overlay(Capsule().strokeBorder(Color(.separator), lineWidth: 1))

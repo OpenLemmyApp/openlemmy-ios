@@ -14245,6 +14245,16 @@
           }
         }
       }
+    },
+    "Off means %@ sends no NSFW posts to this account at all. You can change it later in Settings → Content.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapalıyken %@ bu hesaba hiç NSFW gönderi göndermez. Sonradan Ayarlar → İçerik'ten değiştirebilirsin."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

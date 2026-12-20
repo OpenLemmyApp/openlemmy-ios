@@ -11,11 +11,16 @@ public struct SignUpForm: Sendable {
     public var captchaAnswer: String?
     /// Lemmy 1.0 instances can be open to invited people only.
     public var inviteCode: String?
+    /// The account's `show_nsfw` from the start. It can be changed later in the account's
+    /// content settings too.
+    public var showNSFW: Bool
 
     public init(
         username: String, password: String, email: String? = nil, answer: String? = nil,
-        captchaID: String? = nil, captchaAnswer: String? = nil, inviteCode: String? = nil
+        captchaID: String? = nil, captchaAnswer: String? = nil, inviteCode: String? = nil,
+        showNSFW: Bool = false
     ) {
+        self.showNSFW = showNSFW
         self.username = username
         self.password = password
         self.email = email

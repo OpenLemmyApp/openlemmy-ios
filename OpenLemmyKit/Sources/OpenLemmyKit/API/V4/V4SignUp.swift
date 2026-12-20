@@ -13,6 +13,8 @@ extension V4 {
         let answer: String?
         let captcha_uuid: String?
         let captcha_answer: String?
+        /// Sent only when on: off is the default everywhere.
+        let show_nsfw: Bool?
         let token: String?
         let stay_logged_in: Bool
     }
@@ -38,6 +40,7 @@ extension LemmyV4Client {
             username: form.username, password: form.password, password_verify: form.password,
             email: form.email.nilIfBlank, answer: form.answer.nilIfBlank,
             captcha_uuid: form.captchaID, captcha_answer: form.captchaAnswer,
+            show_nsfw: form.showNSFW ? true : nil,
             token: form.inviteCode.nilIfBlank, stay_logged_in: true)
         let response: V4.LoginResponse = try await http.send(.post, "account/auth/register", body: body)
         return LoginResult(

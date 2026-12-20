@@ -94,6 +94,10 @@ struct LoginView: View {
                     }
                 }
                 .disabled(!canSubmit)
+            }
+            // Its own section: in one with the centred Sign in, the line between them
+            // started under the centred text.
+            Section {
                 Button("Forgot password?") { reset = ResetRequest(host: host, username: username) }
                     .disabled(working)
             }
