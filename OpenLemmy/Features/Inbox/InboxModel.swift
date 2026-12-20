@@ -6,7 +6,7 @@ import OpenLemmyKit
 @MainActor
 @Observable
 final class InboxModel {
-    var filter: InboxFilter = .all
+    var filter: InboxFilter = .notifications
     var unreadOnly = false
 
     private(set) var items: [InboxItem] = []

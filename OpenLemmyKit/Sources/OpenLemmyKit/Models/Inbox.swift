@@ -34,6 +34,8 @@ public struct PrivateMessage: Identifiable, Hashable, Sendable {
 /// Which part of the inbox to show.
 public enum InboxFilter: String, CaseIterable, Hashable, Sendable {
     case all, replies, mentions, messages
+    /// Everything except private messages, which have a tab of their own.
+    case notifications
 }
 
 /// Why an item is in the inbox.
@@ -126,6 +128,9 @@ public struct UnreadCounts: Hashable, Sendable {
     }
 
     public static let zero = UnreadCounts(total: 0)
+
+    /// Unread items that are not private messages.
+    public var notifications: Int { max(0, total - (messages ?? 0)) }
 }
 
 /// Chats built from a list of messages: one per person, newest first.

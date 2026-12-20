@@ -56,7 +56,7 @@ enum HomeRoute: Hashable {
 @Observable
 final class HomeModel {
     enum AppTab: Hashable {
-        case home, inbox, you
+        case home, messages, inbox, you
     }
 
     var selectedTab: AppTab = .home

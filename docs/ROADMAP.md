@@ -176,6 +176,37 @@ shared services on Lemmy (YouTube, PeerTube, Vimeo, Streamable, Twitch clips…)
 preview for each — while keeping in mind that loading their players shares your address with
 them, so it should ask first or follow the "pictures from other sites" switch.
 
+## Messages tab
+
+Private messages have their own tab (paper plane, next to Home). The old Inbox is now
+Notifications (bell): replies, mentions and moderator notes only. Each tab has its own badge.
+
+- **What Lemmy itself supports:** one-to-one messages only; edit, delete, report and block.
+  Pictures and videos are uploaded to the sender's instance and sent as links. There are no
+  group chats, voice messages, typing indicators, reactions or message search on the server,
+  and read state is not reliably passed between instances. Messages are not end-to-end
+  encrypted: both instances' admins can read them.
+- **Done on this phone only, never synced:** pin, star, mute, archive, folders, hiding behind
+  a secret word, Face ID lock for the whole tab and for single chats. Other apps and the
+  website still show everything; the settings say so.
+- **Badge:** counted from the downloaded chats; hidden, muted and archived chats are left
+  out, so the badge never gives a hidden chat away. The server's count only decides when to
+  fetch new messages.
+- **Local copy (`ChatArchive`):** one file per account in Application Support/Chats, named by
+  a hash of the account, AES-GCM encrypted with a key kept in the keychain
+  (this device only), excluded from backups, complete file protection. Deleting the copy keeps
+  pins and folders. "Keep messages on this phone" off keeps them in memory only.
+- **Secret word:** stored as a PBKDF2-SHA256 hash (200,000 rounds, random salt) in the
+  keychain; typing it into search and tapping Search shows the hidden chats until the app
+  goes to the background. Removing the word (after Face ID) unhides everything.
+- **Search:** names and message text, over the downloaded copy. The whole history is read on
+  first open (up to 100 pages), then only the newest page.
+- **Notifications "mark all read"** marks the shown notifications one by one, because the
+  server's call would also mark private messages read.
+- **To test with real accounts later:** full download on an account with many messages, the
+  badge after a new message arrives, Face ID lock on a real phone, v4 unread counts, and
+  that opening a chat updates the badge.
+
 ## Settings layout and privacy switches
 
 ✅ 2026-12-21. Settings has one page per subject instead of "Content and account", "Account

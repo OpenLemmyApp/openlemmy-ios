@@ -836,6 +836,16 @@
         }
       }
     },
+    "About Lemmy messages": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lemmy mesajları hakkında"
+          }
+        }
+      }
+    },
     "About OpenLemmy": {
       "localizations": {
         "tr": {
@@ -862,6 +872,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tor hakkında"
+          }
+        }
+      }
+    },
+    "Accent colour": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vurgu rengi"
           }
         }
       }
@@ -932,6 +952,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bugün etkin"
+          }
+        }
+      }
+    },
+    "Activity": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hareketler"
           }
         }
       }
@@ -1580,12 +1610,42 @@
         }
       }
     },
+    "Archive": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arşivle"
+          }
+        }
+      }
+    },
+    "Archived": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arşiv"
+          }
+        }
+      }
+    },
     "Are you human?": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "İnsan mısın?"
+          }
+        }
+      }
+    },
+    "Asks for %@ before the Messages tab shows anything, each time the app comes back. Single chats can be locked from their menu (touch and hold a chat). This only locks this app on this phone: the same messages can be read on the website or in another app signed in to your account.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulamaya her dönüşünde, Mesajlar sekmesi bir şey göstermeden önce %@ ister. Tek tek sohbetler de menülerinden kilitlenebilir (sohbete basılı tut). Bu yalnızca bu telefondaki bu uygulamayı kilitler: aynı mesajlar web sitesinde ya da hesabına giriş yapılmış başka bir uygulamada okunabilir."
           }
         }
       }
@@ -1600,12 +1660,42 @@
         }
       }
     },
+    "Attach": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekle"
+          }
+        }
+      }
+    },
+    "Attachments are uploaded to your instance, without location or camera details. The first picture or video becomes the post's own, if it has no link.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekler, konum ve kamera bilgileri olmadan sunucuna yüklenir. Bağlantı yoksa ilk resim ya da video gönderinin kendi görseli olur."
+          }
+        }
+      }
+    },
     "Back": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Geri"
+          }
+        }
+      }
+    },
+    "Back to writing": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yazmaya dön"
           }
         }
       }
@@ -2142,6 +2232,16 @@
         }
       }
     },
+    "Buttons, links and highlights use the accent colour. By default it is white, or black in light mode, like the tab bar.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Butonlar, bağlantılar ve vurgular bu rengi kullanır. Varsayılan olarak sekme çubuğu gibi beyazdır, açık temada siyahtır."
+          }
+        }
+      }
+    },
     "by %@": {
       "localizations": {
         "tr": {
@@ -2282,6 +2382,16 @@
         }
       }
     },
+    "Change secret word": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizli kelimeyi değiştir"
+          }
+        }
+      }
+    },
     "Changed since the report.": {
       "localizations": {
         "tr": {
@@ -2328,6 +2438,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Resimdeki karakterler"
+          }
+        }
+      }
+    },
+    "Chats": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sohbetler"
           }
         }
       }
@@ -2528,6 +2648,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Renk %lld"
+          }
+        }
+      }
+    },
+    "Colour": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renk"
           }
         }
       }
@@ -2852,6 +2982,16 @@
         }
       }
     },
+    "Couldn't attach": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eklenemedi"
+          }
+        }
+      }
+    },
     "Couldn't deny": {
       "localizations": {
         "tr": {
@@ -2942,6 +3082,16 @@
         }
       }
     },
+    "Couldn't load your messages": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesajların yüklenemedi"
+          }
+        }
+      }
+    },
     "Couldn't load your settings": {
       "localizations": {
         "tr": {
@@ -3018,6 +3168,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Etiket kaydedilemedi"
+          }
+        }
+      }
+    },
+    "Couldn't search": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aranamadı"
           }
         }
       }
@@ -3242,12 +3402,72 @@
         }
       }
     },
+    "Delete downloaded messages": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndirilen mesajları sil"
+          }
+        }
+      }
+    },
+    "Delete downloaded messages?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndirilen mesajlar silinsin mi?"
+          }
+        }
+      }
+    },
+    "Delete downloaded pictures and videos": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndirilen resim ve videoları sil"
+          }
+        }
+      }
+    },
+    "Delete downloaded pictures and videos?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndirilen resim ve videolar silinsin mi?"
+          }
+        }
+      }
+    },
+    "Delete folder": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klasörü sil"
+          }
+        }
+      }
+    },
     "Delete from the instance": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Sunucudan sil"
+          }
+        }
+      }
+    },
+    "Delete from this phone": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu telefondan sil"
           }
         }
       }
@@ -3618,6 +3838,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bitti"
+          }
+        }
+      }
+    },
+    "Downloaded messages": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndirilen mesajlar"
+          }
+        }
+      }
+    },
+    "Downloaded pictures and videos": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İndirilen resim ve videolar"
           }
         }
       }
@@ -4034,6 +4274,16 @@
         }
       }
     },
+    "Every hidden chat goes back to the list.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizlenen bütün sohbetler listeye geri döner."
+          }
+        }
+      }
+    },
     "Everybody": {
       "localizations": {
         "tr": {
@@ -4144,6 +4394,16 @@
         }
       }
     },
+    "File": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya"
+          }
+        }
+      }
+    },
     "Filter by address": {
       "localizations": {
         "tr": {
@@ -4210,6 +4470,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fediverse genelinde gönderi, yorum, topluluk ve kişi bul. Doğrudan gitmek için !memes@lemmy.world ya da ad@lemmy.ml gibi bir adres yaz ya da bir Lemmy bağlantısı yapıştır."
+          }
+        }
+      }
+    },
+    "Folder": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klasör"
+          }
+        }
+      }
+    },
+    "Folders are kept on this phone only.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klasörler yalnızca bu telefonda tutulur."
           }
         }
       }
@@ -4470,12 +4750,42 @@
         }
       }
     },
+    "Hidden chats": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizli sohbetler"
+          }
+        }
+      }
+    },
+    "Hidden text": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizli metin"
+          }
+        }
+      }
+    },
     "Hide": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Gizle"
+          }
+        }
+      }
+    },
+    "Hide a chat from its menu. Hidden chats leave the list, the unread badge and search, and show only after you search for the secret word; they go away again when you leave the app. New messages in them still arrive, without a badge. They are hidden in this app on this phone only, not on the website or in other apps, and not from your instance's admins.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir sohbeti menüsünden gizle. Gizli sohbetler listeden, okunmamış rozetinden ve aramadan çıkar; yalnızca gizli kelimeyi aradığında görünür ve uygulamadan çıkınca yine kaybolur. İçlerine yeni mesajlar yine gelir, ama rozet çıkmaz. Yalnızca bu telefondaki bu uygulamada gizlidirler; web sitesinde, başka uygulamalarda ve sunucunun yöneticilerinden gizli değildirler."
           }
         }
       }
@@ -4652,22 +4962,22 @@
         }
       }
     },
-    "Inbox": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gelen kutusu"
-          }
-        }
-      }
-    },
     "Insert a custom emoji": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Özel emoji ekle"
+          }
+        }
+      }
+    },
+    "Insert a spoiler": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spoiler ekle"
           }
         }
       }
@@ -4972,6 +5282,16 @@
         }
       }
     },
+    "Keep messages on this phone": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesajları bu telefonda sakla"
+          }
+        }
+      }
+    },
     "Keep the password somewhere safe. The app has not stored it.": {
       "localizations": {
         "tr": {
@@ -4998,6 +5318,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yazmaya devam et"
+          }
+        }
+      }
+    },
+    "Kept messages are encrypted with a key that never leaves this phone and are left out of iCloud and computer backups; so after restoring a backup they download again. Keeping them lets search find older messages and shows your chats before the server answers. Turned off, only what is on screen is kept, in memory.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saklanan mesajlar bu telefondan hiç çıkmayan bir anahtarla şifrelenir ve iCloud ile bilgisayar yedeklerine alınmaz; bu yüzden yedekten geri yüklemeden sonra yeniden indirilirler. Saklamak, aramanın eski mesajları bulmasını ve sohbetlerin sunucu yanıt vermeden görünmesini sağlar. Kapalıyken yalnızca ekrandakiler bellekte tutulur."
           }
         }
       }
@@ -5202,6 +5532,16 @@
         }
       }
     },
+    "Lemmy messages are between two people. There are no group chats, voice messages or typing indicators.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lemmy mesajları iki kişi arasındadır. Grup sohbeti, sesli mesaj ya da \"yazıyor…\" göstergesi yoktur."
+          }
+        }
+      }
+    },
     "Lemmy restores at most 10,000 items at a time. Leave out a part, such as saved posts.": {
       "comment": "From OpenLemmyKit (looked up in the app bundle).",
       "extractionState": "manual",
@@ -5384,12 +5724,32 @@
         }
       }
     },
+    "Lock": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilitle"
+          }
+        }
+      }
+    },
     "Lock comments": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Yorumları kilitle"
+          }
+        }
+      }
+    },
+    "Lock Messages": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesajları kilitle"
           }
         }
       }
@@ -5694,12 +6054,32 @@
         }
       }
     },
+    "Message settings": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesaj ayarları"
+          }
+        }
+      }
+    },
     "Messages": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Mesajlar"
+          }
+        }
+      }
+    },
+    "Messages are locked": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesajlar kilitli"
           }
         }
       }
@@ -5894,6 +6274,26 @@
         }
       }
     },
+    "Mute": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessize al"
+          }
+        }
+      }
+    },
+    "Muted": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessizde"
+          }
+        }
+      }
+    },
     "My own bridges": {
       "localizations": {
         "tr": {
@@ -5944,6 +6344,16 @@
         }
       }
     },
+    "Name or name@instance": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad ya da ad@sunucu"
+          }
+        }
+      }
+    },
     "New": {
       "localizations": {
         "tr": {
@@ -5984,6 +6394,26 @@
         }
       }
     },
+    "New folder": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni klasör"
+          }
+        }
+      }
+    },
+    "New folder…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni klasör…"
+          }
+        }
+      }
+    },
     "New identity": {
       "localizations": {
         "tr": {
@@ -6000,6 +6430,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yeni davet"
+          }
+        }
+      }
+    },
+    "New message": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni mesaj"
           }
         }
       }
@@ -6624,6 +7064,16 @@
         }
       }
     },
+    "Nothing here": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burada bir şey yok"
+          }
+        }
+      }
+    },
     "Nothing here yet": {
       "localizations": {
         "tr": {
@@ -7044,6 +7494,16 @@
         }
       }
     },
+    "Only the copy on this phone is deleted. The messages stay on the server, and they download again when you open Messages. Pins, folders, hidden and locked chats stay.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca bu telefondaki kopya silinir. Mesajlar sunucuda kalır ve Mesajlar'ı açınca yeniden indirilir. Sabitlemeler, klasörler, gizli ve kilitli sohbetler kalır."
+          }
+        }
+      }
+    },
     "Open c/%@": {
       "localizations": {
         "tr": {
@@ -7124,22 +7584,22 @@
         }
       }
     },
-    "Open someone's profile to send them a message.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Birine mesaj göndermek için profilini aç."
-          }
-        }
-      }
-    },
     "Open the email sent to %@ and tap the link in it.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ adresine gönderilen e-postayı açıp içindeki bağlantıya dokun."
+          }
+        }
+      }
+    },
+    "Open this chat": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sohbeti aç"
           }
         }
       }
@@ -7504,6 +7964,16 @@
         }
       }
     },
+    "Photo or video": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraf ya da video"
+          }
+        }
+      }
+    },
     "Photos you upload lose their location and camera details: they are saved again before they are sent.": {
       "localizations": {
         "tr": {
@@ -7566,12 +8036,32 @@
         }
       }
     },
+    "Pictures and videos are uploaded to your instance and sent as a link. Anyone with the link can open them.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resim ve videolar sunucuna yüklenir ve bağlantı olarak gönderilir. Bağlantıya sahip olan herkes açabilir."
+          }
+        }
+      }
+    },
     "Pictures you add to posts or your profile are listed here.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Gönderilere ya da profiline eklediğin resimler burada listelenir."
+          }
+        }
+      }
+    },
+    "Pin": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabitle"
           }
         }
       }
@@ -8066,6 +8556,16 @@
         }
       }
     },
+    "Readers see the title and tap to show the rest.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okuyanlar başlığı görür, gerisini görmek için dokunur."
+          }
+        }
+      }
+    },
     "Reason (optional)": {
       "localizations": {
         "tr": {
@@ -8082,6 +8582,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gerekçe: %@"
+          }
+        }
+      }
+    },
+    "Recent": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son kişiler"
           }
         }
       }
@@ -8142,6 +8652,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yöneticiliği kaldır"
+          }
+        }
+      }
+    },
+    "Remove and show hidden chats": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaldır ve gizli sohbetleri göster"
           }
         }
       }
@@ -8246,6 +8766,16 @@
         }
       }
     },
+    "Remove lock": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilidi kaldır"
+          }
+        }
+      }
+    },
     "Remove post": {
       "localizations": {
         "tr": {
@@ -8262,6 +8792,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gönderiyi kaldır…"
+          }
+        }
+      }
+    },
+    "Remove secret word": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizli kelimeyi kaldır"
+          }
+        }
+      }
+    },
+    "Remove star": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yıldızı kaldır"
+          }
+        }
+      }
+    },
+    "Remove the lock from this chat": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sohbetin kilidini kaldır"
+          }
+        }
+      }
+    },
+    "Remove the secret word": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizli kelimeyi kaldır"
+          }
+        }
+      }
+    },
+    "Remove the secret word?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizli kelime kaldırılsın mı?"
           }
         }
       }
@@ -8302,6 +8882,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Artı oyu geri al"
+          }
+        }
+      }
+    },
+    "Remove video": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videoyu kaldır"
           }
         }
       }
@@ -8516,12 +9106,12 @@
         }
       }
     },
-    "Replies to your posts and comments, mentions and messages show up here.": {
+    "Replies to your posts and comments and mentions show up here. Messages are in their own tab.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gönderi ve yorumlarına gelen yanıtlar, bahsetmeler ve mesajlar burada görünür."
+            "value": "Gönderi ve yorumlarına gelen yanıtlar ve senden bahsedilenler burada görünür. Mesajlar kendi sekmesinde."
           }
         }
       }
@@ -9150,6 +9740,26 @@
         }
       }
     },
+    "Search looks only through the messages downloaded to this phone. Older ones download when you open the tab.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arama yalnızca bu telefona indirilen mesajlara bakar. Eskiler sekmeyi açınca iner."
+          }
+        }
+      }
+    },
+    "Search messages": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesajlarda ara"
+          }
+        }
+      }
+    },
     "Search people": {
       "localizations": {
         "tr": {
@@ -9176,6 +9786,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu toplulukta ara"
+          }
+        }
+      }
+    },
+    "Secret word": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizli kelime"
           }
         }
       }
@@ -9296,6 +9916,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uygulama kilidi için telefonda bir şifre belirle."
+          }
+        }
+      }
+    },
+    "Set a secret word": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizli kelime belirle"
+          }
+        }
+      }
+    },
+    "Set a secret word in message settings first. Hidden chats show only after you search for it.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önce mesaj ayarlarından bir gizli kelime belirle. Gizli sohbetler yalnızca onu aradığında görünür."
           }
         }
       }
@@ -9560,12 +10200,12 @@
         }
       }
     },
-    "Sign in to see replies, mentions and messages.": {
+    "Sign in to see replies and mentions.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yanıtları, bahsetmeleri ve mesajları görmek için giriş yap."
+            "value": "Yanıtları ve senden bahsedilenleri görmek için giriş yap."
           }
         }
       }
@@ -9576,6 +10216,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Takip ettiğin toplulukları görmek için giriş yap."
+          }
+        }
+      }
+    },
+    "Sign in to send and read private messages.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Özel mesaj gönderip okumak için giriş yap."
           }
         }
       }
@@ -9816,6 +10466,26 @@
         }
       }
     },
+    "Star": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yıldızla"
+          }
+        }
+      }
+    },
+    "Starred": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yıldızlı"
+          }
+        }
+      }
+    },
     "Start a conversation": {
       "localizations": {
         "tr": {
@@ -9892,6 +10562,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "c/%@ moderatörlüğü bırakılsın mı?"
+          }
+        }
+      }
+    },
+    "Storage": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depolama"
           }
         }
       }
@@ -9992,6 +10672,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Açtığın ya da paylaştığın bağlantılardan utm_, fbclid gibi etiketleri siler. Bunlar siteye tıklamanın nereden geldiğini söyler; sayfa onlarsız da aynıdır."
+          }
+        }
+      }
+    },
+    "Tap the pencil to write to someone.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Birine yazmak için kaleme dokun."
           }
         }
       }
@@ -10130,6 +10820,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uygulama doğrudan bağlanacak. Sunucular ve resim sağlayıcıları IP adresini görecek."
+          }
+        }
+      }
+    },
+    "The colour is uploaded to your instance as a plain picture.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renk, sunucuna düz bir resim olarak yüklenir."
           }
         }
       }
@@ -10678,6 +11378,16 @@
         }
       }
     },
+    "They are not end-to-end encrypted: the admins of your instance and of theirs can read them.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uçtan uca şifreli değildir: senin sunucunun ve karşı tarafın sunucusunun yöneticileri okuyabilir."
+          }
+        }
+      }
+    },
     "They can change the instance's settings, ban anyone, delete anything for good, and make or remove other admins.": {
       "localizations": {
         "tr": {
@@ -10886,6 +11596,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu bir Lemmy bağlantısına benzemiyor."
+          }
+        }
+      }
+    },
+    "This empties the cache of the whole app, not only Messages. Nothing is deleted from Lemmy; pictures download again when you see them.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu yalnızca Mesajlar'ın değil, bütün uygulamanın önbelleğini boşaltır. Lemmy'den hiçbir şey silinmez; resimler gördüğünde yeniden iner."
+          }
+        }
+      }
+    },
+    "This file can't be attached. Pictures and videos can.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dosya eklenemiyor. Resim ve video eklenebilir."
           }
         }
       }
@@ -11156,6 +11886,16 @@
         }
       }
     },
+    "This phone has no passcode, so nothing can be locked.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu telefonda parola yok, bu yüzden hiçbir şey kilitlenemez."
+          }
+        }
+      }
+    },
     "This picture can't be saved.": {
       "localizations": {
         "tr": {
@@ -11250,12 +11990,32 @@
         }
       }
     },
+    "Title (optional)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başlık (isteğe bağlı)"
+          }
+        }
+      }
+    },
     "To make somebody an admin, open their profile. Only people with an account here can be admins.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Birini yönetici yapmak için profilini aç. Yalnızca burada hesabı olanlar yönetici olabilir."
+          }
+        }
+      }
+    },
+    "To write to someone on another instance, search name@instance.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başka bir sunucudaki birine yazmak için ad@sunucu diye ara."
           }
         }
       }
@@ -11632,6 +12392,16 @@
         }
       }
     },
+    "Type it into the search in Messages and tap Search to show hidden chats. It can't be shown to you again, and there is no way to recover it; only to remove it.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizli sohbetleri göstermek için Mesajlar'daki aramaya yaz ve Ara'ya dokun. Sana bir daha gösterilemez ve geri getirilemez; yalnızca kaldırılabilir."
+          }
+        }
+      }
+    },
     "u/%@": {
       "localizations": {
         "tr": {
@@ -11648,6 +12418,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "u/%@%@"
+          }
+        }
+      }
+    },
+    "Unarchive": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arşivden çıkar"
           }
         }
       }
@@ -11892,6 +12672,26 @@
         }
       }
     },
+    "Unlock with %@ to see your chats.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sohbetlerini görmek için %@ ile kilidi aç."
+          }
+        }
+      }
+    },
+    "Unlock your messages": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesajlarının kilidini aç"
+          }
+        }
+      }
+    },
     "Unlocked a comment": {
       "localizations": {
         "tr": {
@@ -11918,6 +12718,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Moderatör işaretini kaldır"
+          }
+        }
+      }
+    },
+    "Unmute": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi aç"
+          }
+        }
+      }
+    },
+    "Unpin": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabitlemeyi kaldır"
           }
         }
       }
@@ -12082,6 +12902,26 @@
         }
       }
     },
+    "Use": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kullan"
+          }
+        }
+      }
+    },
+    "Use a colour": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renk kullan"
+          }
+        }
+      }
+    },
     "Use as title": {
       "localizations": {
         "tr": {
@@ -12098,6 +12938,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kendi köprülerimi kullan…"
+          }
+        }
+      }
+    },
+    "Use the default colour": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varsayılan rengi kullan"
           }
         }
       }
@@ -12200,6 +13050,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sürüm"
+          }
+        }
+      }
+    },
+    "Video attached": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video eklendi"
           }
         }
       }
@@ -12492,6 +13352,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ana sayfanın hangi akışla açılacağı ve ilk sıralama; her sayfada yine değiştirebilirsin. Okunan postlar akış bir sonraki yüklenişte dışarıda kalır; gizlenen postlar hiç görünmez ve bu sunucunun Lemmy sürümü onları listeleyemez. Bu cihazda saklanır."
+          }
+        }
+      }
+    },
+    "Whether you read a message is not reliably shown to the sender, especially on another instance.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesajı okuduğun gönderene güvenilir şekilde gösterilmez, özellikle başka bir sunucudaysa."
           }
         }
       }
@@ -13032,16 +13902,6 @@
         }
       }
     },
-    "Your inbox": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gelen kutun"
-          }
-        }
-      }
-    },
     "Your instance": {
       "localizations": {
         "tr": {
@@ -13072,12 +13932,42 @@
         }
       }
     },
+    "Your messages": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesajların"
+          }
+        }
+      }
+    },
     "Your new account": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Yeni hesabın"
+          }
+        }
+      }
+    },
+    "Your notifications": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildirimlerin"
+          }
+        }
+      }
+    },
+    "your passcode": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "parolan"
           }
         }
       }
@@ -13142,216 +14032,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kayıt başvurun hâlâ onay bekliyor."
-          }
-        }
-      }
-    },
-    "Accent colour": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vurgu rengi"
-          }
-        }
-      }
-    },
-    "Activity": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hareketler"
-          }
-        }
-      }
-    },
-    "Attach": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ekle"
-          }
-        }
-      }
-    },
-    "Attachments are uploaded to your instance, without location or camera details. The first picture or video becomes the post's own, if it has no link.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ekler, konum ve kamera bilgileri olmadan sunucuna yüklenir. Bağlantı yoksa ilk resim ya da video gönderinin kendi görseli olur."
-          }
-        }
-      }
-    },
-    "Back to writing": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yazmaya dön"
-          }
-        }
-      }
-    },
-    "Buttons, links and highlights use the accent colour. By default it is white, or black in light mode, like the tab bar.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Butonlar, bağlantılar ve vurgular bu rengi kullanır. Varsayılan olarak sekme çubuğu gibi beyazdır, açık temada siyahtır."
-          }
-        }
-      }
-    },
-    "Colour": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Renk"
-          }
-        }
-      }
-    },
-    "Couldn't attach": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eklenemedi"
-          }
-        }
-      }
-    },
-    "File": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dosya"
-          }
-        }
-      }
-    },
-    "Hidden text": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gizli metin"
-          }
-        }
-      }
-    },
-    "Insert a spoiler": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spoiler ekle"
-          }
-        }
-      }
-    },
-    "Photo or video": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fotoğraf ya da video"
-          }
-        }
-      }
-    },
-    "Readers see the title and tap to show the rest.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Okuyanlar başlığı görür, gerisini görmek için dokunur."
-          }
-        }
-      }
-    },
-    "Remove video": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Videoyu kaldır"
-          }
-        }
-      }
-    },
-    "The colour is uploaded to your instance as a plain picture.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Renk, sunucuna düz bir resim olarak yüklenir."
-          }
-        }
-      }
-    },
-    "This file can't be attached. Pictures and videos can.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu dosya eklenemiyor. Resim ve video eklenebilir."
-          }
-        }
-      }
-    },
-    "Title (optional)": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Başlık (isteğe bağlı)"
-          }
-        }
-      }
-    },
-    "Use": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kullan"
-          }
-        }
-      }
-    },
-    "Use a colour": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Renk kullan"
-          }
-        }
-      }
-    },
-    "Use the default colour": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Varsayılan rengi kullan"
-          }
-        }
-      }
-    },
-    "Video attached": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Video eklendi"
           }
         }
       }

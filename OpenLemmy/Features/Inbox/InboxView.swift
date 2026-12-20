@@ -1,7 +1,7 @@
 import SwiftUI
 import OpenLemmyKit
 
-/// Replies, mentions, private messages and other notifications.
+/// Replies, mentions and other notifications. Private messages have their own tab.
 struct InboxView: View {
     @Environment(AppModel.self) private var app
     @State private var model = InboxModel()
@@ -21,16 +21,16 @@ struct InboxView: View {
                     list
                 } else {
                     ContentUnavailableView {
-                        Label("Your inbox", systemImage: "tray")
+                        Label("Your notifications", systemImage: "bell")
                     } description: {
-                        Text("Sign in to see replies, mentions and messages.")
+                        Text("Sign in to see replies and mentions.")
                     } actions: {
                         Button("Sign in") { app.isSignInSheetShown = true }
                             .buttonStyle(.borderedProminent)
                     }
                 }
             }
-            .navigationTitle("Inbox")
+            .navigationTitle("Notifications")
             .toolbar { if isSignedIn { toolbar } }
             .homeRouteDestinations()
         }
@@ -60,38 +60,16 @@ struct InboxView: View {
         @Bindable var model = model
         return List {
             Picker("Show", selection: $model.filter) {
-                Text("All").tag(InboxFilter.all)
+                Text("All").tag(InboxFilter.notifications)
                 Text("Replies").tag(InboxFilter.replies)
                 Text("Mentions").tag(InboxFilter.mentions)
-                Text("Messages").tag(InboxFilter.messages)
             }
             .pickerStyle(.segmented)
             .listRowSeparator(.hidden)
 
-            if model.filter == .messages {
-                ForEach(Conversation.group(model.items, me: myID)) { conversation in
-                    // A button rather than a link, so the list can show the chat as read
-                    // as it opens (the chat marks it read on the server).
-                    Button {
-                        model.noteConversationOpened(with: conversation.person.id)
-                        path.append(.conversation(conversation.person))
-                    } label: {
-                        HStack(spacing: 8) {
-                            ConversationRow(conversation: conversation, myID: myID)
-                            Image(systemName: "chevron.right")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(.tertiary)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .task { await loadMore(after: conversation.messages.last) }
-                }
-            } else {
-                ForEach(model.items) { item in
-                    row(item)
-                        .task { await model.loadMoreIfNeeded(current: item, using: app.client) }
-                }
+            ForEach(model.items) { item in
+                row(item)
+                    .task { await model.loadMoreIfNeeded(current: item, using: app.client) }
             }
 
             footer
@@ -122,10 +100,9 @@ struct InboxView: View {
             ContentUnavailableView("All caught up", systemImage: "checkmark.circle", description: Text("Nothing unread here."))
         } else {
             switch model.filter {
-            case .all: ContentUnavailableView("Nothing here yet", systemImage: "tray", description: Text("Replies to your posts and comments, mentions and messages show up here."))
             case .replies: ContentUnavailableView("No replies yet", systemImage: "arrowshape.turn.up.left")
             case .mentions: ContentUnavailableView("No mentions yet", systemImage: "at")
-            case .messages: ContentUnavailableView("No messages yet", systemImage: "envelope", description: Text("Open someone's profile to send them a message."))
+            default: ContentUnavailableView("Nothing here yet", systemImage: "bell", description: Text("Replies to your posts and comments and mentions show up here. Messages are in their own tab."))
             }
         }
     }
@@ -203,8 +180,12 @@ struct InboxView: View {
     private func markAllRead() {
         Task {
             do {
-                try await model.markAllRead(using: app.client)
-                app.noteAllRead()
+                // The server's "mark all read" would mark private messages read too, so the
+                // notifications shown here are marked one by one instead.
+                let unread = model.items.filter { !$0.isRead && $0.message == nil }.map(\.id)
+                let change = try await model.setRead(unread, true, using: app.client)
+                if change > 0 { app.noteRead(change) }
+                await app.refreshUnread()
             } catch {
                 self.error = error.localizedDescription
             }
@@ -223,7 +204,7 @@ struct InboxView: View {
             Menu {
                 Toggle("Unread only", systemImage: "envelope.badge", isOn: $model.unreadOnly)
                 Button("Mark all as read", systemImage: "checkmark.circle") { markAllRead() }
-                    .disabled(app.unread.total == 0 && !model.items.contains { !$0.isRead })
+                    .disabled(app.unread.notifications == 0 && !model.items.contains { !$0.isRead })
             } label: {
                 Label("Options", systemImage: model.unreadOnly ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
             }

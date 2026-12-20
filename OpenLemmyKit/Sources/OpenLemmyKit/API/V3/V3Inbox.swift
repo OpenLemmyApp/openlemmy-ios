@@ -131,12 +131,12 @@ extension LemmyV3Client {
         // Lemmy 0.19 keeps three separate lists. "All" reads the same page of each and merges them.
         var found: [InboxItem] = []
         var anyFull = false
-        if filter == .all || filter == .replies {
+        if filter == .all || filter == .notifications || filter == .replies {
             let response: V3.GetRepliesResponse = try await http.get("user/replies", query: commentItems)
             found += response.replies.map(\.item)
             anyFull = anyFull || response.replies.count >= PageNumber.size
         }
-        if filter == .all || filter == .mentions {
+        if filter == .all || filter == .notifications || filter == .mentions {
             let response: V3.GetMentionsResponse = try await http.get("user/mention", query: commentItems)
             found += response.mentions.map(\.item)
             anyFull = anyFull || response.mentions.count >= PageNumber.size

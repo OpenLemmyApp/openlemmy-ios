@@ -130,7 +130,7 @@ extension V4 {
 extension InboxFilter {
     var v4: String {
         switch self {
-        case .all: "all"
+        case .all, .notifications: "all"
         case .replies: "reply"
         case .mentions: "mention"
         case .messages: "private_message"
@@ -149,9 +149,24 @@ extension LemmyV4Client {
         var items: [URLQueryItem] = []
         items.add("type_", filter.v4)
         if unreadOnly { items.add("unread_only", "true") }
-        items.add("page_cursor", cursor)
         items.add("limit", PageNumber.size)
-        return try await notifications(items)
+        guard filter == .notifications else {
+            items.add("page_cursor", cursor)
+            return try await notifications(items)
+        }
+        // Lemmy 1.0 has no "everything but messages" list: read the full list and leave the
+        // messages out, a few pages at a time so a run of messages doesn't give an empty page.
+        var next = cursor
+        var found: [InboxItem] = []
+        for _ in 0..<5 {
+            var paged = items
+            paged.add("page_cursor", next)
+            let page = try await notifications(paged)
+            found += page.items.filter { $0.kind != .message }
+            next = page.nextCursor
+            if next == nil || !found.isEmpty { break }
+        }
+        return Page(items: found, nextCursor: next)
     }
 
     public func conversation(with personID: Int, cursor: String?) async throws -> Page<InboxItem> {
@@ -168,7 +183,14 @@ extension LemmyV4Client {
     public func unreadCounts() async throws -> UnreadCounts {
         guard isAuthenticated else { return .zero }
         let response: V4.UnreadCountsResponse = try await http.get("account/unread_counts")
-        return UnreadCounts(total: response.notification_count ?? 0)
+        // 1.0 gives one total. The unread messages are counted from their own list (up to 50),
+        // so messages and other notifications can have badges of their own.
+        var items: [URLQueryItem] = []
+        items.add("type_", InboxFilter.messages.v4)
+        items.add("unread_only", "true")
+        items.add("limit", 50)
+        let messages = (try? await notifications(items).items.count) ?? 0
+        return UnreadCounts(total: max(response.notification_count ?? 0, messages), messages: messages)
     }
 
     public func markRead(_ key: InboxReadKey, _ read: Bool) async throws {

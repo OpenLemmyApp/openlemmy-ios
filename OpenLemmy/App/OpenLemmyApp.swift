@@ -61,6 +61,7 @@ struct RootView: View {
 struct MainTabView: View {
     @Environment(AppModel.self) private var app
     @State private var home = HomeModel()
+    @State private var chats = ChatsModel()
     @State private var menuDrag: CGFloat = 0
     @State private var switcher = AccountSwitcher()
     @State private var isAddingAccount = false
@@ -83,10 +84,14 @@ struct MainTabView: View {
                 Tab("Home", systemImage: "house", value: HomeModel.AppTab.home) {
                     HomeView().appAccent()
                 }
-                Tab("Inbox", systemImage: "tray", value: HomeModel.AppTab.inbox) {
+                Tab("Messages", systemImage: "paperplane", value: HomeModel.AppTab.messages) {
+                    MessagesView().appAccent()
+                }
+                .badge(chats.unreadCount(me: app.me?.person.id ?? -1))
+                Tab("Notifications", systemImage: "bell", value: HomeModel.AppTab.inbox) {
                     InboxView().appAccent()
                 }
-                .badge(app.unread.total)
+                .badge(app.unread.notifications)
                 Tab(value: HomeModel.AppTab.you) {
                     YouView().appAccent()
                 } label: {
@@ -184,11 +189,23 @@ struct MainTabView: View {
         }
         .animation(.snappy(duration: 0.28), value: home.isMenuOpen)
         .environment(home)
+        .environment(chats)
+        // Each account's chats are kept apart; guests have none.
+        .onChange(of: "\(app.activeAccount?.id ?? "")|\(app.client?.isAuthenticated == true)", initial: true) {
+            chats.activate(accountID: app.client?.isAuthenticated == true ? app.activeAccount?.id : nil)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { chats.appLeft() }
+        }
         .task(id: "\(app.sessionID)-\(app.client?.isAuthenticated == true)-\(scenePhase == .active)") {
             guard scenePhase == .active else { return }
             while !Task.isCancelled {
                 await app.refreshUnread()
                 await app.refreshReportCount()
+                // New messages for the Messages badge: only when the server says there are some.
+                if (app.unread.messages ?? 1) > 0 || !chats.hasSynced {
+                    await chats.refresh(using: app.client, everything: false)
+                }
                 try? await Task.sleep(for: Self.unreadInterval)
             }
         }

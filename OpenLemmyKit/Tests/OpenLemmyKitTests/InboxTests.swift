@@ -249,12 +249,16 @@ struct InboxTests {
             "POST /api/v4/account/notification/mark_as_read",
             "POST /api/v4/account/notification/mark_as_read/all",
             "GET /api/v4/account/unread_counts",
+            // Unread messages are counted from their own list, for the Messages tab.
+            "GET /api/v4/account/notification/list",
             "POST /api/v4/private_message",
             "DELETE /api/v4/private_message",
             "POST /api/v4/private_message/report",
         ])
         #expect(try body(requests[0])["notification_id"] as? Int == 4)
-        #expect(try body(requests[4])["private_message_id"] as? Int == 9)
+        #expect(try body(requests[5])["private_message_id"] as? Int == 9)
+        #expect(query(requests[3])["type_"] == "private_message")
+        #expect(query(requests[3])["unread_only"] == "true")
     }
 
     // MARK: Shared

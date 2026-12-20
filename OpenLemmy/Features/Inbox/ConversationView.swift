@@ -10,8 +10,8 @@ struct ConversationView: View {
     @Environment(AppModel.self) private var app
     @AppStorage(AppAccent.key) private var accentHex = ""
     @Environment(\.openRoute) private var openRoute
-    /// The inbox list this chat was opened from, if any, so it can show what changed here.
-    @Environment(InboxModel.self) private var inbox: InboxModel?
+    /// The Messages tab's chats, kept up to date with what happens here.
+    @Environment(ChatsModel.self) private var chats: ChatsModel?
     /// Newest first, as the server sends them.
     @State private var items: [InboxItem] = []
     @State private var cursor: String?
@@ -294,6 +294,7 @@ struct ConversationView: View {
             cursor = page.nextCursor
             loadError = nil
             hasLoaded = true
+            chats?.merge(page.items)
             await markIncomingRead()
         } catch {
             loadError = error.localizedDescription
@@ -315,7 +316,10 @@ struct ConversationView: View {
                 break // Leave the rest unread; the inbox still shows them.
             }
         }
-        if marked > 0 { app.noteRead(marked) }
+        if marked > 0 {
+            app.noteRead(marked)
+            chats?.noteOpened(person.id)
+        }
     }
 
     private func send() {
@@ -332,7 +336,7 @@ struct ConversationView: View {
                     editing = nil
                 } else {
                     let sent = try await client.sendMessage(to: person.id, content: text)
-                    inbox?.noteMessageChanged(sent)
+                    chats?.noteMessageChanged(sent)
                     items.insert(
                         InboxItem(kind: .message, content: .message(sent), isRead: true, published: sent.published, readKey: .message(sent.id)),
                         at: 0
@@ -357,7 +361,7 @@ struct ConversationView: View {
     }
 
     private func replace(_ message: PrivateMessage) {
-        inbox?.noteMessageChanged(message)
+        chats?.noteMessageChanged(message)
         for index in items.indices where items[index].message?.id == message.id {
             items[index].content = .message(message)
         }
