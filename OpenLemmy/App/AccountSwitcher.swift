@@ -210,8 +210,9 @@ struct TabBarLongPress: UIViewRepresentable {
         func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
             guard let bar, let parent else { return false }
             let point = gesture.location(in: bar)
-            if let item = itemFrame(titled: parent.itemTitle, in: bar) {
-                return item.insetBy(dx: -8, dy: -8).contains(point)
+            let items = itemFrames(titled: parent.itemTitle, in: bar)
+            if !items.isEmpty {
+                return items.contains { $0.insetBy(dx: -8, dy: -8).contains(point) }
             }
             // Without a matching item, the You tab is the last third of the bar.
             return point.x > bar.bounds.width * 0.62
@@ -220,14 +221,16 @@ struct TabBarLongPress: UIViewRepresentable {
         func gestureRecognizer(_ gesture: UIGestureRecognizer,
                                shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 
-        /// The item whose spoken name starts with the tab's title (a badge may follow it).
-        private func itemFrame(titled title: String, in bar: UITabBar) -> CGRect? {
-            var found: CGRect?
+        /// The shown items whose spoken name starts with the tab's title (a badge may follow
+        /// it). The bar keeps more than one copy of some items, some of them hidden or
+        /// elsewhere, so every visible one counts.
+        private func itemFrames(titled title: String, in bar: UITabBar) -> [CGRect] {
+            var found: [CGRect] = []
             func walk(_ view: UIView) {
-                guard found == nil else { return }
+                guard !view.isHidden, view.alpha > 0.01 else { return }
                 if view is UIControl, let label = view.accessibilityLabel, label.hasPrefix(title),
                    view.bounds.width < bar.bounds.width * 0.6 {
-                    found = view.convert(view.bounds, to: bar)
+                    found.append(view.convert(view.bounds, to: bar))
                     return
                 }
                 view.subviews.forEach(walk)
@@ -261,7 +264,7 @@ enum TabAvatar {
             .frame(width: inner, height: inner)
             .clipShape(Circle())
             if selected {
-                Circle().strokeBorder(Color.blue, lineWidth: 1.5)
+                Circle().strokeBorder(Color.white, lineWidth: 1.5)
             }
         }
         .frame(width: side, height: side)

@@ -135,6 +135,11 @@ Search has a Media tab: posts matching the words that are a picture or a video, 
 Lemmy can't filter search by that, so ordinary post pages are read and cut down; up to four
 pages are read at a time to fill a screen.
 
+The post buttons sit in three grey pills of one height: votes, comments, and save with share
+(split by a faint line like the votes). The comment pill in a list opens the comments over
+the list, without opening the post. The comments sheet is plain black (white in light mode),
+not glass; only the "Add a comment" bar stays glass. The tab bar marks the chosen tab in white.
+
 ### Later: previews for video sites
 
 YouTube and other video links still show as a plain link card. The plan is to list the most

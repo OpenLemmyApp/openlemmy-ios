@@ -81,14 +81,14 @@ struct MainTabView: View {
         ZStack(alignment: .leading) {
             TabView(selection: $home.selectedTab) {
                 Tab("Home", systemImage: "house", value: HomeModel.AppTab.home) {
-                    HomeView()
+                    HomeView().tint(Color("AccentColor"))
                 }
                 Tab("Inbox", systemImage: "tray", value: HomeModel.AppTab.inbox) {
-                    InboxView()
+                    InboxView().tint(Color("AccentColor"))
                 }
                 .badge(app.unread.total)
                 Tab(value: HomeModel.AppTab.you) {
-                    YouView()
+                    YouView().tint(Color("AccentColor"))
                 } label: {
                     Label {
                         Text("You")
@@ -101,8 +101,12 @@ struct MainTabView: View {
                     }
                 }
             }
+            // The bar marks the chosen tab in white, not the accent colour; the screens
+            // inside keep the accent colour.
+            .tint(.primary)
             .minimizesTabBarOnScroll(!home.holdsTabBarOpen)
             .imageViewer()
+            .commentsSheet()
             .background {
                 TabBarLongPress(
                     itemTitle: String(localized: "You"),

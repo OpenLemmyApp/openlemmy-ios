@@ -287,50 +287,84 @@ struct PostActionBar: View {
     let post: Post
     let onVote: (Vote) -> Void
     let onSave: () -> Void
-    /// On the post's own page the comment count opens the comments.
+    /// On the post's own page the comments open over it; elsewhere `openComments` from
+    /// the environment opens them.
     var onComments: (() -> Void)?
 
+    @Environment(\.openComments) private var openComments
+
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 10) {
             VoteControl(score: post.score, vote: post.myVote, onVote: onVote)
 
-            if let onComments {
-                Button(action: onComments) {
-                    Label(post.commentCount.compact, systemImage: "bubble.left")
-                        .font(.subheadline.weight(.medium))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(Color(.secondarySystemBackground), in: Capsule())
+            Button {
+                if let onComments { onComments() } else { openComments?(post) }
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "bubble.left")
+                    Text(post.commentCount.compact)
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
                 }
-                .buttonStyle(.borderless)
-                .tint(.primary)
-                .accessibilityLabel("\(post.commentCount) comments")
-                .accessibilityHint("Opens the comments")
-            } else {
-                Label(post.commentCount.compact, systemImage: "bubble.left")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .accessibilityLabel("\(post.commentCount) comments")
-            }
-
-            Spacer()
-
-            Button(action: onSave) {
-                Image(systemName: post.isSaved ? "bookmark.fill" : "bookmark")
-                    .foregroundStyle(post.isSaved ? Color.accentColor : .secondary)
+                .actionPill()
             }
             .buttonStyle(.borderless)
-            .accessibilityLabel(post.isSaved ? "Unsave" : "Save")
+            .tint(.primary)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(post.commentCount) comments")
+            .accessibilityHint("Opens the comments")
+            .accessibilityAddTraits(.isButton)
 
-            if let link = post.apID {
-                ShareLink(item: link) {
-                    Image(systemName: "square.and.arrow.up")
+            Spacer(minLength: 0)
+
+            // Save and share share one pill, split by a faint line like the vote pill.
+            HStack(spacing: 6) {
+                Button(action: onSave) {
+                    Image(systemName: post.isSaved ? "bookmark.fill" : "bookmark")
+                        .foregroundStyle(post.isSaved ? Color.accentColor : .secondary)
+                        .frame(minWidth: 24)
                 }
-                .buttonStyle(.borderless)
-                .tint(.secondary)
+                .accessibilityLabel(post.isSaved ? "Unsave" : "Save")
+
+                if let link = post.apID {
+                    PillDivider()
+                    ShareLink(item: link) {
+                        Image(systemName: "square.and.arrow.up")
+                            .foregroundStyle(.secondary)
+                            .frame(minWidth: 24)
+                    }
+                    .tint(.secondary)
+                    .accessibilityLabel("Share")
+                }
             }
+            .buttonStyle(.borderless)
+            .actionPill()
         }
     }
+}
+
+/// The faint line between the two halves of a pill.
+struct PillDivider: View {
+    var body: some View {
+        Rectangle()
+            .fill(Color(.separator))
+            .frame(width: 1, height: 16)
+            .padding(.horizontal, 2)
+            .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// The rounded grey pill the post's buttons sit in, all the same height.
+    func actionPill() -> some View {
+        padding(.horizontal, 12)
+            .frame(minHeight: 36)
+            .background(Color(.secondarySystemBackground), in: Capsule())
+    }
+}
+
+extension EnvironmentValues {
+    /// Opens a post's comments over the current screen. Set by `commentsSheet()`.
+    @Entry var openComments: ((Post) -> Void)?
 }
 
 struct VoteControl: View {
@@ -356,11 +390,7 @@ struct VoteControl: View {
             }
 
             // One pill, split like Reddit's: up and score on one side, down on the other.
-            Rectangle()
-                .fill(Color(.separator))
-                .frame(width: 1, height: 16)
-                .padding(.horizontal, 2)
-                .accessibilityHidden(true)
+            PillDivider()
 
             Button { onVote(.down) } label: {
                 Image(systemName: vote == .down ? "arrowshape.down.fill" : "arrowshape.down")
@@ -369,9 +399,7 @@ struct VoteControl: View {
             .accessibilityLabel("Downvote")
         }
         .buttonStyle(.borderless)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(Color(.secondarySystemBackground), in: Capsule())
+        .actionPill()
         .sensoryFeedback(.selection, trigger: vote)
     }
 }

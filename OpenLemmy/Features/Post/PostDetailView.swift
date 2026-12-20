@@ -624,6 +624,39 @@ private struct PostByline: View {
     }
 }
 
+extension View {
+    /// Lets a comment button below open the post's comments over this screen, without
+    /// opening the post first.
+    func commentsSheet() -> some View {
+        modifier(CommentsPresenter())
+    }
+}
+
+private struct CommentsPresenter: ViewModifier {
+    @State private var post: Post?
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.openComments) { post = $0 }
+            .sheet(item: $post) { post in
+                StandaloneComments(post: post)
+            }
+    }
+}
+
+/// The comments sheet for a post that isn't open: keeps its own copy of the post.
+private struct StandaloneComments: View {
+    @State private var model: PostDetailModel
+
+    init(post: Post) {
+        _model = State(initialValue: PostDetailModel(post: post))
+    }
+
+    var body: some View {
+        CommentsSheet(model: model)
+    }
+}
+
 /// A post's comments, over the post: half the screen, pulled up for all of it.
 private struct CommentsSheet: View {
     @Bindable var model: PostDetailModel
@@ -660,6 +693,9 @@ private struct CommentsSheet: View {
         }
         .routes(into: $path)
         .imageViewer()
+        .commentsSheet()
+        // Plain black (or white) behind the comments: glass under text tires the eyes.
+        .presentationBackground(Color.plainBackground)
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .presentationContentInteraction(.scrolls)
@@ -686,6 +722,7 @@ private struct CommentsSheet: View {
             }
             .buttonStyle(.borderless)
             .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
 
             if let focus = model.focus {
                 Button {
@@ -703,6 +740,7 @@ private struct CommentsSheet: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(.tint)
                 .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
                 .accessibilityHint("Shows every comment on the post")
                 .id("focus-\(focus.id)")
             }
@@ -710,6 +748,7 @@ private struct CommentsSheet: View {
             if model.isLoading && model.tree.isEmpty {
                 HStack { Spacer(); ProgressView(); Spacer() }
                     .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
                     .padding()
             } else if model.tree.isEmpty && model.error == nil {
                 Text("No comments yet.")
@@ -717,6 +756,7 @@ private struct CommentsSheet: View {
                     .frame(maxWidth: .infinity)
                     .padding()
                     .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
             }
 
             ForEach(model.visibleComments) { node in
@@ -757,10 +797,11 @@ private struct CommentsSheet: View {
                     }
                 )
                 .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                .listRowBackground(model.focus?.id == node.id ? Color.accentColor.opacity(0.08) : nil)
+                .listRowBackground(model.focus?.id == node.id ? Color.accentColor.opacity(0.08) : Color.clear)
             }
         }
         .listStyle(.plain)
+        .scrollContentBackground(.hidden)
         .rowSheets()
         .safeAreaInset(edge: .bottom) { commentBar }
         .sheet(item: $composer) { target in
@@ -1069,4 +1110,10 @@ extension CommentSort {
         case .controversial: String(localized: "Controversial")
         }
     }
+}
+
+extension Color {
+    /// Pure black in dark mode and white in light mode, even in a sheet, where the system
+    /// background turns grey.
+    static let plainBackground = Color(UIColor { $0.userInterfaceStyle == .dark ? .black : .white })
 }
