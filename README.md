@@ -13,7 +13,7 @@ Early development (v0.1). Working today:
 - Multiple accounts, tokens kept in the Keychain
 - Feed with Subscribed / Local / All, every sort including Top windows, cursor paging
 - Card-style posts, image previews, link cards, NSFW blur, voting and saving
-- GIFs play in place; video files play inside the post after a tap, starting muted; Imgur `.gifv` too, and RedGifs if turned on in App settings
+- GIFs play in place; video files play inside the post after a tap, starting muted; Imgur `.gifv` too, and RedGifs if turned on in the NSFW settings
 - Post view with a collapsible comment tree and on-demand loading of deep replies
 - Lemmy Markdown: quotes, lists, code, spoilers, inline images
 - Guests are asked to sign in when they try to vote, post or comment

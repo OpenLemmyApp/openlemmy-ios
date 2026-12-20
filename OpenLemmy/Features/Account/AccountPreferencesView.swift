@@ -52,6 +52,7 @@ struct AccountPreferencesView: View {
     @Environment(AppModel.self) private var app
     @State private var model = AccountPreferencesModel()
     @State private var email = ""
+    @AppStorage(VideoHostPrefs.redGifsKey) private var redGifs = false
 
     private var isV4: Bool { app.client?.apiVersion == .v4 }
 
@@ -111,46 +112,85 @@ struct AccountPreferencesView: View {
 
     // MARK: Sections
 
+    /// Blurring at all is the account's `blur_nsfw` (the web follows it too); only in
+    /// lists is the app's own choice on top of it.
+    private func blurScope(_ settings: AccountSettings) -> Binding<NSFWBlurScope> {
+        Binding(
+            get: {
+                guard model.settings?.blurNSFW ?? settings.blurNSFW else { return .nowhere }
+                return app.nsfwPrefs.blurOnlyInLists ? .lists : .everywhere
+            },
+            set: { scope in
+                var local = app.nsfwPrefs
+                local.blurOnlyInLists = scope == .lists
+                app.setNSFWPrefs(local)
+                let blur = scope != .nowhere
+                if blur != (model.settings?.blurNSFW ?? settings.blurNSFW) {
+                    Task { await model.change(using: app) { $0.blurNSFW = blur } }
+                }
+            }
+        )
+    }
+
     @ViewBuilder
     private func nsfwSection(_ settings: AccountSettings) -> some View {
         Section {
             if let show = setting(\.showNSFW, reloadFeeds: true) {
                 Toggle("Show NSFW content", isOn: show)
             }
-            if settings.showNSFW {
-                Picker("In All and Local", selection: prefs.feedMode) {
-                    Text("Only from communities I joined").tag(NSFWFeedMode.joinedOnly)
-                    Text("Show all").tag(NSFWFeedMode.show)
-                    Text("Hide").tag(NSFWFeedMode.hide)
-                }
-                .pickerStyle(.navigationLink)
-            }
         } header: {
             Text("NSFW")
         } footer: {
-            if !settings.showNSFW {
-                Text("Your instance leaves NSFW posts out everywhere: feeds, communities and search. This is saved on your account, so it applies on the web too.")
+            if settings.showNSFW {
+                Text("Communities, posts you open, profiles and search show NSFW posts. Below you choose what the home feed shows and what is blurred.")
             } else {
-                switch app.nsfwPrefs.feedMode {
-                case .joinedOnly:
-                    Text("All and Local show NSFW posts only from communities you joined. A community's own page and search still show everything. This choice is kept on this device.")
-                case .show:
-                    Text("All and Local show every NSFW post your instance sends. This choice is kept on this device.")
-                case .hide:
-                    Text("NSFW posts are left out of feeds and community pages in this app, without changing your account. Search and profiles still show them, blurred. This choice is kept on this device.")
-                }
+                Text("No NSFW posts anywhere: your instance leaves them out of feeds, communities and search. This is saved on your account, so it applies on the web too.")
             }
         }
 
-        Section {
-            if let blur = setting(\.blurNSFW) {
-                Toggle("Blur NSFW images", isOn: blur)
+        if settings.showNSFW {
+            Section {
+                Toggle("Show in the home feed", isOn: prefs.showOnFrontPage)
+                if app.nsfwPrefs.showOnFrontPage {
+                    Picker("From", selection: prefs.frontPageScope) {
+                        Text("All communities").tag(NSFWFeedScope.all)
+                        Text("Communities I joined").tag(NSFWFeedScope.joined)
+                    }
+                }
+            } header: {
+                Text("Home feed")
+            } footer: {
+                if !app.nsfwPrefs.showOnFrontPage {
+                    Text("All, Local and Subscribed leave NSFW posts out. You still see them when you open a community. Kept on this device.")
+                } else if app.nsfwPrefs.frontPageScope == .joined {
+                    Text("All and Local show NSFW posts only from communities you joined. Kept on this device.")
+                } else {
+                    Text("All, Local and Subscribed show every NSFW post. Kept on this device.")
+                }
             }
-            if settings.blurNSFW {
-                Toggle("Don't blur in communities I joined", isOn: prefs.clearInJoined)
+
+            Section {
+                Picker("Blur NSFW images", selection: blurScope(settings)) {
+                    Text("Everywhere").tag(NSFWBlurScope.everywhere)
+                    Text("Only in lists").tag(NSFWBlurScope.lists)
+                    Text("Nowhere").tag(NSFWBlurScope.nowhere)
+                }
+            } footer: {
+                switch blurScope(settings).wrappedValue {
+                case .everywhere:
+                    Text("Blurred everywhere until you tap them.")
+                case .lists:
+                    Text("Blurred in the home feed, profiles, search and saved posts, which can come up in front of others. Not blurred on a community's page or a post you opened.")
+                case .nowhere:
+                    Text("Nothing is blurred. Blurring on or off is saved on your account, so it applies on the web too.")
+                }
             }
-        } footer: {
-            Text("Blurred images show when you tap them. Blurring is saved on your account; the exception for joined communities is kept on this device.")
+
+            Section {
+                Toggle("Play RedGifs videos in the app", isOn: $redGifs)
+            } footer: {
+                Text("Off: RedGifs posts show as links. On: tapping play asks api.redgifs.com for the video and downloads it from media.redgifs.com, so RedGifs sees your IP address unless Tor is on. No cookies are kept. Kept on this device.")
+            }
         }
     }
 

@@ -1,21 +1,31 @@
 import Foundation
 
-/// Which NSFW posts the All and Local feeds show. Kept on the device, per account: Lemmy
-/// itself only knows "show" and "hide" for the whole account.
-public enum NSFWFeedMode: String, CaseIterable, Codable, Sendable {
-    /// None anywhere, as if the account hid NSFW, without changing the account.
-    case hide
-    /// In All and Local, only from communities you joined. The default.
-    case joinedOnly
+/// Which NSFW posts the front page (All, Local, Subscribed) shows.
+public enum NSFWFeedScope: String, CaseIterable, Codable, Sendable {
     /// Everything the instance sends.
-    case show
+    case all
+    /// Only from communities you joined.
+    case joined
 }
 
-/// Where a list of posts is shown, for `NSFWPolicy`.
+/// Where NSFW media starts blurred.
+public enum NSFWBlurScope: String, CaseIterable, Codable, Sendable {
+    /// Everywhere, also on a community's page and a post's own page.
+    case everywhere
+    /// Only in lists that can come up in front of others: the front page, profiles,
+    /// search and lists such as saved posts. Not on pages you open on purpose.
+    case lists
+    /// Nowhere.
+    case nowhere
+}
+
+/// Where a post is shown, for `NSFWPolicy`.
 public enum FeedPlace: Sendable {
     /// All, Local or Subscribed on the front page.
     case frontPage
-    /// One community's page or a multi-community's feed, which you opened on purpose.
+    /// A list that mixes communities: a profile, search, saved posts, history.
+    case list
+    /// One community's page, a multi-community's feed or a post's own page: opened on purpose.
     case chosen
 }
 
@@ -23,45 +33,44 @@ public enum FeedPlace: Sendable {
 public struct NSFWPolicy: Hashable, Sendable {
     /// The account's `show_nsfw`. When off the instance sends no NSFW posts at all.
     public var accountShowsNSFW: Bool
-    public var feedMode: NSFWFeedMode
-    /// The account's `blur_nsfw`.
-    public var blur: Bool
-    /// Leaves media unblurred in communities you joined.
-    public var clearInJoined: Bool
+    /// Whether the front page shows NSFW posts at all.
+    public var showOnFrontPage: Bool
+    public var frontPageScope: NSFWFeedScope
+    public var blurScope: NSFWBlurScope
     public var joinedCommunityIDs: Set<Int>
 
     public init(
-        accountShowsNSFW: Bool, feedMode: NSFWFeedMode = .joinedOnly, blur: Bool = true,
-        clearInJoined: Bool = false, joinedCommunityIDs: Set<Int> = []
+        accountShowsNSFW: Bool, showOnFrontPage: Bool = true, frontPageScope: NSFWFeedScope = .all,
+        blurScope: NSFWBlurScope = .everywhere, joinedCommunityIDs: Set<Int> = []
     ) {
         self.accountShowsNSFW = accountShowsNSFW
-        self.feedMode = feedMode
-        self.blur = blur
-        self.clearInJoined = clearInJoined
+        self.showOnFrontPage = showOnFrontPage
+        self.frontPageScope = frontPageScope
+        self.blurScope = blurScope
         self.joinedCommunityIDs = joinedCommunityIDs
     }
 
-    /// Leaves nothing out and blurs everything: for guests and before the account loads.
-    public static let signedOut = NSFWPolicy(accountShowsNSFW: true, feedMode: .show, blur: true)
+    /// Leaves nothing out and blurs everything: for guests.
+    public static let signedOut = NSFWPolicy(accountShowsNSFW: true)
 
-    private func joined(_ post: Post) -> Bool {
-        joinedCommunityIDs.contains(post.community.id)
-    }
-
-    /// Whether a post belongs in a feed. Lists such as saved posts, profiles and search
-    /// do not ask: they show everything and keep the blur.
+    /// Whether a post belongs where it is shown. Only the front page leaves anything out:
+    /// other places are ones you opened on purpose, and they keep the blur.
     public func allows(_ post: Post, in place: FeedPlace) -> Bool {
-        guard post.needsNSFWGuard, accountShowsNSFW else { return true }
-        switch feedMode {
-        case .show: return true
-        case .hide: return false
-        case .joinedOnly: return place == .chosen || joined(post)
+        guard post.needsNSFWGuard, accountShowsNSFW, place == .frontPage else { return true }
+        guard showOnFrontPage else { return false }
+        switch frontPageScope {
+        case .all: return true
+        case .joined: return joinedCommunityIDs.contains(post.community.id)
         }
     }
 
-    /// Whether the post's media starts blurred.
-    public func blurs(_ post: Post) -> Bool {
-        guard post.needsNSFWGuard, blur else { return false }
-        return !(clearInJoined && joined(post))
+    /// Whether the post's media starts blurred there.
+    public func blurs(_ post: Post, in place: FeedPlace) -> Bool {
+        guard post.needsNSFWGuard else { return false }
+        switch blurScope {
+        case .everywhere: return true
+        case .lists: return place != .chosen
+        case .nowhere: return false
+        }
     }
 }

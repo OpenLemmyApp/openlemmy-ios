@@ -175,8 +175,9 @@ struct PostMediaView: View {
                 }
             }
         case let .link(url, thumbnail):
-            if redGifs, let id = RedGifs.videoID(in: url) {
-                // Only when turned on in App settings: it contacts RedGifs.
+            if redGifs, app.me?.showNSFW == true, let id = RedGifs.videoID(in: url) {
+                // Only when turned on in the NSFW settings, for an account that shows
+                // NSFW: it contacts RedGifs.
                 guarded {
                     InlineVideoView(url: url, thumbnail: thumbnail, aspectRatio: post.imageSize.map { CGFloat($0.aspectRatio) },
                                     findFile: { try await RedGifs.shared.videoFile(id: id) })

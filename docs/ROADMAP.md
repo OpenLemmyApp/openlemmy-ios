@@ -9,6 +9,19 @@ on the device; "Show NSFW" and "Blur" are the account's own switches. Hide also 
 community pages in the app; search and profiles keep everything, blurred. Feeds reload by
 themselves when a choice changes and once the account (with its follows) has loaded.
 
+**Reworked 2026-12-21** to be clearer, all in one NSFW section:
+- *Show NSFW content* (the account's `show_nsfw`, off by default as on Lemmy). Off hides
+  every other NSFW setting.
+- *Home feed*: show NSFW in All, Local and Subscribed or not; if shown, from all
+  communities (the default) or only those you joined. Community pages, posts you open,
+  profiles and search always show it.
+- *Blur*: everywhere (the default), only in lists (home feed, profiles, search, saved
+  posts: places that can come up in front of others; not a community's page or an opened
+  post), or nowhere. On/off is the account's `blur_nsfw`. The old "don't blur in
+  communities I joined" is gone: it lifted the blur in the home feed, where it matters most.
+- *RedGifs* moved here from App settings, shown and used only while NSFW is on.
+Older saved choices carry over (hide → home feed off; joined only → joined).
+
 Raised 2026-12-14 after a first week on a real phone. The account has "show NSFW" on, so
 NSFW posts from communities the user never joined land in the All and Local feeds. Reddit
 only shows NSFW in the home feed from subreddits you joined. Adult content has a large
@@ -56,7 +69,7 @@ app (Settings → App settings → Open links in the app). With Tor on they neve
 views and the browser don't use the app's Tor, so the app asks first and offers only the
 browser.
 
-✅ 2026-12-20: step 3. RedGifs links can play in the post, if turned on in App settings
+✅ 2026-12-20: step 3. RedGifs links can play in the post, if turned on (now in the NSFW settings)
 (off by default; the setting names api.redgifs.com and media.redgifs.com). The guest token
 stays in memory, requests keep no cookies and take the app's network setting, and only `.mp4`
 files on redgifs.com hosts are fetched. RedGifs is blocked in some countries (Turkey among

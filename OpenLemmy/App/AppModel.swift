@@ -502,12 +502,17 @@ final class AppModel {
         let prefs = nsfwPrefs
         guard let me else {
             // Until the account has loaded its follows are unknown, so leave out what
-            // might not belong rather than show it for a moment.
-            return NSFWPolicy(accountShowsNSFW: true, feedMode: prefs.feedMode == .show ? .show : .hide)
+            // might not belong rather than show it for a moment, and blur everything.
+            return NSFWPolicy(
+                accountShowsNSFW: true,
+                showOnFrontPage: prefs.showOnFrontPage && prefs.frontPageScope == .all
+            )
         }
+        let blur: NSFWBlurScope = !me.blurNSFW ? .nowhere : prefs.blurOnlyInLists ? .lists : .everywhere
         return NSFWPolicy(
-            accountShowsNSFW: me.showNSFW, feedMode: prefs.feedMode, blur: me.blurNSFW,
-            clearInJoined: prefs.clearInJoined, joinedCommunityIDs: Set(me.follows.map(\.id))
+            accountShowsNSFW: me.showNSFW, showOnFrontPage: prefs.showOnFrontPage,
+            frontPageScope: prefs.frontPageScope, blurScope: blur,
+            joinedCommunityIDs: Set(me.follows.map(\.id))
         )
     }
 
@@ -518,7 +523,7 @@ final class AppModel {
     /// or an NSFW or account setting changed. Joining a community does not count.
     var feedFilterKey: String {
         let policy = nsfw
-        return "\(me != nil)|\(policy.accountShowsNSFW)|\(policy.feedMode)|\(feedSettingsVersion)"
+        return "\(me != nil)|\(policy.accountShowsNSFW)|\(policy.showOnFrontPage)|\(policy.frontPageScope)|\(feedSettingsVersion)"
     }
 
     /// How the account wants things to look; Lemmy's defaults for guests.

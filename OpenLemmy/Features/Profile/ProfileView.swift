@@ -69,7 +69,7 @@ struct ProfileView<TopBar: View>: View {
                 NavigationLink(value: HomeRoute.post(post)) { EmptyView() }.opacity(0)
                 PostCard(
                     post: post,
-                    blurNSFW: app.nsfw.blurs(post),
+                    blurNSFW: app.nsfw.blurs(post, in: .list),
                     onVote: { vote in if app.requireSignIn() { Task { await feed.vote(post, vote, using: app.client) } } },
                     onSave: { if app.requireSignIn() { Task { await feed.toggleSave(post, using: app.client) } } }
                 )

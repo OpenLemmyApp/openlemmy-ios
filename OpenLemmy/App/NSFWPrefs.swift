@@ -1,12 +1,39 @@
 import Foundation
 import OpenLemmyKit
 
-/// The app's NSFW choices for one account, kept on this device only.
+/// The app's NSFW choices for one account, kept on this device only. Showing NSFW at all,
+/// and blurring at all, are the account's own settings on the instance.
 struct NSFWPrefs: Codable, Equatable {
-    /// Which NSFW posts All and Local show when the account shows NSFW at all.
-    var feedMode: NSFWFeedMode = .joinedOnly
-    /// Media in communities you joined starts unblurred.
-    var clearInJoined = false
+    /// Whether All, Local and Subscribed show NSFW posts.
+    var showOnFrontPage = true
+    var frontPageScope = NSFWFeedScope.all
+    /// When the account blurs: only in lists, not on pages opened on purpose.
+    var blurOnlyInLists = false
+
+    init() {}
+
+    private enum CodingKeys: String, CodingKey {
+        case showOnFrontPage, frontPageScope, blurOnlyInLists
+        case feedMode // Before 2026-12-21: "hide", "joinedOnly" or "show".
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        if let old = try c.decodeIfPresent(String.self, forKey: .feedMode) {
+            showOnFrontPage = old != "hide"
+            frontPageScope = old == "joinedOnly" ? .joined : .all
+        }
+        showOnFrontPage = try c.decodeIfPresent(Bool.self, forKey: .showOnFrontPage) ?? showOnFrontPage
+        frontPageScope = try c.decodeIfPresent(NSFWFeedScope.self, forKey: .frontPageScope) ?? frontPageScope
+        blurOnlyInLists = try c.decodeIfPresent(Bool.self, forKey: .blurOnlyInLists) ?? false
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(showOnFrontPage, forKey: .showOnFrontPage)
+        try c.encode(frontPageScope, forKey: .frontPageScope)
+        try c.encode(blurOnlyInLists, forKey: .blurOnlyInLists)
+    }
 
     private static let key = "nsfw.prefsByAccount"
 

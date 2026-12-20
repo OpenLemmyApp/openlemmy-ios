@@ -227,45 +227,49 @@ struct NSFWPolicyTests {
         )
     }
 
-    @Test func joinedOnlyOnTheFrontPage() {
-        let policy = NSFWPolicy(accountShowsNSFW: true, feedMode: .joinedOnly, joinedCommunityIDs: [1])
+    @Test func homeFeedFromJoinedOnly() {
+        let policy = NSFWPolicy(accountShowsNSFW: true, frontPageScope: .joined, joinedCommunityIDs: [1])
         #expect(policy.allows(post(nsfw: true, community: 1), in: .frontPage))
         #expect(!policy.allows(post(nsfw: true, community: 2), in: .frontPage))
         // A community marked NSFW counts, even if the post itself is not marked.
         #expect(!policy.allows(post(nsfw: false, community: 3, communityNSFW: true), in: .frontPage))
         #expect(policy.allows(post(nsfw: false, community: 2), in: .frontPage))
-        // A community you opened shows everything.
+        // A community you opened, profiles and search show everything.
         #expect(policy.allows(post(nsfw: true, community: 2), in: .chosen))
+        #expect(policy.allows(post(nsfw: true, community: 2), in: .list))
     }
 
-    @Test func hideAndShow() {
-        let hide = NSFWPolicy(accountShowsNSFW: true, feedMode: .hide, joinedCommunityIDs: [1])
-        #expect(!hide.allows(post(nsfw: true, community: 1), in: .frontPage))
-        #expect(!hide.allows(post(nsfw: true, community: 1), in: .chosen))
-        #expect(hide.allows(post(nsfw: false, community: 1), in: .chosen))
+    @Test func homeFeedOffAndAll() {
+        let off = NSFWPolicy(accountShowsNSFW: true, showOnFrontPage: false, joinedCommunityIDs: [1])
+        #expect(!off.allows(post(nsfw: true, community: 1), in: .frontPage))
+        #expect(off.allows(post(nsfw: true, community: 1), in: .chosen))
+        #expect(off.allows(post(nsfw: false, community: 1), in: .frontPage))
 
-        let show = NSFWPolicy(accountShowsNSFW: true, feedMode: .show)
-        #expect(show.allows(post(nsfw: true, community: 2), in: .frontPage))
+        // The default once NSFW is on: everything, everywhere.
+        let all = NSFWPolicy(accountShowsNSFW: true)
+        #expect(all.allows(post(nsfw: true, community: 2), in: .frontPage))
 
         // When the account hides NSFW the instance already leaves it out; nothing to add.
-        let accountOff = NSFWPolicy(accountShowsNSFW: false, feedMode: .hide)
+        let accountOff = NSFWPolicy(accountShowsNSFW: false, showOnFrontPage: false)
         #expect(accountOff.allows(post(nsfw: true, community: 2), in: .frontPage))
     }
 
     @Test func blur() {
-        let joined = post(nsfw: true, community: 1)
-        let other = post(nsfw: true, community: 2)
-        var policy = NSFWPolicy(accountShowsNSFW: true, blur: true, joinedCommunityIDs: [1])
-        #expect(policy.blurs(joined))
-        #expect(policy.blurs(other))
-        #expect(!policy.blurs(post(nsfw: false, community: 2)))
+        let nsfw = post(nsfw: true, community: 1)
+        let safe = post(nsfw: false, community: 1)
+        let everywhere = NSFWPolicy(accountShowsNSFW: true, blurScope: .everywhere, joinedCommunityIDs: [1])
+        for place in [FeedPlace.frontPage, .list, .chosen] {
+            #expect(everywhere.blurs(nsfw, in: place))
+            #expect(!everywhere.blurs(safe, in: place))
+        }
+        // Joining a community never lifts the blur in the home feed.
+        let lists = NSFWPolicy(accountShowsNSFW: true, blurScope: .lists, joinedCommunityIDs: [1])
+        #expect(lists.blurs(nsfw, in: .frontPage))
+        #expect(lists.blurs(nsfw, in: .list))
+        #expect(!lists.blurs(nsfw, in: .chosen))
 
-        policy.clearInJoined = true
-        #expect(!policy.blurs(joined))
-        #expect(policy.blurs(other))
-
-        policy.blur = false
-        #expect(!policy.blurs(other))
-        #expect(NSFWPolicy.signedOut.blurs(other))
+        let nowhere = NSFWPolicy(accountShowsNSFW: true, blurScope: .nowhere)
+        #expect(!nowhere.blurs(nsfw, in: .frontPage))
+        #expect(NSFWPolicy.signedOut.blurs(nsfw, in: .chosen))
     }
 }

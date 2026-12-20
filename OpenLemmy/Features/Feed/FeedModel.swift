@@ -23,6 +23,11 @@ final class FeedModel {
     private let loader: Loader?
     /// True for the home and community feeds, false for profiles and saved posts.
     var isNormalListing: Bool { loader == nil && community == nil }
+    /// Where these posts are shown, for the NSFW rules.
+    var place: FeedPlace {
+        if loader != nil { return .list }
+        return community == nil && multiCommunityID == nil ? .frontPage : .chosen
+    }
 
     private var cursor: String?
     private var generation = 0
@@ -55,7 +60,6 @@ final class FeedModel {
         guard loader == nil else { return true }
         if post.isHidden { return false }
         if post.isRead, UserDefaults.standard.bool(forKey: Self.hideReadKey) { return false }
-        let place: FeedPlace = community == nil && multiCommunityID == nil ? .frontPage : .chosen
         return policy.allows(post, in: place)
     }
 
