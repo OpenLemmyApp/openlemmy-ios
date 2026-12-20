@@ -24,3 +24,9 @@ PNGs with `swift design/svg_to_png.swift 2 design/logo/*.svg`.
 
 The name is set in Inter (© The Inter Project Authors, SIL Open Font License 1.1, see
 `design/fonts/OFL.txt`) and turned into outlines, so the files don't need the font.
+
+## GitHub mark
+
+`Assets.xcassets/GitHubMark` is `mark-github-24.svg` from GitHub's Octicons
+(https://github.com/primer/octicons, MIT license). It links to the app's GitHub
+organization, as GitHub's logo guidelines allow; GitHub and its logo are GitHub, Inc.'s.

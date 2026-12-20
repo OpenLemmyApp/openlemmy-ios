@@ -21,10 +21,22 @@ extension View {
     func externalLinks(_ link: Binding<URL?>) -> some View {
         modifier(ExternalLinkModifier(link: link))
     }
+
+    /// Opens a link in the default browser, never in a Safari view: for the app's own
+    /// pages, such as its GitHub. With Tor on it asks first, as `externalLinks` does.
+    func browserLinks(_ link: Binding<URL?>) -> some View {
+        modifier(ExternalLinkModifier(link: link, alwaysBrowser: true))
+    }
+}
+
+/// The app's own pages on the web.
+enum AppLinks {
+    static let github = URL(string: "https://github.com/OpenLemmyApp")!
 }
 
 private struct ExternalLinkModifier: ViewModifier {
     @Binding var link: URL?
+    var alwaysBrowser = false
     @Environment(AppModel.self) private var app
     @AppStorage(ExternalLinkPrefs.inAppBrowserKey) private var inAppBrowser = true
     @State private var outsideTor: URL?
@@ -58,7 +70,7 @@ private struct ExternalLinkModifier: ViewModifier {
     private func open(_ url: URL) {
         if app.tor.isEnabled {
             outsideTor = url
-        } else if inAppBrowser, SafeLinks.isWebURL(url) {
+        } else if inAppBrowser, !alwaysBrowser, SafeLinks.isWebURL(url) {
             inApp = IdentifiedURL(url: url)
         } else {
             UIApplication.shared.open(url)

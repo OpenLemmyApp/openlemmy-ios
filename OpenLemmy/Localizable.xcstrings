@@ -14235,6 +14235,16 @@
           }
         }
       }
+    },
+    "OpenLemmy on GitHub": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub'da OpenLemmy"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

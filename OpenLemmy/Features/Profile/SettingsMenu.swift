@@ -8,6 +8,7 @@ struct SettingsMenu: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     @State private var path: [HomeRoute] = []
+    @State private var browserLink: URL?
 
     private var isSignedIn: Bool { app.activeAccount?.isGuest == false }
 
@@ -94,7 +95,26 @@ struct SettingsMenu: View {
                         Label("About OpenLemmy", systemImage: "info.circle")
                     }
                 }
+                Section {
+                    Button {
+                        browserLink = AppLinks.github
+                    } label: {
+                        Image("GitHubMark")
+                            .renderingMode(.template)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 30, height: 30)
+                            .foregroundStyle(.secondary)
+                            .padding(8)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("OpenLemmy on GitHub")
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
+                }
             }
+            .browserLinks($browserLink)
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
