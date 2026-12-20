@@ -29,7 +29,7 @@ Early development (v0.1). Working today:
 - Sign in with the services an instance offers (OAuth, Lemmy 1.0), in a private in-app browser
 - Connect over Tor, built into the app: switch it on from the welcome screen or Settings; nothing is sent until Tor is connected
 - Tor bridges where Tor is blocked: Snowflake, Tor Browser's built-in obfs4 bridges, or your own
-- A post opens on a page of its own, its picture edge to edge; swipe up for the next post in the list, and open the comments from the comment button
+- A post opens on a page of its own, its picture edge to edge (tap it to zoom full screen); swipe up for the next post in the list, and open the comments from the comment button
 - Privacy settings: an app lock with Face ID, Touch ID or the passcode; hiding the app in the app switcher; tracking tags (utm_, fbclid…) taken off links you open or post; pictures from other sites only after a tap; clearing kept pictures and videos. Uploaded photos lose their location and camera details
 - Account deletion (App Store requirement)
 - In English and Turkish: the app follows the phone's language, or the one picked in Settings → OpenLemmy → Language

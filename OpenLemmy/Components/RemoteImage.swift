@@ -9,6 +9,8 @@ struct RemoteImage<Content: View>: View {
     /// The longest side the picture is shown at, in points. Nil keeps it full size.
     let maxSize: CGFloat?
     var animated = false
+    /// Loads even with pictures from other sites turned off: the person asked for this one.
+    var approved = false
     private let content: (AsyncImagePhase) -> Content
 
     @Environment(\.displayScale) private var displayScale
@@ -24,7 +26,7 @@ struct RemoteImage<Content: View>: View {
     /// With pictures from other sites turned off, those wait for a tap. Large pictures
     /// offer the button; small ones (avatars, icons) just keep their placeholder.
     private var waitsForTap: Bool {
-        guard !loadsExternal, let url, allowedURL != url, current == nil else { return false }
+        guard !loadsExternal, !approved, let url, allowedURL != url, current == nil else { return false }
         return !Self.isOnInstance(url, instance: app.instance?.host)
     }
 
@@ -33,11 +35,12 @@ struct RemoteImage<Content: View>: View {
         return host == instance || host.hasSuffix("." + instance)
     }
 
-    init(url: URL?, maxSize: CGFloat? = nil, animated: Bool = false,
+    init(url: URL?, maxSize: CGFloat? = nil, animated: Bool = false, approved: Bool = false,
          @ViewBuilder content: @escaping (AsyncImagePhase) -> Content) {
         self.url = url
         self.maxSize = maxSize
         self.animated = animated
+        self.approved = approved
         self.content = content
     }
 

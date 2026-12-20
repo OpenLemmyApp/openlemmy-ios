@@ -2892,6 +2892,16 @@
         }
       }
     },
+    "Couldn't load the picture": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görsel yüklenemedi"
+          }
+        }
+      }
+    },
     "Couldn't load the settings": {
       "localizations": {
         "tr": {
@@ -7200,6 +7210,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Topluluğu açar"
+          }
+        }
+      }
+    },
+    "Opens the picture full screen": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görseli tam ekran açar"
           }
         }
       }

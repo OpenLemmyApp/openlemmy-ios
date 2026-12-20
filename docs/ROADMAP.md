@@ -104,7 +104,10 @@ the comment button as a sheet over the post (half height, pulled up for all of i
 sort at its top and a glass "Add a comment" at its bottom. A post opened from a link or the
 inbox shows alone; a link to one comment opens its thread at once.
 
-Not yet: tapping a picture to see it full screen and zoom.
+Tapping the picture opens it full screen, zooming out of the post: pinch or double-tap to
+zoom (double-tap zooms on the tapped spot), drag a zoomed picture around, pull down or tap ✕
+to close; a single tap hides the buttons. Pictures inside a post's text or in comments do not
+open this way yet.
 
 ## Settings layout and privacy switches
 

@@ -160,6 +160,10 @@ struct PostMediaView: View {
     /// On the post's own page: pictures run from edge to edge, square-cornered and as
     /// tall as the room given.
     var edgeToEdge = false
+    /// Set where a tap on the picture opens it full screen; the namespace lets it zoom
+    /// out of the picture.
+    var onOpenImage: ((URL) -> Void)?
+    var zoomNamespace: Namespace.ID?
 
     @State private var revealed = false
     @AppStorage(VideoHostPrefs.redGifsKey) private var redGifs = false
@@ -224,7 +228,16 @@ struct PostMediaView: View {
         RemoteImage(url: url, maxSize: 700, animated: app.display.playsAnimations) { phase in
             switch phase {
             case let .success(image):
-                image.resizable().scaledToFit()
+                if let onOpenImage, !(blurNSFW && !revealed) {
+                    image.resizable().scaledToFit()
+                        .contentShape(Rectangle())
+                        .onTapGesture { onOpenImage(url) }
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityHint("Opens the picture full screen")
+                        .modifier(ZoomSource(id: url, namespace: zoomNamespace))
+                } else {
+                    image.resizable().scaledToFit()
+                }
             case .failure:
                 linkCard(url: url, thumbnail: nil, systemImage: "photo")
             default:
@@ -369,4 +382,18 @@ struct VoteControl: View {
 extension Color {
     static let upvote = Color.orange
     static let downvote = Color.indigo
+}
+
+/// Marks the picture the full-screen viewer zooms out of.
+private struct ZoomSource: ViewModifier {
+    let id: URL
+    let namespace: Namespace.ID?
+
+    func body(content: Content) -> some View {
+        if let namespace {
+            content.matchedTransitionSource(id: id, in: namespace)
+        } else {
+            content
+        }
+    }
 }
