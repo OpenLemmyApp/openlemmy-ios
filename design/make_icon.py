@@ -332,7 +332,6 @@ VARIANTS = {
     "Pink": lambda: version2(srgb(1.00, 0.36, 0.60), gel("#FFC6DD", "#FF5E9C", "#D92B6F", "#9E144C")),
     "Wink": lambda: version2(wink=True),
     "Hurt": lambda: version2(hurt="wrap"),
-    "HurtEar": lambda: version2(hurt="ear"),
     "Sleepy": lambda: version2(sleepy=True),
     "Terminal": lambda: screen("#45FF8A", srgb(0.02, 0.10, 0.05)),
     "Amber": lambda: screen("#FFB23F", srgb(0.10, 0.05, 0.01)),

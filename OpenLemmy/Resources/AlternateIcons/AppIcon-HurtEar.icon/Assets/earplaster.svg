@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <defs><linearGradient id="tape" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBE0C3"/><stop offset="1" stop-color="#EBC29B"/></linearGradient></defs>
-  <g transform="translate(512 512) scale(0.84) translate(-512 -563.5)">
-    <g transform="rotate(-50 872 382)"><rect x="813.0" y="359.0" width="118" height="46" rx="23.0" fill="url(#tape)"/><rect x="851.94" y="366.36" width="40.120000000000005" height="31.28" rx="8" fill="#E9B98F"/><circle cx="829.52" cy="373.72" r="3.2" fill="#C98F62"/><circle cx="829.52" cy="390.28" r="3.2" fill="#C98F62"/><circle cx="838.96" cy="373.72" r="3.2" fill="#C98F62"/><circle cx="838.96" cy="390.28" r="3.2" fill="#C98F62"/><circle cx="905.04" cy="373.72" r="3.2" fill="#C98F62"/><circle cx="905.04" cy="390.28" r="3.2" fill="#C98F62"/><circle cx="914.48" cy="373.72" r="3.2" fill="#C98F62"/><circle cx="914.48" cy="390.28" r="3.2" fill="#C98F62"/></g>
-  </g>
-</svg>

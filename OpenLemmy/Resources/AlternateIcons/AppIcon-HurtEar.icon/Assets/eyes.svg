@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <defs><radialGradient id="eyeL" gradientUnits="userSpaceOnUse" cx="372.1" cy="644.3" r="46" fx="358.1" fy="626.3"><stop offset="0" stop-color="#8CC8FF"/><stop offset="0.35" stop-color="#3B8CFF"/><stop offset="0.8" stop-color="#0F55E0"/><stop offset="1" stop-color="#0A3BA8"/></radialGradient><radialGradient id="eyeR" gradientUnits="userSpaceOnUse" cx="652.3" cy="644.3" r="46" fx="638.3" fy="626.3"><stop offset="0" stop-color="#8CC8FF"/><stop offset="0.35" stop-color="#3B8CFF"/><stop offset="0.8" stop-color="#0F55E0"/><stop offset="1" stop-color="#0A3BA8"/></radialGradient><radialGradient id="nose" gradientUnits="userSpaceOnUse" cx="512.0" cy="784.2" r="84" fx="490.0" fy="754.2"><stop offset="0" stop-color="#8CC8FF"/><stop offset="0.35" stop-color="#3B8CFF"/><stop offset="0.8" stop-color="#0F55E0"/><stop offset="1" stop-color="#0A3BA8"/></radialGradient></defs>
-  <g transform="translate(512 512) scale(0.84) translate(-512 -563.5)">
-    <circle cx="372.1" cy="644.3" r="43" fill="url(#eyeL)"/>
-    <circle cx="652.3" cy="644.3" r="43" fill="url(#eyeR)"/>
-  </g>
-</svg>
