@@ -211,7 +211,6 @@ final class PostDetailModel {
 
     /// Comments being deleted (erasing takes two requests, so it can take a moment).
     private(set) var deleting: Set<Int> = []
-    private(set) var isDeletingPost = false
 
     func delete(_ comment: Comment, erase: Bool, accountID: String?, using client: (any LemmyClient)?) async {
         guard let client, client.isAuthenticated else { return }
@@ -229,39 +228,282 @@ final class PostDetailModel {
         }
     }
 
-    /// Returns true when the post was deleted.
-    func deletePost(erase: Bool, using client: (any LemmyClient)?) async -> Bool {
-        guard let client, client.isAuthenticated else { return false }
-        isDeletingPost = true
-        defer { isDeletingPost = false }
-        do {
-            post = erase ? try await client.erasePost(post) : try await client.deletePost(id: post.id, true)
-            return true
-        } catch {
-            self.error = error.localizedDescription
-            return false
-        }
+    /// Reads the post again: fresh counts, and the instance marks it read.
+    func refreshPost(using client: (any LemmyClient)?) async {
+        guard let client else { return }
+        if let fresh = try? await client.post(id: post.id) { post = fresh }
     }
 
     func clearError() { error = nil }
 }
 
+/// A post on a page of its own. Opened from a list, swiping up moves on to the list's next
+/// post and swiping down goes back. Opened from a link or the inbox, it is that post alone.
+/// The comments open over it, from the comment button.
 struct PostDetailView: View {
     let onChange: (Post) -> Void
+    private let start: Post
+    private let focus: Comment?
+    private let feed: FeedModel?
 
     @Environment(AppModel.self) private var app
     @Environment(HomeModel.self) private var home
     @Environment(\.dismiss) private var dismiss
-    @State private var model: PostDetailModel
-    @State private var composer: CommentComposerTarget?
-    @State private var editingPost: Post?
-    @State private var isConfirmingPostDelete = false
-    @AppStorage(DeleteChoices.alwaysEraseKey) private var alwaysErase = false
+    @State private var currentID: Int?
+    /// The latest copy of posts changed while paging, such as by a vote or a delete.
+    @State private var changed: [Int: Post] = [:]
+    @State private var reading: Post?
+    @State private var insets = EdgeInsets()
 
-    init(post: Post, focus: Comment? = nil, onChange: @escaping (Post) -> Void) {
+    init(post: Post, focus: Comment? = nil, feed: FeedModel? = nil, onChange: @escaping (Post) -> Void) {
+        start = post
+        self.focus = focus
+        self.feed = feed
         self.onChange = onChange
+        _currentID = State(initialValue: post.id)
+    }
+
+    private var pages: [Post] {
+        var list = [start]
+        if let feed, feed.posts.contains(where: { $0.id == start.id }) {
+            list = feed.posts.filter { $0.id == start.id || !app.isHidden($0) }
+        }
+        return list.compactMap { post in
+            let latest = changed[post.id] ?? post
+            return latest.isDeleted ? nil : latest
+        }
+    }
+
+    private var current: Post? { pages.first { $0.id == currentID } ?? pages.first }
+
+    var body: some View {
+        ScrollView(.vertical) {
+            LazyVStack(spacing: 0) {
+                ForEach(pages) { post in
+                    PostPage(
+                        post: post,
+                        focus: post.id == start.id ? focus : nil,
+                        place: feed?.place ?? .chosen,
+                        isCurrent: post.id == currentID,
+                        onChange: onChange,
+                        onReadMore: { reading = $0 }
+                    )
+                    // Pages run under the top bar and the home indicator, so each one is
+                    // exactly a swipe tall and none shows behind the bars; what is on
+                    // them stays clear of the bars.
+                    .padding(.top, insets.top)
+                    .padding(.bottom, insets.bottom)
+                    .containerRelativeFrame(.vertical)
+                }
+            }
+            .scrollTargetLayout()
+        }
+        .scrollTargetBehavior(.paging)
+        .scrollPosition(id: $currentID)
+        .scrollIndicators(.hidden)
+        .ignoresSafeArea(.container, edges: .vertical)
+        .background {
+            GeometryReader { proxy in
+                Color.clear
+                    .onAppear { insets = proxy.safeAreaInsets }
+                    .onChange(of: proxy.safeAreaInsets) { _, new in insets = new }
+            }
+        }
+        .toolbarVisibility(.hidden, for: .tabBar)
+        .navigationTitle(current.map { "c/\($0.community.name)" } ?? "")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if let current {
+                ToolbarItem(placement: .topBarTrailing) {
+                    PostMenu(post: current)
+                }
+            }
+        }
+        .navigationDestination(item: $reading) { PostTextView(post: $0) }
+        .onChange(of: currentID) { _, id in
+            guard let feed, let post = pages.first(where: { $0.id == id }) else { return }
+            Task { await feed.loadMoreIfNeeded(current: post, using: app.client) }
+        }
+        .onChange(of: home.updatedPost) { _, post in
+            guard let post, pages.contains(where: { $0.id == post.id }) else { return }
+            changed[post.id] = post
+            // The last post left was deleted: nothing to show.
+            if pages.isEmpty { dismiss() }
+        }
+    }
+}
+
+/// One post filling the screen: its media edge to edge, its text cut to fit.
+private struct PostPage: View {
+    let place: FeedPlace
+    let isCurrent: Bool
+    let onChange: (Post) -> Void
+    let onReadMore: (Post) -> Void
+
+    @Environment(AppModel.self) private var app
+    @Environment(HomeModel.self) private var home
+    @State private var model: PostDetailModel
+    @State private var showsComments = false
+    @State private var refreshed = false
+    @State private var pageHeight: CGFloat = 0
+
+    init(post: Post, focus: Comment?, place: FeedPlace, isCurrent: Bool,
+         onChange: @escaping (Post) -> Void, onReadMore: @escaping (Post) -> Void) {
+        self.place = place
+        self.isCurrent = isCurrent
+        self.onChange = onChange
+        self.onReadMore = onReadMore
         _model = State(initialValue: PostDetailModel(post: post, focus: focus))
     }
+
+    private var hasMedia: Bool { model.post.media != nil }
+    private var bodyText: String? {
+        guard let body = model.post.body?.trimmingCharacters(in: .whitespacesAndNewlines), !body.isEmpty else { return nil }
+        return body
+    }
+
+    var body: some View {
+        let post = model.post
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 10) {
+                PostHeader(post: post, offersOwnerActions: false, showsMenu: false)
+                Text(post.title)
+                    .font(.title3.weight(.semibold))
+                    .lineLimit(8)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !post.tags.isEmpty {
+                    PostTagList(tags: post.tags)
+                }
+                if post.needsNSFWGuard || post.isFeaturedInCommunity || post.isLocked || post.isRemoved {
+                    PostFlags(post: post)
+                }
+            }
+            .padding(.horizontal, 16)
+
+            if hasMedia {
+                PostMediaView(post: post, blurNSFW: app.nsfw.blurs(post, in: place) && post.needsNSFWGuard,
+                              media: post.media, edgeToEdge: true)
+                    // Alone, the media takes the room left and sits in its middle. With
+                    // text below it, it leaves the text some room.
+                    .frame(maxWidth: .infinity,
+                           maxHeight: bodyText == nil ? .infinity : max(pageHeight * 0.45, 200))
+            }
+
+            if let bodyText {
+                BodyPreview(text: bodyText) { onReadMore(post) }
+                    .padding(.horizontal, 16)
+            } else if !hasMedia {
+                Spacer(minLength: 0)
+            }
+
+            PostActionBar(
+                post: post,
+                onVote: { vote in if app.requireSignIn() { Task { await model.vote(vote, using: app.client) } } },
+                onSave: { if app.requireSignIn() { Task { await model.toggleSave(using: app.client) } } },
+                onComments: { showsComments = true }
+            )
+            .padding(.horizontal, 16)
+        }
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
+        .clipped()
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pageHeight = $0 }
+        .sheet(isPresented: $showsComments) {
+            CommentsSheet(model: model)
+        }
+        .task(id: isCurrent) {
+            guard isCurrent, !refreshed else { return }
+            refreshed = true
+            // A link to one comment opens its thread at once.
+            if model.focus != nil { showsComments = true }
+            // Reading the post fresh also marks it read on the instance.
+            await model.refreshPost(using: app.client)
+        }
+        .onChange(of: model.post) { _, post in onChange(post) }
+        // Changes made from the "…" menu (hide, mark read) arrive through Home.
+        .onChange(of: home.updatedPost) { _, post in
+            if let post, post.id == model.post.id, post != model.post { model.post = post }
+        }
+        .onChange(of: home.updatedComment) { _, comment in if let comment { model.update(comment) } }
+        .onChange(of: home.updatedBan) { _, ban in if let ban { model.apply(ban) } }
+    }
+}
+
+/// The start of a post's text, as much as fits, with "Read more" when it doesn't all fit.
+private struct BodyPreview: View {
+    let text: String
+    let onReadMore: () -> Void
+
+    @State private var fullHeight: CGFloat = 0
+    @State private var shownHeight: CGFloat = 0
+
+    private var isCut: Bool { fullHeight > shownHeight + 1 }
+
+    var body: some View {
+        MarkdownView(text)
+            .fixedSize(horizontal: false, vertical: true)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fullHeight = $0 }
+            // A minimum of zero: the frame takes the room it is given, not the text's height.
+            .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { shownHeight = $0 }
+            .clipped()
+            .overlay(alignment: .bottom) {
+                if isCut {
+                    VStack(spacing: 0) {
+                        LinearGradient(colors: [Color(.systemBackground).opacity(0), Color(.systemBackground)],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: 48)
+                            .allowsHitTesting(false)
+                        Button(action: onReadMore) {
+                            Text("Read more")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, 6)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.tint)
+                        .background(Color(.systemBackground))
+                    }
+                }
+            }
+    }
+}
+
+/// The whole text of a post, from "Read more".
+private struct PostTextView: View {
+    let post: Post
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                PostHeader(post: post, offersOwnerActions: false, showsMenu: false)
+                Text(post.title)
+                    .font(.title3.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                if let body = post.body {
+                    MarkdownView(body)
+                        .textSelection(.enabled)
+                }
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .toolbarVisibility(.hidden, for: .tabBar)
+        .navigationTitle("c/\(post.community.name)")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// A post's comments, over the post: half the screen, pulled up for all of it.
+private struct CommentsSheet: View {
+    @Bindable var model: PostDetailModel
+
+    @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
+    @State private var composer: CommentComposerTarget?
+    // Profiles and communities opened from a comment open in here, above the post.
+    @State private var path: [HomeRoute] = []
 
     private func load() async {
         model.collapsesBots = app.display.collapseBotComments
@@ -269,26 +511,50 @@ struct PostDetailView: View {
     }
 
     var body: some View {
-        ScrollViewReader { proxy in
-            detailList
-                // A single thread sits below the post: bring it into view once it loads.
-                .onChange(of: model.isLoading) { wasLoading, isLoading in
-                    guard wasLoading, !isLoading, let focus = model.focus else { return }
-                    withAnimation { proxy.scrollTo("focus-\(focus.id)", anchor: .top) }
+        NavigationStack(path: $path) {
+            ScrollViewReader { proxy in
+                list
+                    // A single thread: bring it into view once it loads.
+                    .onChange(of: model.isLoading) { wasLoading, isLoading in
+                        guard wasLoading, !isLoading, let focus = model.focus else { return }
+                        withAnimation { proxy.scrollTo("focus-\(focus.id)", anchor: .top) }
+                    }
+            }
+            .navigationTitle("Comments")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close", systemImage: "xmark") { dismiss() }
                 }
+            }
+            .homeRouteDestinations()
         }
+        .routes(into: $path)
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .presentationContentInteraction(.scrolls)
     }
 
-    private var detailList: some View {
+    private var list: some View {
         List {
-            PostCard(
-                post: model.post,
-                blurNSFW: app.nsfw.blurs(model.post, in: .chosen),
-                showsBody: true,
-                onVote: { vote in if app.requireSignIn() { Task { await model.vote(vote, using: app.client) } } },
-                onSave: { if app.requireSignIn() { Task { await model.toggleSave(using: app.client) } } }
-            )
-            .listRowInsets(EdgeInsets())
+            HStack {
+                Menu {
+                    Picker("Sort comments", selection: $model.sort) {
+                        ForEach(CommentSort.allCases, id: \.self) { sort in
+                            Text(sort.title).tag(sort)
+                        }
+                    }
+                } label: {
+                    MenuChip(title: model.sort.title, systemImage: "arrow.up.arrow.down")
+                }
+                .tint(.primary)
+                .accessibilityLabel("Sort comments")
+                Spacer()
+                Text("\(model.post.commentCount) comments")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.borderless)
             .listRowSeparator(.hidden)
 
             if let focus = model.focus {
@@ -329,7 +595,7 @@ struct PostDetailView: View {
                     isCollapsed: model.collapsed.contains(node.id),
                     isLoadingReplies: model.loadingReplies.contains(node.id),
                     canLoadReplies: !model.exhausted.contains(node.id),
-                    isMine: isMine(node.comment.creator),
+                    isMine: app.isMe(node.comment.creator),
                     canReply: !model.post.isLocked,
                     moderates: app.canModerate(model.post.community) ? model.post.community : nil,
                     isDeleting: model.deleting.contains(node.id),
@@ -366,68 +632,14 @@ struct PostDetailView: View {
         }
         .listStyle(.plain)
         .rowSheets()
-        .disabled(model.isDeletingPost)
-        .overlay {
-            if model.isDeletingPost {
-                WorkingBadge("Deleting…")
-            }
-        }
         .safeAreaInset(edge: .bottom) { commentBar }
         .sheet(item: $composer) { target in
             CommentComposer(target: target) { saved in
                 if case .edit = target { model.update(saved) } else { model.add(saved) }
             }
         }
-        .sheet(item: $editingPost) { post in
-            PostComposer(editing: post) { saved in model.post = saved }
-        }
-        .navigationTitle("c/\(model.post.community.name)")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if isMine(model.post.creator) && !model.post.isDeleted {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button("Edit post", systemImage: "pencil") { editingPost = model.post }
-                        Button("Delete post", systemImage: "trash", role: .destructive) { isConfirmingPostDelete = true }
-                    } label: {
-                        if model.isDeletingPost {
-                            ProgressView()
-                        } else {
-                            Label("More", systemImage: "ellipsis")
-                        }
-                    }
-                    .disabled(model.isDeletingPost)
-                    // Asked from the button, so on iOS 26 the question opens beside it.
-                    .confirmationDialog("Delete this post?", isPresented: $isConfirmingPostDelete, titleVisibility: .visible) {
-                        DeleteChoices.buttons(alwaysErase: alwaysErase) { erase in
-                            Task { if await model.deletePost(erase: erase, using: app.client) { dismiss() } }
-                        }
-                    } message: {
-                        DeleteChoices.message(alwaysErase: alwaysErase)
-                    }
-                }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Picker("Sort comments", selection: $model.sort) {
-                        ForEach(CommentSort.allCases, id: \.self) { sort in
-                            Text(sort.title).tag(sort)
-                        }
-                    }
-                } label: {
-                    Label("Sort", systemImage: "arrow.up.arrow.down")
-                }
-            }
-        }
         .refreshable { await load() }
         .task(id: model.sort) { await load() }
-        .onChange(of: model.post) { _, post in onChange(post) }
-        // Changes made from the post's "…" menu (hide, mark read) arrive through Home.
-        .onChange(of: home.updatedPost) { _, post in
-            if let post, post.id == model.post.id, post != model.post { model.post = post }
-        }
-        .onChange(of: home.updatedComment) { _, comment in if let comment { model.update(comment) } }
-        .onChange(of: home.updatedBan) { _, ban in if let ban { model.apply(ban) } }
         .alert(
             "Something went wrong",
             isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.clearError() } }),
@@ -436,40 +648,36 @@ struct PostDetailView: View {
         )
     }
 
-    private func isMine(_ person: Person) -> Bool {
-        app.isMe(person)
-    }
-
     @ViewBuilder
     private var commentBar: some View {
-        Group {
-            if model.post.isLocked {
-                Label("Comments are locked", systemImage: "lock.fill")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-            } else {
-                Button {
-                    if app.requireSignIn() { composer = .replyToPost(model.post) }
-                } label: {
-                    HStack {
-                        Text("Add a comment")
-                        Spacer()
-                        Image(systemName: "square.and.pencil")
-                    }
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                    .background(Color(.secondarySystemBackground), in: Capsule())
+        if model.post.isLocked {
+            Label("Comments are locked", systemImage: "lock.fill")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 12)
+                .glassBackground(in: Capsule())
+                .padding(.bottom, 8)
+        } else {
+            Button {
+                if app.requireSignIn() { composer = .replyToPost(model.post) }
+            } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "plus")
+                        .font(.body.weight(.semibold))
+                    Text("Add a comment")
+                    Spacer(minLength: 0)
                 }
-                .buttonStyle(.plain)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 14)
+                .contentShape(Capsule())
             }
+            .buttonStyle(.plain)
+            .glassBackground(in: Capsule())
+            .padding(.horizontal, 16)
+            .padding(.bottom, 8)
         }
-        .background(.bar)
     }
 }
 

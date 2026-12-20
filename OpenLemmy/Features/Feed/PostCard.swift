@@ -64,6 +64,8 @@ struct PostHeader: View {
     let post: Post
     var onSave: (() -> Void)?
     var offersOwnerActions = true
+    /// Off on the post's own page, where the "…" sits in the top bar.
+    var showsMenu = true
 
     /// On the community's own page the name leads nowhere new.
     private var opensCommunity: Bool { shownCommunityID != post.community.id }
@@ -114,12 +116,14 @@ struct PostHeader: View {
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 0)
-            PostMenu(post: post, onSave: onSave, offersOwnerActions: offersOwnerActions)
+            if showsMenu {
+                PostMenu(post: post, onSave: onSave, offersOwnerActions: offersOwnerActions)
+            }
         }
     }
 }
 
-private struct PostFlags: View {
+struct PostFlags: View {
     let post: Post
 
     var body: some View {
@@ -153,6 +157,9 @@ struct PostMediaView: View {
     let post: Post
     let blurNSFW: Bool
     var media: PostMedia?
+    /// On the post's own page: pictures run from edge to edge, square-cornered and as
+    /// tall as the room given.
+    var edgeToEdge = false
 
     @State private var revealed = false
     @AppStorage(VideoHostPrefs.redGifsKey) private var redGifs = false
@@ -226,8 +233,8 @@ struct PostMediaView: View {
                     .overlay { ProgressView() }
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: 520)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .frame(maxWidth: .infinity, maxHeight: edgeToEdge ? .infinity : 520)
+        .clipShape(RoundedRectangle(cornerRadius: edgeToEdge ? 0 : 12))
         .accessibilityLabel(post.altText ?? post.title)
     }
 
@@ -262,6 +269,7 @@ struct PostMediaView: View {
             .foregroundStyle(.primary)
         }
         .buttonStyle(.borderless)
+        .padding(.horizontal, edgeToEdge ? 16 : 0)
     }
 }
 
@@ -269,15 +277,31 @@ struct PostActionBar: View {
     let post: Post
     let onVote: (Vote) -> Void
     let onSave: () -> Void
+    /// On the post's own page the comment count opens the comments.
+    var onComments: (() -> Void)?
 
     var body: some View {
         HStack(spacing: 16) {
             VoteControl(score: post.score, vote: post.myVote, onVote: onVote)
 
-            Label(post.commentCount.compact, systemImage: "bubble.left")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            if let onComments {
+                Button(action: onComments) {
+                    Label(post.commentCount.compact, systemImage: "bubble.left")
+                        .font(.subheadline.weight(.medium))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Color(.secondarySystemBackground), in: Capsule())
+                }
+                .buttonStyle(.borderless)
+                .tint(.primary)
                 .accessibilityLabel("\(post.commentCount) comments")
+                .accessibilityHint("Opens the comments")
+            } else {
+                Label(post.commentCount.compact, systemImage: "bubble.left")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel("\(post.commentCount) comments")
+            }
 
             Spacer()
 

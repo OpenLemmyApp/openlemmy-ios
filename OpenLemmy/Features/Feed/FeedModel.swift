@@ -197,3 +197,13 @@ final class FeedModel {
 
     func clearError() { error = nil }
 }
+
+/// A feed in a navigation route, compared by identity.
+struct FeedRef: Hashable {
+    let feed: FeedModel
+
+    init(_ feed: FeedModel) { self.feed = feed }
+
+    static func == (lhs: FeedRef, rhs: FeedRef) -> Bool { lhs.feed === rhs.feed }
+    func hash(into hasher: inout Hasher) { hasher.combine(ObjectIdentifier(feed)) }
+}

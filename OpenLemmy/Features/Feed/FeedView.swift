@@ -19,7 +19,7 @@ struct PostListView<Header: View>: View {
 
             ForEach(feed.posts.filter { !app.isHidden($0) }) { post in
                 ZStack {
-                    NavigationLink(value: HomeRoute.post(post)) { EmptyView() }.opacity(0)
+                    NavigationLink(value: HomeRoute.feedPost(post, FeedRef(feed))) { EmptyView() }.opacity(0)
                     PostCard(
                         post: post,
                         blurNSFW: app.nsfw.blurs(post, in: feed.place),

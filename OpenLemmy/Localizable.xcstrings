@@ -1940,6 +1940,16 @@
         }
       }
     },
+    "Blocked people, communities and instances don't show in your feeds.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engellediğin kişiler, topluluklar ve sunucular akışlarında görünmez."
+          }
+        }
+      }
+    },
     "Blocked people, communities and instances don't show in your feeds. Posts with a blocked keyword in the title, body or link are left out.": {
       "localizations": {
         "tr": {
@@ -2438,6 +2448,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aramayı temizle"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapat"
           }
         }
       }
@@ -7164,6 +7184,16 @@
         }
       }
     },
+    "Opens the comments": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yorumları açar"
+          }
+        }
+      }
+    },
     "Opens the community": {
       "localizations": {
         "tr": {
@@ -7972,6 +8002,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Okundu"
+          }
+        }
+      }
+    },
+    "Read more": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devamını oku"
           }
         }
       }
@@ -13032,16 +13072,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kayıt başvurun hâlâ onay bekliyor."
-          }
-        }
-      }
-    },
-    "Blocked people, communities and instances don't show in your feeds.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Engellediğin kişiler, topluluklar ve sunucular akışlarında görünmez."
           }
         }
       }

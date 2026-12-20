@@ -66,7 +66,7 @@ struct ProfileView<TopBar: View>: View {
         let feed = model.posts
         ForEach(feed.posts) { post in
             ZStack {
-                NavigationLink(value: HomeRoute.post(post)) { EmptyView() }.opacity(0)
+                NavigationLink(value: HomeRoute.feedPost(post, FeedRef(feed))) { EmptyView() }.opacity(0)
                 PostCard(
                     post: post,
                     blurNSFW: app.nsfw.blurs(post, in: .list),

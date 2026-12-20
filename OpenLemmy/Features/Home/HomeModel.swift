@@ -5,6 +5,8 @@ import OpenLemmyKit
 /// Where the Home tab can navigate to.
 enum HomeRoute: Hashable {
     case post(Post)
+    /// A post opened from a list; its page moves on through the list's other posts.
+    case feedPost(Post, FeedRef)
     /// A post known only by id, for example from a comment on a profile.
     case postID(Int)
     case community(Community)

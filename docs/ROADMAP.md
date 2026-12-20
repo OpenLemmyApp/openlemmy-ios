@@ -92,6 +92,20 @@ Possible approaches, cheapest first:
 All of it keeps the NSFW blur: the video does not load until the blur is lifted, and it
 starts muted.
 
+## Post page
+
+✅ 2026-12-21, the first step of the interface rework. A post opened from a list (home, a
+community, a profile, saved posts, history, a multi-community) is a page of its own: swipe up
+for the list's next post, down for the one before, as in short-video apps. The tab bar hides.
+The picture runs edge to edge; with no text it takes the room left. Text is cut to what fits,
+with "Read more" opening all of it. The "…" (share, hide, report, block, edit, delete, moderate)
+sits in the top bar; the old sort button there moved into the comments. Comments open from
+the comment button as a sheet over the post (half height, pulled up for all of it), with the
+sort at its top and a glass "Add a comment" at its bottom. A post opened from a link or the
+inbox shows alone; a link to one comment opens its thread at once.
+
+Not yet: tapping a picture to see it full screen and zoom.
+
 ## Settings layout and privacy switches
 
 ✅ 2026-12-21. Settings has one page per subject instead of "Content and account", "Account

@@ -67,6 +67,8 @@ private struct HomeRouteView: View {
         switch route {
         case let .post(post):
             PostDetailView(post: post, onChange: home.postChanged)
+        case let .feedPost(post, ref):
+            PostDetailView(post: post, feed: ref.feed, onChange: home.postChanged)
         case let .postID(id):
             PostLoaderView(id: id)
         case let .community(community):
