@@ -34,6 +34,7 @@ private struct BlockView: View {
     let font: Font
 
     @Environment(AppModel.self) private var app
+    @Environment(\.imageOpener) private var imageOpener
 
     var body: some View {
         switch block {
@@ -87,6 +88,7 @@ private struct BlockView: View {
             RemoteImage(url: url, maxSize: 700, animated: app.display.playsAnimations) { phase in
                 if let image = phase.image {
                     image.resizable().scaledToFit()
+                        .opensFullScreen(url, altText: alt.isEmpty ? nil : alt, opener: imageOpener)
                 } else if phase.error != nil {
                     Link(alt.isEmpty ? url.absoluteString : alt, destination: url)
                         .font(font)

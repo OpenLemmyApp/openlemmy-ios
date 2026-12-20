@@ -160,14 +160,14 @@ struct PostMediaView: View {
     /// On the post's own page: pictures run from edge to edge, square-cornered and as
     /// tall as the room given.
     var edgeToEdge = false
-    /// Set where a tap on the picture opens it full screen; the namespace lets it zoom
-    /// out of the picture.
-    var onOpenImage: ((URL) -> Void)?
-    var zoomNamespace: Namespace.ID?
+    /// On the post's page a tap on the picture opens it full screen (in the feed a tap
+    /// opens the post).
+    var opensFullScreen = false
 
     @State private var revealed = false
     @AppStorage(VideoHostPrefs.redGifsKey) private var redGifs = false
     @Environment(\.openURL) private var openURL
+    @Environment(\.imageOpener) private var imageOpener
     @Environment(AppModel.self) private var app
 
     var body: some View {
@@ -228,13 +228,10 @@ struct PostMediaView: View {
         RemoteImage(url: url, maxSize: 700, animated: app.display.playsAnimations) { phase in
             switch phase {
             case let .success(image):
-                if let onOpenImage, !(blurNSFW && !revealed) {
+                // A blurred picture is shown first, by its own button.
+                if opensFullScreen, !(blurNSFW && !revealed) {
                     image.resizable().scaledToFit()
-                        .contentShape(Rectangle())
-                        .onTapGesture { onOpenImage(url) }
-                        .accessibilityAddTraits(.isButton)
-                        .accessibilityHint("Opens the picture full screen")
-                        .modifier(ZoomSource(id: url, namespace: zoomNamespace))
+                        .opensFullScreen(url, altText: post.altText ?? post.title, opener: imageOpener)
                 } else {
                     image.resizable().scaledToFit()
                 }
@@ -384,16 +381,3 @@ extension Color {
     static let downvote = Color.indigo
 }
 
-/// Marks the picture the full-screen viewer zooms out of.
-private struct ZoomSource: ViewModifier {
-    let id: URL
-    let namespace: Namespace.ID?
-
-    func body(content: Content) -> some View {
-        if let namespace {
-            content.matchedTransitionSource(id: id, in: namespace)
-        } else {
-            content
-        }
-    }
-}

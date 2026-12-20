@@ -86,6 +86,7 @@ struct MainTabView: View {
                 }
             }
             .minimizesTabBarOnScroll(!home.holdsTabBarOpen)
+            .imageViewer()
 
             if home.isMenuOpen {
                 Color.black.opacity(0.35)

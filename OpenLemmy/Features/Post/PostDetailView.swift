@@ -346,8 +346,6 @@ private struct PostPage: View {
     @State private var showsComments = false
     @State private var refreshed = false
     @State private var pageHeight: CGFloat = 0
-    @State private var openImage: OpenedImage?
-    @Namespace private var zoom
 
     init(post: Post, focus: Comment?, place: FeedPlace, isCurrent: Bool,
          onChange: @escaping (Post) -> Void, onReadMore: @escaping (Post) -> Void) {
@@ -384,8 +382,7 @@ private struct PostPage: View {
 
             if hasMedia {
                 PostMediaView(post: post, blurNSFW: app.nsfw.blurs(post, in: place) && post.needsNSFWGuard,
-                              media: post.media, edgeToEdge: true,
-                              onOpenImage: { openImage = OpenedImage(url: $0) }, zoomNamespace: zoom)
+                              media: post.media, edgeToEdge: true, opensFullScreen: true)
                     // Alone, the media takes the room left and sits in its middle. With
                     // text below it, it leaves the text some room.
                     .frame(maxWidth: .infinity,
@@ -414,10 +411,6 @@ private struct PostPage: View {
         .sheet(isPresented: $showsComments) {
             CommentsSheet(model: model)
         }
-        .fullScreenCover(item: $openImage) { image in
-            ImageViewer(url: image.url, altText: model.post.altText ?? model.post.title)
-                .navigationTransition(.zoom(sourceID: image.url, in: zoom))
-        }
         .task(id: isCurrent) {
             guard isCurrent, !refreshed else { return }
             refreshed = true
@@ -434,11 +427,6 @@ private struct PostPage: View {
         .onChange(of: home.updatedComment) { _, comment in if let comment { model.update(comment) } }
         .onChange(of: home.updatedBan) { _, ban in if let ban { model.apply(ban) } }
     }
-}
-
-private struct OpenedImage: Identifiable {
-    let url: URL
-    var id: URL { url }
 }
 
 /// The start of a post's text, as much as fits, with "Read more" when it doesn't all fit.
@@ -542,6 +530,7 @@ private struct CommentsSheet: View {
             .homeRouteDestinations()
         }
         .routes(into: $path)
+        .imageViewer()
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .presentationContentInteraction(.scrolls)

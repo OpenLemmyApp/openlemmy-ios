@@ -139,3 +139,72 @@ struct ImageViewer: View {
                       height: min(max(offset.height, -maxY), maxY))
     }
 }
+
+/// Opens a picture in `ImageViewer`, from anywhere below a view with `imageViewer()`.
+struct ImageOpener {
+    var open: ((URL, String?) -> Void)?
+    /// Pictures marked with this zoom out of their place into the viewer.
+    var namespace: Namespace.ID?
+}
+
+extension EnvironmentValues {
+    @Entry var imageOpener = ImageOpener()
+}
+
+private struct OpenedImage: Identifiable {
+    let url: URL
+    let altText: String?
+    var id: URL { url }
+}
+
+private struct ImageViewerPresenter: ViewModifier {
+    @State private var opened: OpenedImage?
+    @Namespace private var zoom
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.imageOpener, ImageOpener(open: { url, alt in opened = OpenedImage(url: url, altText: alt) },
+                                                    namespace: zoom))
+            .fullScreenCover(item: $opened) { image in
+                ImageViewer(url: image.url, altText: image.altText)
+                    .navigationTransition(.zoom(sourceID: image.url, in: zoom))
+            }
+    }
+}
+
+extension View {
+    /// Lets pictures below open full screen. Sheets need their own: a sheet that is up
+    /// covers whatever presents from beneath it.
+    func imageViewer() -> some View {
+        modifier(ImageViewerPresenter())
+    }
+
+    /// Makes a loaded picture open full screen when tapped, if something below presents it.
+    func opensFullScreen(_ url: URL, altText: String?, opener: ImageOpener) -> some View {
+        modifier(OpensFullScreen(url: url, altText: altText, opener: opener))
+    }
+}
+
+private struct OpensFullScreen: ViewModifier {
+    let url: URL
+    let altText: String?
+    let opener: ImageOpener
+
+    func body(content: Content) -> some View {
+        if let open = opener.open {
+            Group {
+                if let namespace = opener.namespace {
+                    content.matchedTransitionSource(id: url, in: namespace)
+                } else {
+                    content
+                }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { open(url, altText) }
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint("Opens the picture full screen")
+        } else {
+            content
+        }
+    }
+}

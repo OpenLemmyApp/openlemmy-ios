@@ -106,8 +106,8 @@ inbox shows alone; a link to one comment opens its thread at once.
 
 Tapping the picture opens it full screen, zooming out of the post: pinch or double-tap to
 zoom (double-tap zooms on the tapped spot), drag a zoomed picture around, pull down or tap ✕
-to close; a single tap hides the buttons. Pictures inside a post's text or in comments do not
-open this way yet.
+to close; a single tap hides the buttons. Pictures inside a post's text and in comments open
+the same way (from the comments page too), unless they are still blurred or waiting for a tap.
 
 ## Settings layout and privacy switches
 
