@@ -25,10 +25,10 @@ def text(s, weight, size, tracking=0.0):
 LX, LY, LW, LH = 52, 268, 920, 592
 
 
-def lemming(outline):
+def lemming(outline, dark=False):
     """The icon's lemming as one SVG group, in the original logo's coordinates.
     `outline` adds a soft edge and darker whiskers so it shows on white."""
-    f = icon.FACE_STOPS
+    f = DARK_FACE if dark else icon.FACE_STOPS
     defs = (icon.radial("earL", 175, 400, 175, 200, 350, f) + icon.radial("earR", 849, 400, 175, 824, 350, f)
             + icon.radial("head", 512, 520, 345, 500, 420, f)
             + icon.radial("eyeL", *icon.EYE_L, 46, icon.EYE_L[0] - 14, icon.EYE_L[1] - 18, icon.GEL_STOPS)
@@ -40,7 +40,7 @@ def lemming(outline):
             + '<filter id="gelShadow" x="-30%" y="-30%" width="160%" height="170%">'
               '<feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0A3BA8" flood-opacity="0.45"/></filter>')
     edge = ' stroke="#BFCDE0" stroke-width="40" stroke-linejoin="round"' if outline else ""
-    whisker = "#AFC2DC" if outline else "#FFFFFF"
+    whisker = "#1A1C22" if dark else "#AFC2DC" if outline else "#FFFFFF"
     body = []
     if outline:
         # A slightly wider grey copy behind the white shapes, as an edge.
@@ -67,14 +67,20 @@ def lemming(outline):
     return defs, "\n".join(body)
 
 
-# Backgrounds: name -> (fill or None for transparent, text colour, lemming outline)
+# A black lemming for white backgrounds: the same shading, from charcoal to black.
+DARK_FACE = [(0, "#4A4E58"), (0.5, "#30333B"), (0.75, "#1E2026"), (1, "#0B0C0F")]
+
+# Backgrounds: name -> (fill or None for transparent, text colour, lemming outline, black lemming)
 NAVY = "#0E1B33"
 BACKGROUNDS = {
-    "blue": ('url(#bg)', "#FFFFFF", False),
-    "night": ("#15161C", "#FFFFFF", False),
-    "white": ("#FFFFFF", NAVY, True),
-    "transparent-dark-text": (None, NAVY, True),
-    "transparent-light-text": (None, "#FFFFFF", False),
+    "blue": ('url(#bg)', "#FFFFFF", False, False),
+    "night": ("#15161C", "#FFFFFF", False, False),
+    "black": ("#000000", "#FFFFFF", False, False),
+    "white": ("#FFFFFF", NAVY, True, False),
+    "white-black-lemming": ("#FFFFFF", "#000000", False, True),
+    "transparent-dark-text": (None, NAVY, True, False),
+    "transparent-light-text": (None, "#FFFFFF", False, False),
+    "transparent-black-lemming": (None, "#000000", False, True),
 }
 BLUE_BG = ('<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">'
            '<stop offset="0" stop-color="#3A93FF"/><stop offset="1" stop-color="#0A62F0"/></linearGradient>')
@@ -115,18 +121,15 @@ def build():
     horizontal = text("OpenLemmy", 700, 150, -3)
     horizontal["size"] = 150
     lemmy = text("LEMMY", 800, 118, 0)
-    open_plain = text("OPEN", 800, 118, 0)
-    # Spread OPEN so both lines are the same width.
-    spread = (lemmy["maxX"] - lemmy["minX"] - (open_plain["maxX"] - open_plain["minX"])) / 3
-    open_ = text("OPEN", 800, 118, spread)
+    open_ = text("OPEN", 800, 118, 0)
     for t in (lemmy, open_):
         t["size"] = 118
     layouts = {"horizontal": [horizontal], "stacked": [open_, lemmy]}
     written = []
     for layout, words in layouts.items():
         w, h, lem, place = compose(words, layout)
-        for name, (fill, colour, outline) in BACKGROUNDS.items():
-            ldefs, lbody = lemming(outline)
+        for name, (fill, colour, outline, dark) in BACKGROUNDS.items():
+            ldefs, lbody = lemming(outline, dark)
             defs = ldefs + (BLUE_BG if fill == "url(#bg)" else "")
             bg = f'<rect width="{w:.0f}" height="{h:.0f}" fill="{fill}"/>' if fill else ""
             words_svg = "".join(
