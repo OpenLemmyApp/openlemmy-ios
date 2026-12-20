@@ -7,6 +7,7 @@ import UIKit
 enum AppIconChoice: String, CaseIterable, Identifiable {
     case standard = "Default"
     case night = "Night", purple = "Purple", green = "Green", orange = "Orange", pink = "Pink"
+    case rainbow = "Rainbow", progressPride = "ProgressPride", trans = "Trans"
     case wink = "Wink", sleepy = "Sleepy", hurt = "Hurt", terminal = "Terminal", amber = "Amber"
 
     var id: String { rawValue }
@@ -24,6 +25,9 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .green: "Green"
         case .orange: "Orange"
         case .pink: "Pink"
+        case .rainbow: "Rainbow"
+        case .progressPride: "Progress Pride"
+        case .trans: "Trans flag"
         case .wink: "Wink"
         case .sleepy: "Sleepy"
         case .hurt: "Bumped"
@@ -33,6 +37,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     }
 
     static let colours: [AppIconChoice] = [.standard, .night, .purple, .green, .orange, .pink]
+    static let pride: [AppIconChoice] = [.rainbow, .progressPride, .trans]
     static let fun: [AppIconChoice] = [.wink, .sleepy, .hurt, .terminal, .amber]
 
     @MainActor
@@ -53,6 +58,7 @@ struct AppIconPicker: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 section("Colours", AppIconChoice.colours)
+                section("Pride", AppIconChoice.pride)
                 section("Just for fun", AppIconChoice.fun)
                 Text("iOS shows a short notice when the icon changes. In dark mode and with tinted icons, iOS adjusts the colours itself.")
                     .font(.footnote)

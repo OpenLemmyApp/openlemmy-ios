@@ -125,10 +125,11 @@ def shine(cx, cy, rx, ry, angle, opacity):
     return (f'    <ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="#FFFFFF" opacity="{opacity}" '
             f'transform="rotate({angle} {cx} {cy})"/>')
 
-def version2(bg=BLUE, gel_stops=GEL_STOPS, wink=False, hurt=None, sleepy=False):
+def version2(bg=BLUE, gel_stops=GEL_STOPS, wink=False, hurt=None, sleepy=False, flag=None):
     """The icon in use. `bg` and `gel_stops` recolour it; `wink` closes one eye,
     `hurt` adds plasters and a swollen eye: "wrap" bends the ear plaster over onto the
-    face, "ear" keeps it on the ear. `sleepy` half-closes both eyes."""
+    face, "ear" keeps it on the ear. `sleepy` half-closes both eyes. `flag` is a
+    full-size picture drawn behind the lemming, as (svg, glass)."""
     ears = svg_defs(
         radial("earL", 175, 400, 175, 200, 350, FACE_STOPS) + radial("earR", 849, 400, 175, 824, 350, FACE_STOPS),
         shape(EAR_LEFT, "url(#earL)") + "\n"
@@ -207,6 +208,15 @@ def version2(bg=BLUE, gel_stops=GEL_STOPS, wink=False, hurt=None, sleepy=False):
             "specular": True,
         },
     ]
+    if flag:
+        layers["flag.svg"] = flag[0]
+        groups.append({
+            "name": "Flag",
+            "layers": [layer("flag.svg", glass=flag[1])],
+            "shadow": {"kind": "neutral", "opacity": 0.4 if flag[1] else 0.0},
+            "translucency": {"enabled": False, "value": 0.0},
+            "specular": flag[1],
+        })
     doc = {
         "fill": {"automatic-gradient": bg},
         "groups": groups,
@@ -319,6 +329,68 @@ def screen(colour, glow):
     return layers, doc
 
 
+# Pride flags, drawn over the whole canvas behind the lemming.
+
+RAINBOW = ["#E40303", "#FF8C00", "#FFED00", "#008026", "#004DFF", "#750787"]
+
+def canvas(body):
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">\n'
+            f'{body}\n</svg>\n')
+
+def stripes(colours):
+    h = 1024 / len(colours)
+    return "\n".join(f'  <rect x="0" y="{i * h:.2f}" width="1024" height="{h + 0.5:.2f}" fill="{c}"/>'
+                     for i, c in enumerate(colours))
+
+def progress_pride():
+    """The rainbow with the chevron of white, pink, light blue, brown and black from the left."""
+    chevrons = [("#000000", -60), ("#784F17", -130), ("#5BCEFA", -200), ("#F5A9B8", -270), ("#FFFFFF", -340)]
+    body = [stripes(RAINBOW)]
+    for colour, c in chevrons:
+        body.append(f'  <polygon points="-1,-1 {c},-1 {c + 513},512 {c},1025 -1,1025" fill="{colour}"/>')
+    return canvas("\n".join(body)), False
+
+def trans_flag():
+    return canvas(stripes(["#5BCEFA", "#F5A9B8", "#FFFFFF", "#F5A9B8", "#5BCEFA"])), False
+
+def offset_polyline(points, d):
+    """The polyline moved sideways by d, with mitred corners."""
+    import math
+    lines = []
+    for (x1, y1), (x2, y2) in zip(points, points[1:]):
+        dx, dy = x2 - x1, y2 - y1
+        n = math.hypot(dx, dy)
+        nx, ny = -dy / n * d, dx / n * d
+        lines.append(((x1 + nx, y1 + ny), (x2 + nx, y2 + ny)))
+    out = [lines[0][0]]
+    for (a1, a2), (b1, b2) in zip(lines, lines[1:]):
+        # Where the two moved segments' lines meet.
+        d1 = (a2[0] - a1[0], a2[1] - a1[1]); d2 = (b2[0] - b1[0], b2[1] - b1[1])
+        den = d1[0] * d2[1] - d1[1] * d2[0]
+        t = ((b1[0] - a1[0]) * d2[1] - (b1[1] - a1[1]) * d2[0]) / den
+        out.append((a1[0] + d1[0] * t, a1[1] + d1[1] * t))
+    out.append(lines[-1][1])
+    return out
+
+def rainbow_ribbon():
+    """A six-colour ribbon folded into a Z behind the lemming; the slanted part, seen
+    from behind, is a little darker."""
+    z = [(-80, 230), (860, 230), (164, 800), (1104, 800)]
+    w = 34
+    body = []
+    for i, colour in enumerate(RAINBOW):
+        line = offset_polyline(z, (i - 2.5) * w)
+        pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in line)
+        body.append(f'  <polyline points="{pts}" fill="none" stroke="{colour}" stroke-width="{w + 0.6}" '
+                    'stroke-linejoin="miter" stroke-miterlimit="10"/>')
+    # Shade the slanted part.
+    a = offset_polyline(z, -3 * w)
+    b = offset_polyline(z, 3 * w)
+    shade = f"{a[1][0]:.1f},{a[1][1]:.1f} {a[2][0]:.1f},{a[2][1]:.1f} {b[2][0]:.1f},{b[2][1]:.1f} {b[1][0]:.1f},{b[1][1]:.1f}"
+    body.append(f'  <polygon points="{shade}" fill="#000000" opacity="0.22"/>')
+    return canvas("\n".join(body)), True
+
+
 def gel(light, mid, deep, deepest):
     return [(0, light), (0.35, mid), (0.8, deep), (1, deepest)]
 
@@ -333,6 +405,9 @@ VARIANTS = {
     "Wink": lambda: version2(wink=True),
     "Hurt": lambda: version2(hurt="wrap"),
     "Sleepy": lambda: version2(sleepy=True),
+    "Rainbow": lambda: version2(srgb(0.12, 0.12, 0.15), flag=rainbow_ribbon()),
+    "ProgressPride": lambda: version2(srgb(0.0, 0.0, 0.0), flag=progress_pride()),
+    "Trans": lambda: version2(srgb(0.36, 0.81, 0.98), flag=trans_flag()),
     "Terminal": lambda: screen("#45FF8A", srgb(0.02, 0.10, 0.05)),
     "Amber": lambda: screen("#FFB23F", srgb(0.10, 0.05, 0.01)),
 }

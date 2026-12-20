@@ -14195,6 +14195,46 @@
           }
         }
       }
+    },
+    "Pride": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pride"
+          }
+        }
+      }
+    },
+    "Rainbow": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gökkuşağı"
+          }
+        }
+      }
+    },
+    "Progress Pride": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progress Pride"
+          }
+        }
+      }
+    },
+    "Trans flag": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trans bayrağı"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
