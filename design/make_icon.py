@@ -125,9 +125,10 @@ def shine(cx, cy, rx, ry, angle, opacity):
     return (f'    <ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="#FFFFFF" opacity="{opacity}" '
             f'transform="rotate({angle} {cx} {cy})"/>')
 
-def version2(bg=BLUE, gel_stops=GEL_STOPS, wink=False, hurt=False):
+def version2(bg=BLUE, gel_stops=GEL_STOPS, wink=False, hurt=None, sleepy=False):
     """The icon in use. `bg` and `gel_stops` recolour it; `wink` closes one eye,
-    `hurt` adds plasters and a swollen eye."""
+    `hurt` adds plasters and a swollen eye: "wrap" bends the ear plaster over onto the
+    face, "ear" keeps it on the ear. `sleepy` half-closes both eyes."""
     ears = svg_defs(
         radial("earL", 175, 400, 175, 200, 350, FACE_STOPS) + radial("earR", 849, 400, 175, 824, 350, FACE_STOPS),
         shape(EAR_LEFT, "url(#earL)") + "\n"
@@ -165,10 +166,15 @@ def version2(bg=BLUE, gel_stops=GEL_STOPS, wink=False, hurt=False):
               "eyes.svg": eyes, "nose.svg": nose, "shine.svg": shines}
     front = [layer("shine.svg", glass=False), layer("nose.svg"), layer("eyes.svg")]
     groups = []
-    if hurt:
-        layers["eyelid.svg"] = eyelid()
+    ear_layers = [layer("ears.svg")]
+    if hurt or sleepy:
+        layers["eyelid.svg"] = eyelid([EYE_L, EYE_R] if sleepy else [EYE_R])
         front.insert(0, layer("eyelid.svg"))
-        layers["plasters.svg"] = plasters()
+    if hurt:
+        layers["plasters.svg"] = plasters(wrap=hurt == "wrap")
+        # The ear plaster sits on the ear layer, under the face, so it follows the ear.
+        layers["earplaster.svg"] = ear_plaster(hurt)
+        ear_layers.insert(0, layer("earplaster.svg"))
     groups.append({
         "name": "Eyes and nose",
         "layers": front,
@@ -195,7 +201,7 @@ def version2(bg=BLUE, gel_stops=GEL_STOPS, wink=False, hurt=False):
         },
         {
             "name": "Ears",
-            "layers": [layer("ears.svg")],
+            "layers": ear_layers,
             "shadow": {"kind": "neutral", "opacity": 0.5},
             "translucency": {"enabled": False, "value": 0.0},
             "specular": True,
@@ -221,33 +227,63 @@ def plaster(cx, cy, length, width, angle):
             f'<rect x="{cx - pad / 2}" y="{y + h * 0.16}" width="{pad}" height="{h * 0.68}" rx="8" fill="#E9B98F"/>'
             f'{holes}</g>')
 
-def plasters():
-    tape = ('<linearGradient id="tape" x1="0" y1="0" x2="0" y2="1">'
-            '<stop offset="0" stop-color="#FBE0C3"/><stop offset="1" stop-color="#EBC29B"/></linearGradient>')
-    return svg_defs(tape, "\n".join([
+TAPE = ('<linearGradient id="tape" x1="0" y1="0" x2="0" y2="1">'
+        '<stop offset="0" stop-color="#FBE0C3"/><stop offset="1" stop-color="#EBC29B"/></linearGradient>')
+
+# The head's outer edge: the path plus the 28-wide outline it is drawn with, roughly,
+# by growing the path about its middle.
+GROW = "translate(512 574) scale(1.048 1.056) translate(-512 -574)"
+OUTSIDE_HEAD = ('<clipPath id="outsideHead"><path clip-rule="evenodd" '
+                f'd="M -2000 -2000 H 4000 V 4000 H -2000 Z {HEAD}" transform="{GROW}"/></clipPath>')
+INSIDE_HEAD = f'<clipPath id="insideHead"><path d="{HEAD}" transform="{GROW}"/></clipPath>'
+
+# Where the ear plaster goes: across the ear and over the edge of the face, or on the ear only.
+EAR_PLASTER = {"wrap": (815, 432, 210, 52, -50), "ear": (872, 382, 118, 46, -50)}
+
+def plasters(wrap):
+    parts = [
         # A cross on the forehead, left of centre.
         plaster(405, 455, 230, 62, 35),
         plaster(405, 455, 230, 62, -35),
-        # One across the right ear.
-        plaster(850, 400, 170, 50, -50),
-    ]))
+    ]
+    defs = TAPE
+    if wrap:
+        # The part of the ear plaster that has bent over onto the face, with a crease
+        # along the face's edge.
+        cx, cy, length, width, angle = EAR_PLASTER["wrap"]
+        defs += INSIDE_HEAD + (f'<clipPath id="strip"><rect x="{cx - length / 2}" y="{cy - width / 2}" '
+                               f'width="{length}" height="{width}" rx="{width / 2}" '
+                               f'transform="rotate({angle} {cx} {cy})"/></clipPath>')
+        parts.append(f'    <g clip-path="url(#insideHead)">{plaster(*EAR_PLASTER["wrap"])}</g>')
+        parts.append(f'    <g clip-path="url(#strip)"><path d="{HEAD}" transform="{GROW}" fill="none" '
+                     'stroke="#C9936A" stroke-width="12" stroke-opacity="0.55"/></g>')
+    return svg_defs(defs, "\n".join(parts))
 
-def eyelid():
-    """A swollen, half-closed right eye: a lid in the face's colour over its top half."""
-    x, y = EYE_R
+def ear_plaster(kind):
+    """The ear plaster, or with "wrap" only the part of it beside the face."""
+    body = plaster(*EAR_PLASTER[kind])
+    if kind == "wrap":
+        return svg_defs(TAPE + OUTSIDE_HEAD, f'    <g clip-path="url(#outsideHead)">{body}</g>')
+    return svg_defs(TAPE, body)
+
+def eyelid(eyes):
+    """Swollen or sleepy, half-closed eyes: a lid in the face's colour over the top half."""
     r = 48
-    lid = (f'M {x - r} {y + 2} A {r} {r} 0 0 1 {x + r} {y + 2} '
-           f'Q {x} {y + 18} {x - r} {y + 2} Z')
+    body = []
+    for x, y in eyes:
+        lid = (f'M {x - r} {y + 2} A {r} {r} 0 0 1 {x + r} {y + 2} '
+               f'Q {x} {y + 18} {x - r} {y + 2} Z')
+        body.append(f'    <path d="{lid}" fill="url(#lid)"/>')
+        body.append(f'    <path d="M {x - r + 2} {y + 3} Q {x} {y + 18} {x + r - 2} {y + 3}" fill="none" '
+                    'stroke="#8FA6C8" stroke-width="7" stroke-linecap="round"/>')
     return svg_defs(
         '<linearGradient id="lid" x1="0" y1="0" x2="0" y2="1">'
         '<stop offset="0" stop-color="#F7FAFE"/><stop offset="1" stop-color="#DCE6F3"/></linearGradient>',
-        f'    <path d="{lid}" fill="url(#lid)"/>\n'
-        f'    <path d="M {x - r + 2} {y + 3} Q {x} {y + 18} {x + r - 2} {y + 3}" fill="none" stroke="#8FA6C8" '
-        'stroke-width="7" stroke-linecap="round"/>')
+        "\n".join(body))
 
 
 # Retro screens: the original line drawing in glowing phosphor on a dark screen,
-# with scanlines and a prompt.
+# with scanlines.
 
 def screen(colour, glow):
     parts = [("EARS", EARS), ("HEAD", HEAD), ("NOSE", NOSE)]
@@ -263,22 +299,18 @@ def screen(colour, glow):
         lines(26, 1.0),
         f'    <path d="{EYES}" fill="{colour}"/>',
     ]))
-    prompt = (f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">\n'
-              f'  <path d="M 196 846 L 236 872 L 196 898" fill="none" stroke="{colour}" stroke-width="16" '
-              'stroke-linecap="round" stroke-linejoin="round"/>\n'
-              f'  <rect x="262" y="880" width="44" height="18" rx="3" fill="{colour}"/>\n</svg>\n')
     scan = "".join(f'<rect x="0" y="{y}" width="1024" height="4" fill="#000000" opacity="0.28"/>'
                    for y in range(0, 1024, 10))
     scanlines = ('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">'
                  f'{scan}</svg>\n')
-    layers = {"face.svg": face, "prompt.svg": prompt, "scanlines.svg": scanlines}
+    layers = {"face.svg": face, "scanlines.svg": scanlines}
     doc = {
         "fill": {"automatic-gradient": glow},
         "groups": [
             {"name": "Scanlines", "layers": [layer("scanlines.svg", glass=False)],
              "shadow": {"kind": "none", "opacity": 0.0},
              "translucency": {"enabled": False, "value": 0.0}, "specular": False},
-            {"name": "Screen", "layers": [layer("prompt.svg", glass=False), layer("face.svg", glass=False)],
+            {"name": "Screen", "layers": [layer("face.svg", glass=False)],
              "shadow": {"kind": "layer-color", "opacity": 0.5},
              "translucency": {"enabled": False, "value": 0.0}, "specular": True},
         ],
@@ -299,7 +331,9 @@ VARIANTS = {
     "Orange": lambda: version2(srgb(1.00, 0.55, 0.12), gel("#FFD6A0", "#FF9C33", "#E0680B", "#A54504")),
     "Pink": lambda: version2(srgb(1.00, 0.36, 0.60), gel("#FFC6DD", "#FF5E9C", "#D92B6F", "#9E144C")),
     "Wink": lambda: version2(wink=True),
-    "Hurt": lambda: version2(hurt=True),
+    "Hurt": lambda: version2(hurt="wrap"),
+    "HurtEar": lambda: version2(hurt="ear"),
+    "Sleepy": lambda: version2(sleepy=True),
     "Terminal": lambda: screen("#45FF8A", srgb(0.02, 0.10, 0.05)),
     "Amber": lambda: screen("#FFB23F", srgb(0.10, 0.05, 0.01)),
 }

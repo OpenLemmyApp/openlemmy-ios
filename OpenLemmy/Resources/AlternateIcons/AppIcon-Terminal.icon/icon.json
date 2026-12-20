@@ -26,11 +26,6 @@
       "name": "Screen",
       "layers": [
         {
-          "image-name": "prompt.svg",
-          "name": "prompt",
-          "glass": false
-        },
-        {
           "image-name": "face.svg",
           "name": "face",
           "glass": false

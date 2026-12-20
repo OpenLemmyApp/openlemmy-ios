@@ -7,7 +7,7 @@ import UIKit
 enum AppIconChoice: String, CaseIterable, Identifiable {
     case standard = "Default"
     case night = "Night", purple = "Purple", green = "Green", orange = "Orange", pink = "Pink"
-    case wink = "Wink", hurt = "Hurt", terminal = "Terminal", amber = "Amber"
+    case wink = "Wink", sleepy = "Sleepy", hurt = "Hurt", hurtEar = "HurtEar", terminal = "Terminal", amber = "Amber"
 
     var id: String { rawValue }
 
@@ -25,14 +25,16 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .orange: "Orange"
         case .pink: "Pink"
         case .wink: "Wink"
+        case .sleepy: "Sleepy"
         case .hurt: "Bumped"
+        case .hurtEar: "Bumped ear"
         case .terminal: "Terminal"
         case .amber: "Amber screen"
         }
     }
 
     static let colours: [AppIconChoice] = [.standard, .night, .purple, .green, .orange, .pink]
-    static let fun: [AppIconChoice] = [.wink, .hurt, .terminal, .amber]
+    static let fun: [AppIconChoice] = [.wink, .sleepy, .hurt, .hurtEar, .terminal, .amber]
 
     @MainActor
     static var current: AppIconChoice {

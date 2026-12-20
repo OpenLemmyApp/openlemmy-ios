@@ -14185,6 +14185,26 @@
           }
         }
       }
+    },
+    "Sleepy": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uykulu"
+          }
+        }
+      }
+    },
+    "Bumped ear": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yaralı kulak"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -37,6 +37,7 @@
 		2F71A826AC1A095D3F33144B /* DirectoryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DB4A63D11E8F5818BE8A817 /* DirectoryViews.swift */; };
 		2FAAFAF8A192A235691ABFF6 /* ManageCommunityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F03E1E68BFA3DB21773B33AE /* ManageCommunityView.swift */; };
 		309692BDBBF81509FD829A14 /* AppIconPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37C7EB0465EFD2397A8BB650 /* AppIconPicker.swift */; };
+		30D32188335B79C1CB505896 /* AppIcon-HurtEar.icon in Resources */ = {isa = PBXBuildFile; fileRef = 66B38424E1E50F5A47B2F1DC /* AppIcon-HurtEar.icon */; };
 		326B61147168894330DDA2BE /* BlockedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17BEA279FCA26C0F841D5F9A /* BlockedView.swift */; };
 		329656B1ABC8047285247120 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA8EA3CA5BF0AB108638CECD /* ProfileView.swift */; };
 		32C7F809BD4B670A58827C88 /* InstanceSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD6AFC68BEB24195F2C3F630 /* InstanceSheets.swift */; };
@@ -78,6 +79,7 @@
 		802DCB29EEC19C96C8761632 /* LemmyLinkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA0175488D3D28A7EB6B3F14 /* LemmyLinkView.swift */; };
 		82D483320908CEBA3C1B2936 /* EdgeContrast.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F64A48CCD0C0DF72C3D9617 /* EdgeContrast.swift */; };
 		8A249DC60C2B2CC3786E1070 /* InstancePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D9A33547E6D08D5352E15C0 /* InstancePickerView.swift */; };
+		8E20198AC25D368F2C1F08C0 /* AppIcon-Sleepy.icon in Resources */ = {isa = PBXBuildFile; fileRef = 5C985E0038D4339577278074 /* AppIcon-Sleepy.icon */; };
 		8FEDD181133E024E98A3756A /* MoreModeration.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0927ED85B8A601FD568D386 /* MoreModeration.swift */; };
 		91675000DA0BA4BD8BC58C60 /* AppIcon-Amber.icon in Resources */ = {isa = PBXBuildFile; fileRef = C3A32F110B95311A27FFAB6D /* AppIcon-Amber.icon */; };
 		9502A77F3D50BE2FCA4D4664 /* CommunityRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A658BDA7457D426DBEA97C5C /* CommunityRow.swift */; };
@@ -182,9 +184,11 @@
 		53E1D86F284B49FB96203E3F /* OpenLemmy.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OpenLemmy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5548F3ED6F8E509F934EFDFB /* OpenLemmyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenLemmyApp.swift; sourceTree = "<group>"; };
 		558A0B3A64587C499A212A08 /* MessagesSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessagesSettingsView.swift; sourceTree = "<group>"; };
+		5C985E0038D4339577278074 /* AppIcon-Sleepy.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = "AppIcon-Sleepy.icon"; sourceTree = "<group>"; };
 		5DB4A63D11E8F5818BE8A817 /* DirectoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectoryViews.swift; sourceTree = "<group>"; };
 		642ACFB47A5687D3F7934B25 /* InlineVideoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InlineVideoView.swift; sourceTree = "<group>"; };
 		65590BB9AF0FDE07578DD7C8 /* OpenLemmyKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = OpenLemmyKit; path = OpenLemmyKit; sourceTree = SOURCE_ROOT; };
+		66B38424E1E50F5A47B2F1DC /* AppIcon-HurtEar.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = "AppIcon-HurtEar.icon"; sourceTree = "<group>"; };
 		66D57283C82AA4D73CB34FCA /* TorModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorModel.swift; sourceTree = "<group>"; };
 		677AC9D72C609859A7013B76 /* ExploreCommunitiesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreCommunitiesView.swift; sourceTree = "<group>"; };
 		69DBCEB87F384166CDCB0754 /* CommunityEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityEditor.swift; sourceTree = "<group>"; };
@@ -573,10 +577,12 @@
 				C3A32F110B95311A27FFAB6D /* AppIcon-Amber.icon */,
 				31748EAC42913D933FEB7B19 /* AppIcon-Green.icon */,
 				C9F680C2A063D8CAE3344A19 /* AppIcon-Hurt.icon */,
+				66B38424E1E50F5A47B2F1DC /* AppIcon-HurtEar.icon */,
 				28C500F7392F30B1D0B3A5C4 /* AppIcon-Night.icon */,
 				285EA3AFCF93880FF038697E /* AppIcon-Orange.icon */,
 				A7A52FC3751AD8196DEE8DC6 /* AppIcon-Pink.icon */,
 				B9D1261A10CC9682D4CB8E3C /* AppIcon-Purple.icon */,
+				5C985E0038D4339577278074 /* AppIcon-Sleepy.icon */,
 				C00274E8BD84540C471FBA5F /* AppIcon-Terminal.icon */,
 				3AF9AC49FFEB41A62B4697C9 /* AppIcon-Wink.icon */,
 			);
@@ -664,10 +670,12 @@
 				91675000DA0BA4BD8BC58C60 /* AppIcon-Amber.icon in Resources */,
 				364B1408F9CD0C7D4A4EDAC1 /* AppIcon-Green.icon in Resources */,
 				12A72FD90E0A430167D47AA1 /* AppIcon-Hurt.icon in Resources */,
+				30D32188335B79C1CB505896 /* AppIcon-HurtEar.icon in Resources */,
 				44B340FFAF05B02806CE00EA /* AppIcon-Night.icon in Resources */,
 				0E5DDFB4B3ACD2120A6F9556 /* AppIcon-Orange.icon in Resources */,
 				BD3FC86249AA77C6A4DF97F4 /* AppIcon-Pink.icon in Resources */,
 				79B595D873F11B3D2188065C /* AppIcon-Purple.icon in Resources */,
+				8E20198AC25D368F2C1F08C0 /* AppIcon-Sleepy.icon in Resources */,
 				087E7B9D5EDAB137660138F6 /* AppIcon-Terminal.icon in Resources */,
 				985075E0E6D5F8C6A6716089 /* AppIcon-Wink.icon in Resources */,
 				D76FA26F130CF28FDA577FEF /* AppIcon.icon in Resources */,
@@ -927,7 +935,7 @@
 		B5F9B45C57EC0E02CEE368FA /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Night AppIcon-Purple AppIcon-Green AppIcon-Orange AppIcon-Pink AppIcon-Wink AppIcon-Hurt AppIcon-Terminal AppIcon-Amber";
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Night AppIcon-Purple AppIcon-Green AppIcon-Orange AppIcon-Pink AppIcon-Wink AppIcon-Sleepy AppIcon-Hurt AppIcon-HurtEar AppIcon-Terminal AppIcon-Amber";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
@@ -955,7 +963,7 @@
 		E3EAAB46540B2F1933687FE8 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Night AppIcon-Purple AppIcon-Green AppIcon-Orange AppIcon-Pink AppIcon-Wink AppIcon-Hurt AppIcon-Terminal AppIcon-Amber";
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Night AppIcon-Purple AppIcon-Green AppIcon-Orange AppIcon-Pink AppIcon-Wink AppIcon-Sleepy AppIcon-Hurt AppIcon-HurtEar AppIcon-Terminal AppIcon-Amber";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";

@@ -85,6 +85,11 @@
       "name": "Ears",
       "layers": [
         {
+          "image-name": "earplaster.svg",
+          "name": "earplaster",
+          "glass": true
+        },
+        {
           "image-name": "ears.svg",
           "name": "ears",
           "glass": true
