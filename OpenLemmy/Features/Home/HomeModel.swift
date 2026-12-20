@@ -60,6 +60,8 @@ final class HomeModel {
     }
 
     var selectedTab: AppTab = .home
+    /// A short message shown over the app for a moment, such as "Saved to Photos".
+    var notice: String?
     var path: [HomeRoute] = []
     var isMenuOpen = false
     var isComposing = false

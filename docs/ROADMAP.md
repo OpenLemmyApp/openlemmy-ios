@@ -116,6 +116,32 @@ zoom (double-tap zooms on the tapped spot), drag a zoomed picture around, pull d
 to close; a single tap hides the buttons. Pictures inside a post's text and in comments open
 the same way (from the comments page too), unless they are still blurred or waiting for a tap.
 
+## Accounts on the You tab, saving media, media search
+
+The You tab shows the signed-in person's picture (their initial on a colour when they have
+none; guests keep the plain icon), ringed when the tab is selected. Holding the tab opens the
+saved accounts over it with "Add account" on top: slide the finger up to one and let go to
+switch, without lifting in between; let go on the tab itself and the list stays for a tap.
+The tab bar is UIKit's, so the hold is a long-press recognizer added to it, limited to the
+You item. Sliding over the bar also makes iOS pick the tab under the finger, so after the hold
+the app goes back to the tab it was on.
+
+A picture or video post's "…" menu and the full-screen viewer have "Save to Photos". Pictures
+are fetched again at full size through the app's network setting (Tor too); WebP and AVIF,
+which Photos may not take, are saved as JPEG. Videos come from the same store playing uses.
+Only add-only access is asked for.
+
+Search has a Media tab: posts matching the words that are a picture or a video, as a grid.
+Lemmy can't filter search by that, so ordinary post pages are read and cut down; up to four
+pages are read at a time to fill a screen.
+
+### Later: previews for video sites
+
+YouTube and other video links still show as a plain link card. The plan is to list the most
+shared services on Lemmy (YouTube, PeerTube, Vimeo, Streamable, Twitch clips…) and add a
+preview for each — while keeping in mind that loading their players shares your address with
+them, so it should ask first or follow the "pictures from other sites" switch.
+
 ## Settings layout and privacy switches
 
 ✅ 2026-12-21. Settings has one page per subject instead of "Content and account", "Account

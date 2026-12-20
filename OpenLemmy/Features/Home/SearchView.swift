@@ -23,7 +23,7 @@ struct SearchView: View {
     private var key: SearchKey { SearchKey(term: term, kind: kinds.contains(kind) ? kind : kinds[0]) }
 
     private var kinds: [SearchKind] {
-        community == nil ? [.all, .posts, .comments, .communities, .people, .links] : [.posts, .comments]
+        community == nil ? [.all, .posts, .media, .comments, .communities, .people, .links] : [.posts, .media, .comments]
     }
 
     var body: some View {
@@ -95,7 +95,11 @@ struct SearchView: View {
                 }
             }
         }
-        if !results.posts.isEmpty {
+        if key.kind == .media, !results.posts.isEmpty {
+            MediaGrid(posts: results.posts)
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+        } else if !results.posts.isEmpty {
             section(key.kind == .links ? "Links" : "Posts", show: false, kind: .posts) {
                 ForEach(results.posts) { post in
                     NavigationLink(value: HomeRoute.post(post)) { SearchPostRow(post: post) }
@@ -259,7 +263,7 @@ struct SearchView: View {
             results.comments += more.comments.filter { comment in !results.comments.contains { $0.id == comment.id } }
             results.communities += more.communities.filter { c in !results.communities.contains { $0.id == c.id } }
             results.people += more.people.filter { p in !results.people.contains { $0.id == p.id } }
-            results.nextCursor = more.isEmpty ? nil : more.nextCursor
+            results.nextCursor = more.isEmpty && key.kind != .media ? nil : more.nextCursor
         } catch {
             results.nextCursor = nil
             self.error = error.localizedDescription
@@ -273,6 +277,19 @@ struct SearchView: View {
             return SearchResults(communities: try await client.searchCommunities(key.term, limit: 30))
         case .people:
             return SearchResults(people: try await client.searchPeople(key.term, limit: 30))
+        case .media:
+            // Pictures and videos are picked out of ordinary post pages, so one page can hold
+            // few. Read on a little until there is a screenful.
+            var found = SearchResults()
+            var next = cursor
+            for _ in 0..<4 {
+                let page = try await client.search(SearchQuery(term: key.term, kind: .media, communityID: community?.id, cursor: next))
+                found.posts += page.posts.filter { post in !found.posts.contains { $0.id == post.id } }
+                next = page.nextCursor
+                if found.posts.count >= 12 || next == nil { break }
+            }
+            found.nextCursor = next
+            return found
         default:
             return try await client.search(SearchQuery(term: key.term, kind: key.kind, communityID: community?.id, cursor: cursor))
         }
@@ -288,6 +305,7 @@ extension SearchKind {
         case .communities: String(localized: "Communities")
         case .people: String(localized: "People")
         case .links: String(localized: "Links")
+        case .media: String(localized: "Media")
         }
     }
 }
@@ -337,5 +355,79 @@ struct SearchPersonRow: View {
             }
         }
         .padding(.vertical, 2)
+    }
+}
+
+/// Picture and video posts from a search, as a grid of squares. A tap opens the post.
+private struct MediaGrid: View {
+    let posts: [Post]
+
+    @Environment(AppModel.self) private var app
+    @Environment(\.openRoute) private var openRoute
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 3)
+
+    var body: some View {
+        LazyVGrid(columns: columns, spacing: 2) {
+            ForEach(posts) { post in
+                // A button, not a link: in a list a link draws a chevron beside every square.
+                Button { openRoute(.post(post)) } label: {
+                    tile(post)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(post.title)
+                .accessibilityHint(post.media.isVideo ? "Opens the video post" : "Opens the picture post")
+            }
+        }
+    }
+
+    private func tile(_ post: Post) -> some View {
+        let blurred = app.nsfw.blurs(post, in: .list)
+        return Color(.secondarySystemBackground)
+            .aspectRatio(1, contentMode: .fit)
+            .overlay {
+                RemoteImage(url: post.gridPicture, maxSize: 240) { phase in
+                    if let image = phase.image {
+                        image.resizable().scaledToFill()
+                    }
+                }
+                .blur(radius: blurred ? 24 : 0)
+            }
+            .clipped()
+            .overlay(alignment: .topTrailing) {
+                if post.media.isVideo {
+                    Image(systemName: "play.fill")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.white)
+                        .padding(6)
+                        .shadow(radius: 2)
+                }
+            }
+            .overlay {
+                if blurred {
+                    Text("NSFW")
+                        .font(.caption.bold())
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(.black.opacity(0.55), in: Capsule())
+                }
+            }
+            .contentShape(Rectangle())
+    }
+}
+
+private extension Post {
+    /// The small picture for the grid: the thumbnail when there is one, else the picture.
+    var gridPicture: URL? {
+        if let thumbnailURL { return thumbnailURL }
+        if case let .image(url) = media { return url }
+        return nil
+    }
+}
+
+private extension PostMedia {
+    var isVideo: Bool {
+        if case .video = self { return true }
+        return false
     }
 }

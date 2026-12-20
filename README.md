@@ -34,9 +34,11 @@ Early development (v0.1). Working today:
 - Account deletion (App Store requirement)
 - In English and Turkish: the app follows the phone's language, or the one picked in Settings → OpenLemmy → Language
 - Home / Inbox / You tabs; menu, search bar and "+" on top; a side menu with feeds and your communities
-- Search for posts and communities
+- Search for posts, comments, communities and people; a Media tab shows matching pictures and videos as a grid
+- Save a post's picture or video to Photos (from the "…" menu or the full-screen viewer); the app only asks to add, never to read your photos
 - Profiles: banner, picture, name, bio, post and comment counts, account age, moderated communities; Posts / Comments / About tabs. Tap any author to open theirs
-- Your own profile on the You tab: account switcher, edit name, bio, picture and banner, saved posts and comments, account settings
+- Your own profile on the You tab, which shows your picture: account switcher, edit name, bio, picture and banner, saved posts and comments, account settings
+- Hold the You tab to see your accounts; slide up to one and let go to switch to it
 
 ## Building
 

@@ -27,6 +27,19 @@ struct PostMenu: View {
 
     private var isMine: Bool { app.isMe(post.creator) }
 
+    /// Saving a video can take a while; the notice says when it is done.
+    private func save(_ work: @escaping () async throws -> Void) {
+        home.notice = String(localized: "Saving…")
+        Task {
+            do {
+                try await work()
+                home.notice = String(localized: "Saved to Photos")
+            } catch {
+                home.notice = (error as? LocalizedError)?.errorDescription ?? String(localized: "Couldn't save")
+            }
+        }
+    }
+
     var body: some View {
         Menu {
             if let onSave {
@@ -35,6 +48,14 @@ struct PostMenu: View {
             if let link = post.apID {
                 Button("Copy link", systemImage: "link") { UIPasteboard.general.url = link }
                 ShareLink(item: link) { Label("Share", systemImage: "square.and.arrow.up") }
+            }
+            switch post.media {
+            case let .image(url):
+                Button("Save to Photos", systemImage: "arrow.down.to.line") { save { try await MediaSaver.saveImage(from: url) } }
+            case let .video(url):
+                Button("Save to Photos", systemImage: "arrow.down.to.line") { save { try await MediaSaver.saveVideo(from: url) } }
+            default:
+                EmptyView()
             }
             Button("Copy text", systemImage: "doc.on.doc") {
                 UIPasteboard.general.string = [post.title, post.body].compactMap { $0 }.joined(separator: "\n\n")

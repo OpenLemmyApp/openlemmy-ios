@@ -2462,6 +2462,16 @@
         }
       }
     },
+    "Close accounts": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesap listesini kapat"
+          }
+        }
+      }
+    },
     "Close menu": {
       "localizations": {
         "tr": {
@@ -3118,6 +3128,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Emeği geçenler"
+          }
+        }
+      }
+    },
+    "Current account": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şu anki hesap"
           }
         }
       }
@@ -5634,6 +5654,16 @@
         }
       }
     },
+    "Media": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medya"
+          }
+        }
+      }
+    },
     "Members": {
       "localizations": {
         "tr": {
@@ -7194,6 +7224,16 @@
         }
       }
     },
+    "OpenLemmy may not add to Photos. You can allow it in the Settings app.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLemmy'nin Fotoğraflar'a ekleme izni yok. Ayarlar uygulamasından izin verebilirsin."
+          }
+        }
+      }
+    },
     "Opens the comments": {
       "localizations": {
         "tr": {
@@ -7224,12 +7264,32 @@
         }
       }
     },
+    "Opens the picture post": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görsel gönderisini açar"
+          }
+        }
+      }
+    },
     "Opens the profile": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Profili açar"
+          }
+        }
+      }
+    },
+    "Opens the video post": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video gönderisini açar"
           }
         }
       }
@@ -9000,6 +9060,16 @@
         }
       }
     },
+    "Save to Photos": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraflar'a kaydet"
+          }
+        }
+      }
+    },
     "Saved": {
       "localizations": {
         "tr": {
@@ -9016,6 +9086,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hesabında saklanır, yani web'de de geçerli olur. Sayılar gizliyken de oy verebilirsin. Topluluk resimleri her zaman görünür. Daraltılmış bir yorumu açmak için ona dokun. Hareketi Azalt açıkken hareketli resimler durur."
+          }
+        }
+      }
+    },
+    "Saved to Photos": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraflar'a kaydedildi"
+          }
+        }
+      }
+    },
+    "Saving…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydediliyor…"
           }
         }
       }
@@ -11102,6 +11192,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu kişi de burada moderatör ve senden daha uzun süredir moderatör. Bunu yalnızca onun üstündekiler yapabilir."
+          }
+        }
+      }
+    },
+    "This picture can't be saved.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu görsel kaydedilemiyor."
           }
         }
       }

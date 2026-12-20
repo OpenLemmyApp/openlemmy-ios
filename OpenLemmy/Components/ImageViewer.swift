@@ -17,6 +17,8 @@ struct ImageViewer: View {
     /// The picture's size on screen before zooming.
     @State private var fitted: CGSize = .zero
     @State private var showsButtons = true
+    @State private var isSaving = false
+    @State private var notice: String?
 
     private static let maxScale: CGFloat = 5
     private static let doubleTapScale: CGFloat = 2.5
@@ -58,6 +60,15 @@ struct ImageViewer: View {
                 HStack {
                     GlassIconButton("Close", systemImage: "xmark") { dismiss() }
                     Spacer()
+                    GlassCircleButton("Save to Photos", size: 44, action: save) {
+                        if isSaving {
+                            ProgressView()
+                        } else {
+                            Image(systemName: "arrow.down.to.line")
+                                .font(.system(size: 17, weight: .semibold))
+                        }
+                    }
+                    .disabled(isSaving)
                     ShareLink(item: url) {
                         Image(systemName: "square.and.arrow.up")
                             .font(.system(size: 17, weight: .semibold))
@@ -73,12 +84,37 @@ struct ImageViewer: View {
                 .transition(.opacity)
             }
         }
+        .overlay(alignment: .bottom) {
+            if let notice {
+                NoticeCapsule(text: notice)
+                    .padding(.bottom, 24)
+                    .transition(.opacity)
+                    .task(id: notice) {
+                        try? await Task.sleep(for: .seconds(2.2))
+                        self.notice = nil
+                    }
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: notice)
         .environment(\.colorScheme, .dark)
         .statusBarHidden(!showsButtons)
         .persistentSystemOverlays(showsButtons ? .automatic : .hidden)
     }
 
     // MARK: Zooming
+
+    private func save() {
+        isSaving = true
+        Task {
+            do {
+                try await MediaSaver.saveImage(from: url)
+                notice = String(localized: "Saved to Photos")
+            } catch {
+                notice = (error as? LocalizedError)?.errorDescription ?? String(localized: "Couldn't save")
+            }
+            isSaving = false
+        }
+    }
 
     private func magnify(in screen: CGSize) -> some Gesture {
         MagnifyGesture()
@@ -206,5 +242,22 @@ private struct OpensFullScreen: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+/// A short message in a capsule, shown for a moment.
+struct NoticeCapsule: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.subheadline.weight(.semibold))
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
+            .glassBackground(in: Capsule())
+            .padding(.horizontal, 24)
+            .accessibilityAddTraits(.updatesFrequently)
+            .onAppear { UIAccessibility.post(notification: .announcement, argument: text) }
     }
 }

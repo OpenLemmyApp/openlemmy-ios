@@ -200,6 +200,14 @@ public struct Post: Identifiable, Hashable, Sendable {
 
     public var media: PostMedia { PostMedia(post: self) }
 
+    /// The post itself is a picture or a video, not a link or text.
+    public var isPictureOrVideo: Bool {
+        switch media {
+        case .image, .video: true
+        default: false
+        }
+    }
+
     /// What a feed card shows: the post's own media, or for a text post the first picture
     /// in its body.
     public var feedMedia: PostMedia {

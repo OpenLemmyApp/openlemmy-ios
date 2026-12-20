@@ -29,8 +29,10 @@ struct AvatarView: View {
         }
     }
 
+    private var tint: Color { Self.tint(for: name) }
+
     /// A stable colour per name so the same community always looks the same.
-    private var tint: Color {
+    static func tint(for name: String) -> Color {
         let palette: [Color] = [.blue, .indigo, .teal, .cyan, .mint, .purple, .orange, .pink]
         let hash = name.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF }
         return palette[hash % palette.count]

@@ -115,6 +115,12 @@ public final class ImagePipeline: @unchecked Sendable {
         return image
     }
 
+    /// The picture's own bytes, unchanged, for saving it. Fetched the same way shown
+    /// pictures are, so it uses the app's network setting too.
+    public func originalData(_ url: URL) async throws -> Data {
+        try await Self.download(url, with: session)
+    }
+
     /// Where downloaded pictures are kept.
     public static var folder: URL {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]

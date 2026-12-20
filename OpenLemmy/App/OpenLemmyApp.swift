@@ -62,6 +62,12 @@ struct MainTabView: View {
     @Environment(AppModel.self) private var app
     @State private var home = HomeModel()
     @State private var menuDrag: CGFloat = 0
+    @State private var switcher = AccountSwitcher()
+    @State private var isAddingAccount = false
+    /// The tab shown when the hold on You began.
+    @State private var tabBeforeHold: HomeModel.AppTab?
+    /// The signed-in person's picture for the You tab: plain, and ringed when selected.
+    @State private var tabAvatar: (plain: UIImage, selected: UIImage)?
     @Environment(\.scenePhase) private var scenePhase
 
     private let menuWidth: CGFloat = 300
@@ -81,12 +87,75 @@ struct MainTabView: View {
                     InboxView()
                 }
                 .badge(app.unread.total)
-                Tab("You", systemImage: "person.crop.circle", value: HomeModel.AppTab.you) {
+                Tab(value: HomeModel.AppTab.you) {
                     YouView()
+                } label: {
+                    Label {
+                        Text("You")
+                    } icon: {
+                        if let tabAvatar {
+                            Image(uiImage: home.selectedTab == .you ? tabAvatar.selected : tabAvatar.plain)
+                        } else {
+                            Image(systemName: "person.crop.circle")
+                        }
+                    }
                 }
             }
             .minimizesTabBarOnScroll(!home.holdsTabBarOpen)
             .imageViewer()
+            .background {
+                TabBarLongPress(
+                    itemTitle: String(localized: "You"),
+                    onBegin: {
+                        tabBeforeHold = home.selectedTab
+                        switcher.open(barGap: $0)
+                    },
+                    onMove: { switcher.track($0) },
+                    onEnd: { point in
+                        switcher.track(point)
+                        // The bar picks whichever tab the finger slid over when it lifts;
+                        // the hold was about accounts, so go back to where it started.
+                        if let tab = tabBeforeHold {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { home.selectedTab = tab }
+                        }
+                        // Let go on a row: that one. Let go elsewhere: the list stays for a tap.
+                        if let row = switcher.highlighted { pick(row) }
+                    }
+                )
+                .frame(width: 0, height: 0)
+            }
+            .overlay {
+                if switcher.isShown {
+                    ZStack(alignment: .bottomTrailing) {
+                        Color.black.opacity(0.001)
+                            .onTapGesture { switcher.close() }
+                            .accessibilityLabel("Close accounts")
+                            .accessibilityAddTraits(.isButton)
+                        AccountSwitcherMenu(switcher: switcher, onPick: pick)
+                            .padding(.trailing, 16)
+                            .padding(.bottom, switcher.barGap + 10)
+                            .transition(.scale(scale: 0.4, anchor: .bottomTrailing).combined(with: .opacity))
+                    }
+                    .ignoresSafeArea()
+                }
+            }
+            .animation(.snappy(duration: 0.25), value: switcher.isShown)
+            .overlay(alignment: .top) {
+                if let notice = home.notice {
+                    NoticeCapsule(text: notice)
+                        .padding(.top, 8)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .task(id: notice) {
+                            try? await Task.sleep(for: .seconds(2.2))
+                            home.notice = nil
+                        }
+                }
+            }
+            .animation(.snappy(duration: 0.25), value: home.notice)
+            .task(id: "\(app.sessionID)|\(app.activeAccount?.avatarURL?.absoluteString ?? "")") { await loadTabAvatar() }
+            .sheet(isPresented: $isAddingAccount) {
+                OnboardingFlow(onFinish: { isAddingAccount = false })
+            }
 
             if home.isMenuOpen {
                 Color.black.opacity(0.35)
@@ -139,6 +208,33 @@ struct MainTabView: View {
 }
 
 extension MainTabView {
+    /// A row of the account list was chosen.
+    fileprivate func pick(_ row: String) {
+        switcher.close()
+        if row == AccountSwitcher.addRowID {
+            isAddingAccount = true
+        } else if row != app.activeAccount?.id, let account = app.accounts.accounts.first(where: { $0.id == row }) {
+            Task { await app.activate(account) }
+        }
+    }
+
+    fileprivate func loadTabAvatar() async {
+        // Guests keep the plain person symbol.
+        guard let account = app.activeAccount, let name = account.username else {
+            tabAvatar = nil
+            return
+        }
+        var picture: CGImage?
+        if let url = account.avatarURL {
+            picture = try? await ImagePipeline.shared.image(url, maxPixelSize: 96).cgImage
+        }
+        let scale = UITraitCollection.current.displayScale
+        guard let plain = TabAvatar.image(picture: picture, name: name, selected: false, scale: scale),
+              let selected = TabAvatar.image(picture: picture, name: name, selected: true, scale: scale)
+        else { return }
+        tabAvatar = (plain, selected)
+    }
+
     /// Follows the finger to the left and closes the menu past a third of its width
     /// or on a quick flick. Vertical drags are left to the menu's list.
     fileprivate var closeMenuDrag: some Gesture {

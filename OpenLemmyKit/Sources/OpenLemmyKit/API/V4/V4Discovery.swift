@@ -196,7 +196,7 @@ extension LemmyV4Client {
         case .comments: items.add("type_", "comments")
         case .communities: items.add("type_", "communities")
         case .people: items.add("type_", "users")
-        case .links:
+        case .links, .media:
             items.add("type_", "posts")
             items.add("post_url_only", true)
         }
@@ -226,6 +226,8 @@ extension LemmyV4Client {
         }
         var paged = results
         paged.nextCursor = results.count == 0 ? nil : next
+        // The server has no such filter: the page is cut down here, after paging was worked out.
+        if query.kind == .media { paged.posts = paged.posts.filter(\.isPictureOrVideo) }
         return paged
     }
 

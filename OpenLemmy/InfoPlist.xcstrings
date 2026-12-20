@@ -41,6 +41,23 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenLemmy adds the pictures and videos you choose to save to your photo library."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydetmeyi seçtiğin görselleri ve videoları OpenLemmy fotoğraf arşivine ekler."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

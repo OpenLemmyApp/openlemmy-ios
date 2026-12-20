@@ -240,6 +240,7 @@ extension LemmyV3Client {
         case .communities: "Communities"
         case .people: "Users"
         case .links: "Url"
+        case .media: "Posts"
         }
         items.add("type_", type)
         items.add("listing_type", query.listing.v3)
@@ -265,6 +266,8 @@ extension LemmyV3Client {
         let fullest = [results.posts.count, results.comments.count, results.communities.count, results.people.count].max() ?? 0
         var paged = results
         paged.nextCursor = fullest >= query.limit ? String(page + 1) : nil
+        // The server has no such filter: the page is cut down here, after paging was worked out.
+        if query.kind == .media { paged.posts = paged.posts.filter(\.isPictureOrVideo) }
         return paged
     }
 

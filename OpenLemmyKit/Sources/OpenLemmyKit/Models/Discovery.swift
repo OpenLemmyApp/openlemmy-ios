@@ -9,6 +9,8 @@ public enum SearchKind: String, CaseIterable, Sendable, Codable, Hashable {
     case all, posts, comments, communities, people
     /// Posts whose link matches the term.
     case links
+    /// Posts matching the term that are a picture or a video.
+    case media
 }
 
 public struct SearchQuery: Sendable, Hashable {

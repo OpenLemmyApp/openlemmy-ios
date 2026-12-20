@@ -48,6 +48,7 @@
 		5864B74182D408C82BFC3149 /* ExternalLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A89D61A42A729BCB3B8F86 /* ExternalLinks.swift */; };
 		5BEC6178A0897E5D747D8353 /* MarkdownEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F752AD2976ED2A6B93E70A17 /* MarkdownEditor.swift */; };
 		5D9ED57EB7F54588136A3BD1 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5213B3BAB925D1605180FA4 /* AccountView.swift */; };
+		5E9F362F0AB70F5CFC93D1C3 /* MediaSaver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3373BDF9E400745D812AE14B /* MediaSaver.swift */; };
 		61E084888AB7B24793C9728D /* OpenLemmyTor in Frameworks */ = {isa = PBXBuildFile; productRef = 4F316053A0DBB5BB9A424998 /* OpenLemmyTor */; };
 		640DE3B614CCC71109B68E57 /* SignUpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 326DF4B815A313C3C4EE5E76 /* SignUpView.swift */; };
 		651B8AD44CB47290A9C0025F /* InstanceMediaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 117E245FC16F530FFFCEE966 /* InstanceMediaView.swift */; };
@@ -62,6 +63,7 @@
 		76449A4451E12D1058F9110B /* ErasedComments.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBA5E8F05D2BFCC60DCC191F /* ErasedComments.swift */; };
 		77C6EA1AED4DC3336E6F0A16 /* InboxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C355C5991115000F5EBBC49D /* InboxView.swift */; };
 		793D0A41EA4C6FB74566D92E /* DraftsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD461B9E640B9E9C34141B99 /* DraftsView.swift */; };
+		7E2DF3BC63015FA583564D2A /* AccountSwitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51E2FD2C44E40B0910D52BA1 /* AccountSwitcher.swift */; };
 		7E31B98BF3F21C76DFFB35C4 /* CommentComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FCE397FD8CEC50DCE2ABF38 /* CommentComposer.swift */; };
 		802DCB29EEC19C96C8761632 /* LemmyLinkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA0175488D3D28A7EB6B3F14 /* LemmyLinkView.swift */; };
 		8A249DC60C2B2CC3786E1070 /* InstancePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D9A33547E6D08D5352E15C0 /* InstancePickerView.swift */; };
@@ -139,6 +141,7 @@
 		2B56277E1165567B3DF1F4BF /* TorViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorViews.swift; sourceTree = "<group>"; };
 		310674A8EF24B4A661601246 /* CommunityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunityView.swift; sourceTree = "<group>"; };
 		326DF4B815A313C3C4EE5E76 /* SignUpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignUpView.swift; sourceTree = "<group>"; };
+		3373BDF9E400745D812AE14B /* MediaSaver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaSaver.swift; sourceTree = "<group>"; };
 		3BDB2FD0897550265BDE4D4B /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
 		3BEDD9B1F5A4C4310F123A29 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		3D8A2757088231DBB968A0D5 /* HomeRoutes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeRoutes.swift; sourceTree = "<group>"; };
@@ -149,6 +152,7 @@
 		487F088FEFC4B6EFB8357DC4 /* MenuChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuChip.swift; sourceTree = "<group>"; };
 		4C666A8741619D3D562D2ED0 /* Formatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatting.swift; sourceTree = "<group>"; };
 		4E003226D5890C31E144BE75 /* DeletedContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeletedContentView.swift; sourceTree = "<group>"; };
+		51E2FD2C44E40B0910D52BA1 /* AccountSwitcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountSwitcher.swift; sourceTree = "<group>"; };
 		53E1D86F284B49FB96203E3F /* OpenLemmy.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OpenLemmy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5548F3ED6F8E509F934EFDFB /* OpenLemmyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenLemmyApp.swift; sourceTree = "<group>"; };
 		5DB4A63D11E8F5818BE8A817 /* DirectoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectoryViews.swift; sourceTree = "<group>"; };
@@ -384,6 +388,7 @@
 		98134C40C95E4E6119102E72 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				51E2FD2C44E40B0910D52BA1 /* AccountSwitcher.swift */,
 				CBCC8CA042CDA9FFAB99BADD /* AppModel.swift */,
 				45293F3AC3C46EFF54CDE9C8 /* NSFWPrefs.swift */,
 				5548F3ED6F8E509F934EFDFB /* OpenLemmyApp.swift */,
@@ -404,6 +409,7 @@
 				F951C498DB13719590B5374F /* ImageViewer.swift */,
 				642ACFB47A5687D3F7934B25 /* InlineVideoView.swift */,
 				11E6B599108E1EC3204FF4A1 /* MarkdownView.swift */,
+				3373BDF9E400745D812AE14B /* MediaSaver.swift */,
 				487F088FEFC4B6EFB8357DC4 /* MenuChip.swift */,
 				0CA5885464F2B370C3FCDA16 /* NotificationMenus.swift */,
 				6EC0B2911AE9EE710876B017 /* PostTags.swift */,
@@ -601,6 +607,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2F0A5DE0D9F6F8C4E9ECB5EB /* AccountPreferencesView.swift in Sources */,
+				7E2DF3BC63015FA583564D2A /* AccountSwitcher.swift in Sources */,
 				5D9ED57EB7F54588136A3BD1 /* AccountView.swift in Sources */,
 				C90F60C0BA0373C17BA0E5FA /* AdminReportsView.swift in Sources */,
 				A84813A248D8FA1CBF20FA14 /* AdminView.swift in Sources */,
@@ -652,6 +659,7 @@
 				2FAAFAF8A192A235691ABFF6 /* ManageCommunityView.swift in Sources */,
 				5BEC6178A0897E5D747D8353 /* MarkdownEditor.swift in Sources */,
 				B0B228B1493262FD1C56E752 /* MarkdownView.swift in Sources */,
+				5E9F362F0AB70F5CFC93D1C3 /* MediaSaver.swift in Sources */,
 				C28C2210694A84D74DDC5C64 /* MenuChip.swift in Sources */,
 				FEE6BB38E6DDC5F2F3B7BBF2 /* ModerationSheets.swift in Sources */,
 				C8289CD362BD8C3C0FD30620 /* ModlogView.swift in Sources */,
