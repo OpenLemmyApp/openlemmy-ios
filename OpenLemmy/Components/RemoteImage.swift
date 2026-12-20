@@ -16,6 +16,22 @@ struct RemoteImage<Content: View>: View {
     @State private var loaded: LoadedImage?
     @State private var failure: (any Error)?
     @State private var loadedURL: URL?
+    @Environment(AppModel.self) private var app
+    @AppStorage(PrivacyPrefs.externalImagesKey) private var loadsExternal = true
+    /// Tapped "Load picture" for this one.
+    @State private var allowedURL: URL?
+
+    /// With pictures from other sites turned off, those wait for a tap. Large pictures
+    /// offer the button; small ones (avatars, icons) just keep their placeholder.
+    private var waitsForTap: Bool {
+        guard !loadsExternal, let url, allowedURL != url, current == nil else { return false }
+        return !Self.isOnInstance(url, instance: app.instance?.host)
+    }
+
+    static func isOnInstance(_ url: URL, instance: String?) -> Bool {
+        guard let host = url.host()?.lowercased(), let instance = instance?.lowercased() else { return false }
+        return host == instance || host.hasSuffix("." + instance)
+    }
 
     init(url: URL?, maxSize: CGFloat? = nil, animated: Bool = false,
          @ViewBuilder content: @escaping (AsyncImagePhase) -> Content) {
@@ -55,11 +71,28 @@ struct RemoteImage<Content: View>: View {
                 content(.success(Self.image(image.cgImage)))
             } else if let failure, loadedURL == url, url != nil {
                 content(.failure(failure))
+            } else if waitsForTap, let url {
+                content(.empty)
+                    .overlay {
+                        if (maxSize ?? .infinity) >= 200 {
+                            // Covers the placeholder's spinner: nothing is loading yet.
+                            Color(.secondarySystemBackground)
+                            Button {
+                                allowedURL = url
+                            } label: {
+                                Label("Load picture from \(url.host() ?? "")", systemImage: "photo")
+                                    .font(.footnote)
+                            }
+                            .buttonStyle(.bordered)
+                            .padding()
+                        }
+                    }
             } else {
                 content(.empty)
             }
         }
-        .task(id: TaskKey(url: url, plays: plays)) {
+        .task(id: TaskKey(url: url, plays: plays, waits: waitsForTap)) {
+            guard !waitsForTap else { return }
             guard let url else {
                 loaded = nil
                 loadedURL = nil
@@ -87,6 +120,7 @@ struct RemoteImage<Content: View>: View {
     private struct TaskKey: Hashable {
         let url: URL?
         let plays: Bool
+        let waits: Bool
     }
 
     private static func image(_ cgImage: CGImage) -> Image {

@@ -4,14 +4,22 @@ import OpenLemmyKit
 @main
 struct OpenLemmyApp: App {
     @State private var model = AppModel()
+    @State private var shield = PrivacyShield()
     @AppStorage(AppPrefs.themeKey) private var theme = AppPrefs.Theme.system
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             RootView()
+                .accessibilityHidden(shield.isLocked)
                 .environment(model)
                 .preferredColorScheme(theme.colorScheme)
                 .task { await model.start() }
+                // Until the first unlock nothing of the app shows; later the shield's own
+                // window covers it, sheets included.
+                // The window's copy is the one VoiceOver reads.
+                .overlay { if shield.isLocked { ShieldView(shield: shield).accessibilityHidden(true) } }
+                .onChange(of: scenePhase, initial: true) { _, phase in shield.phaseChanged(phase) }
         }
     }
 }

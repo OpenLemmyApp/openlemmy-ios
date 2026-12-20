@@ -886,16 +886,6 @@
         }
       }
     },
-    "Account settings": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hesap ayarları"
-          }
-        }
-      }
-    },
     "Accounts": {
       "localizations": {
         "tr": {
@@ -1002,6 +992,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hesap ekle"
+          }
+        }
+      }
+    },
+    "Add an email address under Account first.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önce Hesap bölümünden bir e-posta adresi ekle."
           }
         }
       }
@@ -1500,12 +1500,12 @@
         }
       }
     },
-    "App settings": {
+    "App": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uygulama ayarları"
+            "value": "Uygulama"
           }
         }
       }
@@ -1895,7 +1895,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Engelli"
+            "value": "Engellenenler"
           }
         }
       }
@@ -1936,6 +1936,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Engellenen anahtar kelimeler"
+          }
+        }
+      }
+    },
+    "Blocked people, communities and instances don't show in your feeds. Posts with a blocked keyword in the title, body or link are left out.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engellediğin kişiler, topluluklar ve sunucular akışlarında görünmez. Başlığında, metninde ya da bağlantısında engellenen bir kelime geçen postlar gösterilmez."
           }
         }
       }
@@ -2412,6 +2422,16 @@
         }
       }
     },
+    "Clear pictures and videos kept on this device": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cihazda tutulan görselleri ve videoları sil"
+          }
+        }
+      }
+    },
     "Clear search": {
       "localizations": {
         "tr": {
@@ -2698,16 +2718,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "İçerik"
-          }
-        }
-      }
-    },
-    "Content and account": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "İçerik ve hesap"
           }
         }
       }
@@ -3642,6 +3652,16 @@
         }
       }
     },
+    "Each site a picture comes from sees your IP address. Off: only pictures stored on your instance load by themselves. Others wait for a tap, and small ones such as profile pictures from other instances stay blank.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görselin geldiği her site IP adresini görür. Kapalıyken yalnızca sunucunda saklanan görseller kendiliğinden yüklenir. Diğerleri dokunmanı bekler; başka sunuculardaki profil resimleri gibi küçük olanlar boş kalır."
+          }
+        }
+      }
+    },
     "Edit": {
       "localizations": {
         "tr": {
@@ -4094,6 +4114,16 @@
         }
       }
     },
+    "Filters": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtreler"
+          }
+        }
+      }
+    },
     "Find a multi-community": {
       "localizations": {
         "tr": {
@@ -4320,6 +4350,16 @@
         }
       }
     },
+    "Good to know": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilmekte fayda var"
+          }
+        }
+      }
+    },
     "Guest": {
       "localizations": {
         "tr": {
@@ -4396,6 +4436,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gizle"
+          }
+        }
+      }
+    },
+    "Hide in the app switcher": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulama değiştiricide gizle"
           }
         }
       }
@@ -4932,12 +4982,32 @@
         }
       }
     },
+    "Kept so they don't download again: %@.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden indirilmesinler diye tutulan: %@."
+          }
+        }
+      }
+    },
     "Key": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Anahtar"
+          }
+        }
+      }
+    },
+    "Keywords": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kelimeler"
           }
         }
       }
@@ -5254,6 +5324,26 @@
         }
       }
     },
+    "Load picture from %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görseli yükle: %@"
+          }
+        }
+      }
+    },
+    "Load pictures from other sites": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başka sitelerden görselleri yükle"
+          }
+        }
+      }
+    },
     "Local": {
       "localizations": {
         "tr": {
@@ -5290,6 +5380,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yanıtları kilitle"
+          }
+        }
+      }
+    },
+    "Lock with %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ile kilitle"
           }
         }
       }
@@ -6264,6 +6364,16 @@
         }
       }
     },
+    "No push notifications": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push bildirimi yok"
+          }
+        }
+      }
+    },
     "No replies yet": {
       "localizations": {
         "tr": {
@@ -7034,6 +7144,16 @@
         }
       }
     },
+    "OpenLemmy doesn't send push notifications, so nothing about you goes through Apple's notification servers. While the app is open it checks your inbox every minute.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLemmy push bildirimi göndermez; seninle ilgili hiçbir şey Apple'ın bildirim sunucularından geçmez. Uygulama açıkken gelen kutun dakikada bir kontrol edilir."
+          }
+        }
+      }
+    },
     "OpenLemmy is an independent app and is not made by the Lemmy project.": {
       "localizations": {
         "tr": {
@@ -7140,6 +7260,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sayfa adresi %@"
+          }
+        }
+      }
+    },
+    "Passcode": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cihaz şifresi"
           }
         }
       }
@@ -7274,6 +7404,16 @@
         }
       }
     },
+    "People, communities and instances": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kişiler, topluluklar ve sunucular"
+          }
+        }
+      }
+    },
     "People: %lld, communities: %lld, instances: %lld": {
       "localizations": {
         "tr": {
@@ -7290,6 +7430,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kişi"
+          }
+        }
+      }
+    },
+    "Photos you upload lose their location and camera details: they are saved again before they are sent.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yüklediğin fotoğraflar gönderilmeden önce yeniden kaydedilir; konum ve kamera bilgileri silinir."
           }
         }
       }
@@ -7532,26 +7682,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Başlığında, bağlantısında ya da metninde anahtar kelime geçen gönderiler akışların dışında kalır. Her biri 3 ile 50 karakter arası."
-          }
-        }
-      }
-    },
-    "Posts you have opened or marked as read are left out of your feeds the next time they load. Hidden posts never show in feeds; find them again under History.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Açtığın ya da okundu işaretlediğin gönderiler, akışlar bir sonraki yüklenişte dışarıda kalır. Gizlenen gönderiler akışlarda hiç görünmez; onları Geçmiş'te yeniden bulursun."
-          }
-        }
-      }
-    },
-    "Posts you have opened or marked as read are left out of your feeds the next time they load. Hidden posts never show in feeds. This instance's Lemmy version can't list them, so to unhide one, find it through search or a link.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Açtığın ya da okundu işaretlediğin gönderiler, akışlar bir sonraki yüklenişte dışarıda kalır. Gizlenen gönderiler akışlarda hiç görünmez. Bu sunucunun Lemmy sürümü onları listeleyemiyor; birini yeniden göstermek için arama ya da bir bağlantıyla bul."
           }
         }
       }
@@ -8052,6 +8182,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gönderiyi kaldır…"
+          }
+        }
+      }
+    },
+    "Remove tracking from links": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantılardan izleme etiketlerini sil"
           }
         }
       }
@@ -8930,6 +9070,16 @@
         }
       }
     },
+    "Security": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Güvenlik"
+          }
+        }
+      }
+    },
     "See all": {
       "localizations": {
         "tr": {
@@ -9026,6 +9176,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yeniden gönderildi. Spam klasörüne de bak."
+          }
+        }
+      }
+    },
+    "Set a passcode on the phone to use the app lock.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulama kilidi için telefonda bir şifre belirle."
           }
         }
       }
@@ -9716,6 +9876,16 @@
         }
       }
     },
+    "Takes utm_, fbclid and similar tags off links you open or post. They tell a site where the click came from; the page is the same without them.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açtığın ya da paylaştığın bağlantılardan utm_, fbclid gibi etiketleri siler. Bunlar siteye tıklamanın nereden geldiğini söyler; sayfa onlarsız da aynıdır."
+          }
+        }
+      }
+    },
     "Technology": {
       "localizations": {
         "tr": {
@@ -10036,6 +10206,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "En büyük genel amaçlı sunucu."
+          }
+        }
+      }
+    },
+    "The lock asks when the app opens and when it comes back from the background. Hiding covers the app while you switch apps, so its last screen doesn't show there.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilit, uygulama açılırken ve arka plandan dönerken sorar. Gizleme, uygulamalar arasında geçerken ekranı örter; son ekranın orada görünmez."
           }
         }
       }
@@ -11280,6 +11460,16 @@
         }
       }
     },
+    "Turn on the app lock": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulama kilidini aç"
+          }
+        }
+      }
+    },
     "Two words": {
       "localizations": {
         "tr": {
@@ -11542,12 +11732,32 @@
         }
       }
     },
+    "Unlock": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilidi aç"
+          }
+        }
+      }
+    },
     "Unlock comments": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Yorumların kilidini aç"
+          }
+        }
+      }
+    },
+    "Unlock OpenLemmy": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLemmy'nin kilidini aç"
           }
         }
       }
@@ -12136,12 +12346,42 @@
         }
       }
     },
-    "Where Home starts and how posts and comments are first sorted. You can still change them on each page. These stay on this device; your account's own defaults (in Content and account) are what the website uses.": {
+    "Where Home starts and how things are first sorted; you can still change them on each page. Kept on this device.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ana sayfanın nereden başladığı ve gönderi ile yorumların ilk nasıl sıralandığı. Her sayfada yine değiştirebilirsin. Bunlar bu cihazda kalır; web sitesi hesabının kendi varsayılanlarını (İçerik ve hesap'ta) kullanır."
+            "value": "Ana sayfanın hangi akışla açılacağı ve ilk sıralama; her sayfada yine değiştirebilirsin. Bu cihazda saklanır."
+          }
+        }
+      }
+    },
+    "Where Home starts and how things are first sorted; you can still change them on each page. Read posts are left out the next time a feed loads; hidden posts never show and can be found under History. Kept on this device.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ana sayfanın hangi akışla açılacağı ve ilk sıralama; her sayfada yine değiştirebilirsin. Okunan postlar akış bir sonraki yüklenişte dışarıda kalır; gizlenen postlar hiç görünmez ve Geçmiş altında bulunur. Bu cihazda saklanır."
+          }
+        }
+      }
+    },
+    "Where Home starts and how things are first sorted; you can still change them on each page. Read posts are left out the next time a feed loads; hidden posts never show, and this instance's Lemmy version can't list them. Kept on this device.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ana sayfanın hangi akışla açılacağı ve ilk sıralama; her sayfada yine değiştirebilirsin. Okunan postlar akış bir sonraki yüklenişte dışarıda kalır; gizlenen postlar hiç görünmez ve bu sunucunun Lemmy sürümü onları listeleyemez. Bu cihazda saklanır."
+          }
+        }
+      }
+    },
+    "While you are signed in, your instance records which posts you open, to mark them read.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş yapmışken sunucun, okundu olarak işaretlemek için hangi postları açtığını kaydeder."
           }
         }
       }
@@ -12152,6 +12392,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kimler görebilir"
+          }
+        }
+      }
+    },
+    "Who voted is visible to the community's moderators and to the admins of the instances your votes reach.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kimin oy verdiğini topluluğun moderatörleri ve oylarının ulaştığı sunucuların yöneticileri görebilir."
           }
         }
       }
@@ -12352,12 +12602,12 @@
         }
       }
     },
-    "You blocked u/%@. Unblock them in Account settings to message them.": {
+    "You blocked u/%@. Unblock them in Settings → Content → Blocked to message them.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "u/%@ kişisini engelledin. Mesaj göndermek için Hesap ayarları'ndan engeli kaldır."
+            "value": "u/%@ kişisini engelledin. Mesaj atmak için Ayarlar → İçerik → Engellenenler bölümünden engeli kaldır."
           }
         }
       }
@@ -12692,6 +12942,16 @@
         }
       }
     },
+    "Your instance sends them to %@. Your instance's admins see the address, and the mail goes through their mail provider.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucun bunları %@ adresine gönderir. Adresi sunucunun yöneticileri görür ve e-posta onların e-posta sağlayıcısı üzerinden gider."
+          }
+        }
+      }
+    },
     "Your invites": {
       "localizations": {
         "tr": {
@@ -12772,6 +13032,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kayıt başvurun hâlâ onay bekliyor."
+          }
+        }
+      }
+    },
+    "Blocked people, communities and instances don't show in your feeds.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engellediğin kişiler, topluluklar ve sunucular akışlarında görünmez."
           }
         }
       }

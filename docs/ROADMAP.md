@@ -92,6 +92,28 @@ Possible approaches, cheapest first:
 All of it keeps the NSFW blur: the video does not load until the blur is lifted, and it
 starts muted.
 
+## Settings layout and privacy switches
+
+✅ 2026-12-21. Settings has one page per subject instead of "Content and account", "Account
+settings" and "App settings" overlapping: Content (feed defaults, hide read, NSFW, filters,
+display, blocking), Account (instance, email, security, bot, web defaults, sign out and
+delete), Notifications (email; the app sends no push notifications, so nothing goes through
+Apple's servers), Privacy, Tor and App (theme, links, gestures).
+
+Privacy adds, all kept on the device:
+- App lock (Face ID, Touch ID, Optic ID or the passcode), asked once each time the app comes
+  forward; after Cancel an Unlock button stays. The lock and the app-switcher cover sit in a
+  window of their own, above sheets too, and hide the app from VoiceOver while locked.
+- Tracking tags (utm_*, fbclid, gclid, and per-site ones such as YouTube's `si`) come off links
+  you open or post (`TrackingParameters`, tested).
+- "Load pictures from other sites" off: only pictures on your instance (or its subdomains)
+  load by themselves; large ones offer a button, small ones stay blank.
+- Clearing kept pictures and videos (and the system web cache).
+- Notes on what Lemmy itself records: read marks, who voted, and that uploads lose metadata.
+
+Not yet: push notifications. If they come, they need a relay server, and a "blind" mode that
+only says "something new" belongs on the Notifications page.
+
 ## Privacy: separate identities and Tor
 
 Decided 2026-12-14, after testing delete and erase on a real account.

@@ -53,7 +53,8 @@ struct PostComposer: View {
     // MARK: Validation
 
     private var trimmedLink: String { link.trimmingCharacters(in: .whitespacesAndNewlines) }
-    private var parsedLink: URL? { PostDraft.parseLink(trimmedLink) }
+    /// Tracking parameters come off before posting, when that privacy setting is on.
+    private var parsedLink: URL? { PostDraft.parseLink(trimmedLink).map(PrivacyPrefs.cleaned) }
     private var linkIsInvalid: Bool { !trimmedLink.isEmpty && parsedLink == nil }
 
     private var draft: PostDraft? {

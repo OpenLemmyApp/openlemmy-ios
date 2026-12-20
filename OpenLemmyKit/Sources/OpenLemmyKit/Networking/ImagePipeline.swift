@@ -115,6 +115,12 @@ public final class ImagePipeline: @unchecked Sendable {
         return image
     }
 
+    /// Where downloaded pictures are kept.
+    public static var folder: URL {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appending(path: "OpenLemmyImages", directoryHint: .isDirectory)
+    }
+
     /// Forgets every downloaded and decoded picture.
     public func removeAll() {
         memory.removeAllObjects()
@@ -230,9 +236,7 @@ extension NetworkConfiguration {
         config.httpCookieStorage = nil
         // Picture addresses don't change what they show, so a kept copy is good enough.
         config.requestCachePolicy = .returnCacheDataElseLoad
-        let folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
-            .appending(path: "OpenLemmyImages", directoryHint: .isDirectory)
-        config.urlCache = URLCache(memoryCapacity: 0, diskCapacity: 300 * 1024 * 1024, directory: folder)
+        config.urlCache = URLCache(memoryCapacity: 0, diskCapacity: 300 * 1024 * 1024, directory: ImagePipeline.folder)
         applyProxy(to: config)
         return URLSession(configuration: config)
     }

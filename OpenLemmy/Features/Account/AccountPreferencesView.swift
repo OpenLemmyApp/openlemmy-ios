@@ -47,40 +47,62 @@ final class AccountPreferencesModel {
     }
 }
 
-/// Settings kept on the instance (they apply on the web too) and the app's own NSFW choices.
+/// The pages of Settings. Each mixes what is saved on the instance (it applies on the web
+/// too) with the app's own choices kept on this device.
+enum SettingsPage {
+    case content, account, notifications, privacy
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .content: "Content"
+        case .account: "Account"
+        case .notifications: "Notifications"
+        case .privacy: "Privacy"
+        }
+    }
+}
+
 struct AccountPreferencesView: View {
+    let page: SettingsPage
+
     @Environment(AppModel.self) private var app
     @State private var model = AccountPreferencesModel()
     @State private var email = ""
     @AppStorage(VideoHostPrefs.redGifsKey) private var redGifs = false
+    // Content, on this device.
+    @AppStorage(AppPrefs.startFeedKey) private var startFeed = ListingType.all
+    @AppStorage(AppPrefs.commentSortKey) private var commentSort = CommentSort.hot
+    @AppStorage(FeedModel.hideReadKey) private var hideRead = false
+    @State private var postSort = AppPrefs.postSort
+    // Account.
+    @State private var confirmingSignOut = false
+    @State private var deletingAccount = false
+    @State private var changingPassword = false
+    // Privacy, on this device.
+    @AppStorage(DeleteChoices.alwaysEraseKey) private var alwaysErase = false
+    @AppStorage(PrivacyPrefs.appLockKey) private var appLock = false
+    @AppStorage(PrivacyPrefs.coverKey) private var hideInSwitcher = false
+    @AppStorage(PrivacyPrefs.cleanLinksKey) private var cleanLinks = true
+    @AppStorage(PrivacyPrefs.externalImagesKey) private var externalImages = true
+    @State private var lockError: String?
+    @State private var cacheSize: Int64?
 
     private var isV4: Bool { app.client?.apiVersion == .v4 }
+    private var isSignedIn: Bool { app.activeAccount?.isGuest == false }
 
     var body: some View {
         Form {
-            if let settings = model.settings {
-                if let message = model.saveError {
-                    Section { Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
-                }
-                nsfwSection(settings)
-                feedsSection(settings)
-                displaySection(settings)
-                if isV4 { messagesSection(settings) }
-                emailSection(settings)
-                accountSection()
-                webDefaultsSection(settings)
-            } else if let error = model.loadError {
-                ContentUnavailableView {
-                    Label("Couldn't load your settings", systemImage: "exclamationmark.triangle")
-                } description: {
-                    Text(error)
-                } actions: {
-                    Button("Try again") { Task { await model.load(using: app.client) } }
-                }
+            if let message = model.saveError {
+                Section { Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+            }
+            switch page {
+            case .content: contentPage
+            case .account: accountPage
+            case .notifications: notificationsPage
+            case .privacy: privacyPage
             }
         }
-        .overlay { if model.settings == nil && model.loadError == nil { ProgressView() } }
-        .navigationTitle("Content and account")
+        .navigationTitle(page.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if model.savingCount > 0 {
@@ -88,8 +110,254 @@ struct AccountPreferencesView: View {
             }
         }
         .task {
+            guard isSignedIn else { return }
             await model.load(using: app.client)
             email = model.settings?.email ?? ""
+        }
+        .onChange(of: postSort) { AppPrefs.postSort = postSort }
+        .sheet(isPresented: $deletingAccount) { DeleteAccountView() }
+        .sheet(isPresented: $changingPassword) { ChangePasswordView() }
+    }
+
+    /// Sections that need the account's settings from the instance: shown once they load.
+    @ViewBuilder
+    private func fromInstance(@ViewBuilder _ content: (AccountSettings) -> some View) -> some View {
+        if isSignedIn {
+            if let settings = model.settings {
+                content(settings)
+            } else if let error = model.loadError {
+                Section {
+                    Label("Couldn't load your settings", systemImage: "exclamationmark.triangle")
+                    Text(error).font(.footnote).foregroundStyle(.secondary)
+                    Button("Try again") { Task { await model.load(using: app.client) } }
+                }
+            } else {
+                Section { HStack { Spacer(); ProgressView(); Spacer() } }
+            }
+        }
+    }
+
+    // MARK: Pages
+
+    @ViewBuilder
+    private var contentPage: some View {
+        Section {
+            Picker("Open on", selection: $startFeed) {
+                ForEach(ListingType.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            Picker("Sort posts by", selection: $postSort) {
+                ForEach(AppPrefs.offeredPostSorts, id: \.self) { Text($0.title).tag($0) }
+            }
+            Picker("Sort comments by", selection: $commentSort) {
+                ForEach(CommentSort.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            if isSignedIn {
+                Toggle("Hide read posts", isOn: $hideRead)
+            }
+        } header: {
+            Text("Feeds")
+        } footer: {
+            if isSignedIn {
+                if app.client?.hasReadAndHiddenHistory == true {
+                    Text("Where Home starts and how things are first sorted; you can still change them on each page. Read posts are left out the next time a feed loads; hidden posts never show and can be found under History. Kept on this device.")
+                } else {
+                    Text("Where Home starts and how things are first sorted; you can still change them on each page. Read posts are left out the next time a feed loads; hidden posts never show, and this instance's Lemmy version can't list them. Kept on this device.")
+                }
+            } else {
+                Text("Where Home starts and how things are first sorted; you can still change them on each page. Kept on this device.")
+            }
+        }
+        fromInstance { settings in
+            nsfwSection(settings)
+            feedsSection(settings)
+            displaySection(settings)
+            blockingSection(settings)
+        }
+    }
+
+    @ViewBuilder
+    private var accountPage: some View {
+        if let account = app.activeAccount {
+            Section("Signed in") {
+                LabeledContent("Account", value: account.title)
+                if let instance = app.instance {
+                    LabeledContent("Instance", value: instance.host)
+                    LabeledContent("Lemmy version", value: "\(instance.version) (API \(instance.apiVersion.rawValue))")
+                }
+            }
+            fromInstance { settings in
+                emailSection(settings)
+            }
+            if !account.isGuest {
+                Section {
+                    Button {
+                        changingPassword = true
+                    } label: {
+                        Label("Change password", systemImage: "key")
+                    }
+                    .tint(.primary)
+                    NavigationLink {
+                        TwoFactorView()
+                    } label: {
+                        Label("Two-factor sign-in", systemImage: "lock.shield")
+                    }
+                    NavigationLink {
+                        SignedInDevicesView()
+                    } label: {
+                        Label("Signed-in devices", systemImage: "laptopcomputer.and.iphone")
+                    }
+                    if app.client?.hasInvites == true {
+                        NavigationLink {
+                            InvitesView()
+                        } label: {
+                            Label("Invites", systemImage: "person.badge.plus")
+                        }
+                    }
+                    NavigationLink {
+                        SettingsBackupView()
+                    } label: {
+                        Label("Back up and restore", systemImage: "externaldrive")
+                    }
+                } header: {
+                    Text("Security")
+                }
+            }
+            fromInstance { settings in
+                accountSection()
+                webDefaultsSection(settings)
+            }
+            Section {
+                Button(account.isGuest ? "Leave this instance" : "Sign out", role: .destructive) {
+                    confirmingSignOut = true
+                }
+                if !account.isGuest {
+                    Button("Delete account…", role: .destructive) {
+                        deletingAccount = true
+                    }
+                }
+            } footer: {
+                if !account.isGuest {
+                    Text("Deleting removes your account from \(account.host) permanently. Signing out only removes it from this device.")
+                }
+            }
+            .confirmationDialog(
+                "Remove \(account.title) from this device?",
+                isPresented: $confirmingSignOut,
+                titleVisibility: .visible
+            ) {
+                Button(account.isGuest ? "Leave" : "Sign out", role: .destructive) {
+                    Task { await app.signOut(account) }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var privacyPage: some View {
+        if isSignedIn {
+            Section {
+                Toggle("Always erase when deleting", isOn: $alwaysErase)
+            } footer: {
+                Text("Lemmy keeps what you delete so it can be restored. With this on, Delete first replaces the text with “\(Erased.placeholder)”, so nothing readable is kept. Erased posts can't be restored.")
+            }
+            fromInstance { settings in
+                messagesSection(settings)
+            }
+        }
+
+        Section {
+            if let method = PrivacyShield.method {
+                Toggle("Lock with \(method)", isOn: Binding(
+                    get: { appLock },
+                    set: { on in
+                        guard on else { appLock = false; return }
+                        // Only someone who can unlock the phone turns the lock on.
+                        Task {
+                            do {
+                                try await PrivacyShield.authenticate(String(localized: "Turn on the app lock"))
+                                appLock = true
+                                lockError = nil
+                            } catch {
+                                lockError = PrivacyShield.isCancel(error) ? nil : error.localizedDescription
+                            }
+                        }
+                    }
+                ))
+            } else {
+                Label("Set a passcode on the phone to use the app lock.", systemImage: "lock.slash")
+                    .foregroundStyle(.secondary)
+            }
+            Toggle("Hide in the app switcher", isOn: $hideInSwitcher)
+            if let lockError {
+                Text(lockError).font(.footnote).foregroundStyle(.red)
+            }
+        } header: {
+            Text("This device")
+        } footer: {
+            Text("The lock asks when the app opens and when it comes back from the background. Hiding covers the app while you switch apps, so its last screen doesn't show there.")
+        }
+
+        Section {
+            Toggle("Remove tracking from links", isOn: $cleanLinks)
+        } footer: {
+            Text("Takes utm_, fbclid and similar tags off links you open or post. They tell a site where the click came from; the page is the same without them.")
+        }
+
+        Section {
+            Toggle("Load pictures from other sites", isOn: $externalImages)
+        } footer: {
+            Text("Each site a picture comes from sees your IP address. Off: only pictures stored on your instance load by themselves. Others wait for a tap, and small ones such as profile pictures from other instances stay blank.")
+        }
+
+        Section {
+            Button("Clear pictures and videos kept on this device", role: .destructive) {
+                DeviceCaches.removeAll()
+                Task {
+                    // The caches let go of their files a moment later.
+                    try? await Task.sleep(for: .seconds(1))
+                    cacheSize = await Task.detached { DeviceCaches.size() }.value
+                }
+            }
+            .disabled(cacheSize == 0)
+        } footer: {
+            if let cacheSize {
+                Text("Kept so they don't download again: \(cacheSize.formatted(.byteCount(style: .file))).")
+            }
+        }
+        .task { cacheSize = await Task.detached { DeviceCaches.size() }.value }
+
+        Section {
+            Label("Photos you upload lose their location and camera details: they are saved again before they are sent.", systemImage: "location.slash")
+            Label("While you are signed in, your instance records which posts you open, to mark them read.", systemImage: "eye")
+            Label("Who voted is visible to the community's moderators and to the admins of the instances your votes reach.", systemImage: "arrow.up.arrow.down")
+        } header: {
+            Text("Good to know")
+        }
+        .font(.footnote)
+    }
+
+    @ViewBuilder
+    private var notificationsPage: some View {
+        Section {
+            Label("No push notifications", systemImage: "bell.slash")
+        } footer: {
+            Text("OpenLemmy doesn't send push notifications, so nothing about you goes through Apple's notification servers. While the app is open it checks your inbox every minute.")
+        }
+        fromInstance { settings in
+            Section {
+                if let notify = setting(\.sendNotificationsToEmail) {
+                    Toggle("Email me replies and messages", isOn: notify)
+                        .disabled(settings.email.isEmpty)
+                }
+            } header: {
+                Text("Email")
+            } footer: {
+                if settings.email.isEmpty {
+                    Text("Add an email address under Account first.")
+                } else {
+                    Text("Your instance sends them to \(settings.email). Your instance's admins see the address, and the mail goes through their mail provider.")
+                }
+            }
         }
     }
 
@@ -213,17 +481,40 @@ struct AccountPreferencesView: View {
             } label: {
                 LabeledContent("Languages", value: languageSummary(settings))
             }
+        } header: {
+            Text("Filters")
+        } footer: {
+            Text("Posts in languages you didn't choose are left out of feeds. Keep “Undetermined” to see posts without a language.")
+        }
+    }
+
+    @ViewBuilder
+    private func blockingSection(_ settings: AccountSettings) -> some View {
+        Section {
+            NavigationLink {
+                BlockedView()
+            } label: {
+                Label("People, communities and instances", systemImage: "hand.raised")
+            }
             if let keywords = settings.blockedKeywords {
                 NavigationLink {
                     BlockedKeywordsView(model: model)
                 } label: {
-                    LabeledContent("Blocked keywords", value: keywords.isEmpty ? String(localized: "None") : "\(keywords.count)")
+                    LabeledContent {
+                        Text(keywords.isEmpty ? String(localized: "None") : "\(keywords.count)")
+                    } label: {
+                        Label("Keywords", systemImage: "text.badge.xmark")
+                    }
                 }
             }
         } header: {
-            Text("Feeds")
+            Text("Blocked")
         } footer: {
-            Text("Posts in languages you didn't choose are left out of feeds. Keep “Undetermined” to see posts without a language.")
+            if settings.blockedKeywords != nil {
+                Text("Blocked people, communities and instances don't show in your feeds. Posts with a blocked keyword in the title, body or link are left out.")
+            } else {
+                Text("Blocked people, communities and instances don't show in your feeds.")
+            }
         }
     }
 
@@ -302,10 +593,6 @@ struct AccountPreferencesView: View {
             } else if !settings.email.isEmpty {
                 LabeledContent("Verified", value: settings.emailVerified ? String(localized: "Yes") : String(localized: "No"))
             }
-            if let notify = setting(\.sendNotificationsToEmail) {
-                Toggle("Email me replies and messages", isOn: notify)
-                    .disabled(settings.email.isEmpty)
-            }
         } header: {
             Text("Email")
         } footer: {
@@ -319,8 +606,6 @@ struct AccountPreferencesView: View {
             if let bot = setting(\.isBotAccount) {
                 Toggle("This is a bot account", isOn: bot)
             }
-        } header: {
-            Text("Account")
         } footer: {
             Text("Bot accounts are marked as bots, and people who hide bots don't see them.")
         }

@@ -36,8 +36,13 @@ public final class VideoStore: @unchecked Sendable {
     private var running: [URL: Task<URL, any Error>] = [:]
 
     public convenience init(network: NetworkConfiguration) {
-        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        self.init(session: network.makeImageSession(), folder: caches.appending(path: "OpenLemmyVideos", directoryHint: .isDirectory))
+        self.init(session: network.makeImageSession(), folder: Self.folder)
+    }
+
+    /// Where downloaded videos are kept.
+    public static var folder: URL {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appending(path: "OpenLemmyVideos", directoryHint: .isDirectory)
     }
 
     /// Cancels downloads in flight; used when the app switches network.

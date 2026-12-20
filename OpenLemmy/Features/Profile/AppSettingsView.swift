@@ -55,11 +55,8 @@ enum AppPrefs {
 
 struct AppSettingsView: View {
     @AppStorage(AppPrefs.themeKey) private var theme = AppPrefs.Theme.system
-    @AppStorage(AppPrefs.startFeedKey) private var startFeed = ListingType.all
-    @AppStorage(AppPrefs.commentSortKey) private var commentSort = CommentSort.hot
     @AppStorage(AppSettingsKey.swipeActions) private var swipeActions = true
     @AppStorage(ExternalLinkPrefs.inAppBrowserKey) private var inAppBrowser = true
-    @State private var postSort = AppPrefs.postSort
 
     var body: some View {
         List {
@@ -67,22 +64,6 @@ struct AppSettingsView: View {
                 Picker("Theme", selection: $theme) {
                     ForEach(AppPrefs.Theme.allCases) { Text($0.title).tag($0) }
                 }
-            }
-
-            Section {
-                Picker("Open on", selection: $startFeed) {
-                    ForEach(ListingType.allCases, id: \.self) { Text($0.title).tag($0) }
-                }
-                Picker("Sort posts by", selection: $postSort) {
-                    ForEach(AppPrefs.offeredPostSorts, id: \.self) { Text($0.title).tag($0) }
-                }
-                Picker("Sort comments by", selection: $commentSort) {
-                    ForEach(CommentSort.allCases, id: \.self) { Text($0.title).tag($0) }
-                }
-            } header: {
-                Text("Feeds")
-            } footer: {
-                Text("Where Home starts and how posts and comments are first sorted. You can still change them on each page. These stay on this device; your account's own defaults (in Content and account) are what the website uses.")
             }
 
             Section {
@@ -101,8 +82,7 @@ struct AppSettingsView: View {
                 Text("Swipe a post right to vote, left to save or hide. Swipe a comment right to vote, left to reply or save. A long swipe does the first action.")
             }
         }
-        .navigationTitle("App settings")
+        .navigationTitle("App")
         .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: postSort) { AppPrefs.postSort = postSort }
     }
 }

@@ -8,8 +8,6 @@ struct SettingsMenu: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     @State private var path: [HomeRoute] = []
-    @AppStorage(DeleteChoices.alwaysEraseKey) private var alwaysErase = false
-    @AppStorage(FeedModel.hideReadKey) private var hideRead = false
 
     private var isSignedIn: Bool { app.activeAccount?.isGuest == false }
 
@@ -49,51 +47,30 @@ struct SettingsMenu: View {
                         .tint(.primary)
                     }
                 }
-                if isSignedIn {
-                    Section {
-                        Toggle(isOn: $hideRead) {
-                            Label("Hide read posts", systemImage: "eye.slash")
-                        }
-                    } header: {
-                        Text("Feeds")
-                    } footer: {
-                        if app.client?.hasReadAndHiddenHistory == true {
-                            Text("Posts you have opened or marked as read are left out of your feeds the next time they load. Hidden posts never show in feeds; find them again under History.")
-                        } else {
-                            Text("Posts you have opened or marked as read are left out of your feeds the next time they load. Hidden posts never show in feeds. This instance's Lemmy version can't list them, so to unhide one, find it through search or a link.")
-                        }
-                    }
-                }
-                if isSignedIn {
-                    Section {
-                        Toggle(isOn: $alwaysErase) {
-                            Label("Always erase when deleting", systemImage: "eraser")
-                        }
-                    } header: {
-                        Text("Privacy")
-                    } footer: {
-                        Text("Lemmy keeps what you delete so it can be restored. With this on, Delete first replaces the text with “\(Erased.placeholder)”, so nothing readable is kept. Erased posts can't be restored.")
-                    }
-                }
                 Section {
+                    NavigationLink {
+                        AccountPreferencesView(page: .content)
+                    } label: {
+                        Label("Content", systemImage: "rectangle.stack")
+                    }
+                    if app.activeAccount != nil {
+                        NavigationLink {
+                            AccountPreferencesView(page: .account)
+                        } label: {
+                            Label("Account", systemImage: "person.crop.circle")
+                        }
+                    }
                     if isSignedIn {
                         NavigationLink {
-                            AccountPreferencesView()
+                            AccountPreferencesView(page: .notifications)
                         } label: {
-                            Label("Content and account", systemImage: "slider.horizontal.3")
+                            Label("Notifications", systemImage: "bell")
                         }
                     }
                     NavigationLink {
-                        AccountSettingsView()
+                        AccountPreferencesView(page: .privacy)
                     } label: {
-                        Label("Account settings", systemImage: "person.badge.key")
-                    }
-                }
-                Section {
-                    NavigationLink {
-                        AppSettingsView()
-                    } label: {
-                        Label("App settings", systemImage: "gearshape")
+                        Label("Privacy", systemImage: "hand.raised")
                     }
                     NavigationLink {
                         TorSettingsView()
@@ -104,6 +81,13 @@ struct SettingsMenu: View {
                             Label("Tor", systemImage: "network.badge.shield.half.filled")
                         }
                     }
+                    NavigationLink {
+                        AppSettingsView()
+                    } label: {
+                        Label("App", systemImage: "gearshape")
+                    }
+                }
+                Section {
                     NavigationLink {
                         AboutView()
                     } label: {

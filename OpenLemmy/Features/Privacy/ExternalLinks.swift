@@ -35,7 +35,7 @@ private struct ExternalLinkModifier: ViewModifier {
             .onChange(of: link) { _, url in
                 guard let url else { return }
                 link = nil
-                open(url)
+                open(PrivacyPrefs.cleaned(url))
             }
             .confirmationDialog(
                 "Open outside Tor?",

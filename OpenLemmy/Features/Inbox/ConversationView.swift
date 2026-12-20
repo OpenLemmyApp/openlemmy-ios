@@ -181,7 +181,7 @@ struct ConversationView: View {
     private var composer: some View {
         VStack(spacing: 6) {
             if isBlocked {
-                Text("You blocked u/\(person.name). Unblock them in Account settings to message them.")
+                Text("You blocked u/\(person.name). Unblock them in Settings → Content → Blocked to message them.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
