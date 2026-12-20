@@ -106,7 +106,10 @@ inbox shows alone; a link to one comment opens its thread at once.
 
 The top bar shows the community with its server small beneath (tap it to open the
 community) and a bright "…"; over the title sits only who posted it, as u/name with their
-picture and how long ago (tap it for the profile; their server shows there).
+picture and how long ago (tap it for the profile; their server shows there). A picture or
+video post puts the picture in the middle and who posted it, the title and a little text
+under it, just over the buttons. A link or text post reads from the top instead: title,
+link card, a faint line, the text, and a faint line over the buttons.
 
 Tapping the picture opens it full screen, zooming out of the post: pinch or double-tap to
 zoom (double-tap zooms on the tapped spot), drag a zoomed picture around, pull down or tap ✕

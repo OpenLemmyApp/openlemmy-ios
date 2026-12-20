@@ -359,53 +359,22 @@ private struct PostPage: View {
         _model = State(initialValue: PostDetailModel(post: post, focus: focus))
     }
 
-    private var hasMedia: Bool { model.post.media != nil }
     private var bodyText: String? {
         guard let body = model.post.body?.trimmingCharacters(in: .whitespacesAndNewlines), !body.isEmpty else { return nil }
         return body
     }
 
+    /// A picture or a video fills the page; links and text read from the top.
+    private var isVisual: Bool {
+        switch model.post.media {
+        case .image, .video: true
+        default: false
+        }
+    }
+
     var body: some View {
-        let post = model.post
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 10) {
-                PostByline(post: post)
-                Text(post.title)
-                    .font(.title3.weight(.semibold))
-                    .lineLimit(8)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !post.tags.isEmpty {
-                    PostTagList(tags: post.tags)
-                }
-                if post.needsNSFWGuard || post.isFeaturedInCommunity || post.isLocked || post.isRemoved {
-                    PostFlags(post: post)
-                }
-            }
-            .padding(.horizontal, 16)
-
-            if hasMedia {
-                PostMediaView(post: post, blurNSFW: app.nsfw.blurs(post, in: place) && post.needsNSFWGuard,
-                              media: post.media, edgeToEdge: true, opensFullScreen: true)
-                    // Alone, the media takes the room left and sits in its middle. With
-                    // text below it, it leaves the text some room.
-                    .frame(maxWidth: .infinity,
-                           maxHeight: bodyText == nil ? .infinity : max(pageHeight * 0.45, 200))
-            }
-
-            if let bodyText {
-                BodyPreview(text: bodyText) { onReadMore(post) }
-                    .padding(.horizontal, 16)
-            } else if !hasMedia {
-                Spacer(minLength: 0)
-            }
-
-            PostActionBar(
-                post: post,
-                onVote: { vote in if app.requireSignIn() { Task { await model.vote(vote, using: app.client) } } },
-                onSave: { if app.requireSignIn() { Task { await model.toggleSave(using: app.client) } } },
-                onComments: { showsComments = true }
-            )
-            .padding(.horizontal, 16)
+        Group {
+            if isVisual { visualLayout } else { readingLayout }
         }
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
@@ -430,11 +399,97 @@ private struct PostPage: View {
         .onChange(of: home.updatedComment) { _, comment in if let comment { model.update(comment) } }
         .onChange(of: home.updatedBan) { _, ban in if let ban { model.apply(ban) } }
     }
+
+    /// Who posted it, the title, its tags and flags.
+    private var titleBlock: some View {
+        let post = model.post
+        return VStack(alignment: .leading, spacing: 8) {
+            PostByline(post: post)
+            Text(post.title)
+                .font(.title3.weight(.semibold))
+                .lineLimit(isVisual ? 4 : 8)
+                .fixedSize(horizontal: false, vertical: true)
+            if !post.tags.isEmpty {
+                PostTagList(tags: post.tags)
+            }
+            if post.needsNSFWGuard || post.isFeaturedInCommunity || post.isLocked || post.isRemoved {
+                PostFlags(post: post)
+            }
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private var media: some View {
+        let post = model.post
+        return PostMediaView(post: post, blurNSFW: app.nsfw.blurs(post, in: place) && post.needsNSFWGuard,
+                             media: post.media, edgeToEdge: true, opensFullScreen: true)
+    }
+
+    private var actionBar: some View {
+        PostActionBar(
+            post: model.post,
+            onVote: { vote in if app.requireSignIn() { Task { await model.vote(vote, using: app.client) } } },
+            onSave: { if app.requireSignIn() { Task { await model.toggleSave(using: app.client) } } },
+            onComments: { showsComments = true }
+        )
+        .padding(.horizontal, 16)
+    }
+
+    /// The picture or video in the middle of the page, who posted it and the title under
+    /// it, just over the buttons.
+    private var visualLayout: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            media
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            Group {
+                titleBlock
+                if let bodyText {
+                    BodyPreview(text: bodyText, cap: max(pageHeight * 0.2, 80)) { onReadMore(model.post) }
+                        .padding(.horizontal, 16)
+                }
+            }
+            // The words get their room first; the media takes what is left.
+            .layoutPriority(1)
+            actionBar
+        }
+    }
+
+    /// A link or text post: read from the top, its parts set apart by faint lines.
+    private var readingLayout: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            titleBlock
+            if case .link = model.post.media {
+                media
+            }
+            if let bodyText {
+                FaintLine()
+                BodyPreview(text: bodyText) { onReadMore(model.post) }
+                    .padding(.horizontal, 16)
+            }
+            Spacer(minLength: 0)
+            FaintLine()
+            actionBar
+        }
+    }
+
+}
+
+/// A thin, quiet line between the parts of a post.
+private struct FaintLine: View {
+    var body: some View {
+        Rectangle()
+            .fill(Color.secondary.opacity(0.25))
+            .frame(height: 0.5)
+            .padding(.horizontal, 16)
+            .accessibilityHidden(true)
+    }
 }
 
 /// The start of a post's text, as much as fits, with "Read more" when it doesn't all fit.
 private struct BodyPreview: View {
     let text: String
+    /// The most room it takes under a picture; without one it takes what is left.
+    var cap: CGFloat?
     let onReadMore: () -> Void
 
     @State private var fullHeight: CGFloat = 0
@@ -447,7 +502,10 @@ private struct BodyPreview: View {
             .fixedSize(horizontal: false, vertical: true)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fullHeight = $0 }
             // A minimum of zero: the frame takes the room it is given, not the text's height.
-            .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
+            // No taller than the text itself, so a short text leaves no gap below it.
+            .frame(maxWidth: .infinity, minHeight: cap.map { min(fullHeight, $0) } ?? 0,
+                   maxHeight: cap.map { min(fullHeight, $0) } ?? (fullHeight > 0 ? fullHeight : .infinity),
+                   alignment: .topLeading)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { shownHeight = $0 }
             .clipped()
             .overlay(alignment: .bottom) {
