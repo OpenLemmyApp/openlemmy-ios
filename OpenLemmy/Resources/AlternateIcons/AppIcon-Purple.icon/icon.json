@@ -1,0 +1,86 @@
+{
+  "fill": {
+    "automatic-gradient": "srgb:0.50000,0.25000,0.92000,1.00000"
+  },
+  "groups": [
+    {
+      "name": "Eyes and nose",
+      "layers": [
+        {
+          "image-name": "shine.svg",
+          "name": "shine",
+          "glass": false
+        },
+        {
+          "image-name": "nose.svg",
+          "name": "nose",
+          "glass": true
+        },
+        {
+          "image-name": "eyes.svg",
+          "name": "eyes",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "layer-color",
+        "opacity": 0.7
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.0
+      },
+      "specular": true,
+      "lighting": "individual"
+    },
+    {
+      "name": "Face",
+      "layers": [
+        {
+          "image-name": "head.svg",
+          "name": "head",
+          "glass": true
+        },
+        {
+          "image-name": "whiskers.svg",
+          "name": "whiskers",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.6
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.0
+      },
+      "specular": true
+    },
+    {
+      "name": "Ears",
+      "layers": [
+        {
+          "image-name": "ears.svg",
+          "name": "ears",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.0
+      },
+      "specular": true
+    }
+  ],
+  "supported-platforms": {
+    "circles": [
+      "watchOS"
+    ],
+    "squares": "shared"
+  }
+}

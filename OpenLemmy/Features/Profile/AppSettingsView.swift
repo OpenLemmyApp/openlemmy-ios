@@ -58,6 +58,7 @@ struct AppSettingsView: View {
     @AppStorage(AppSettingsKey.swipeActions) private var swipeActions = true
     @AppStorage(ExternalLinkPrefs.inAppBrowserKey) private var inAppBrowser = true
     @AppStorage(AppAccent.key) private var accentHex = ""
+    @State private var appIcon = AppIconChoice.current
 
     private var accent: Binding<Color> {
         Binding(
@@ -76,6 +77,18 @@ struct AppSettingsView: View {
                 if !accentHex.isEmpty {
                     Button("Use the default colour") { accentHex = "" }
                 }
+                NavigationLink {
+                    AppIconPicker()
+                } label: {
+                    LabeledContent {
+                        Image(appIcon.preview)
+                            .resizable()
+                            .frame(width: 30, height: 30)
+                    } label: {
+                        Text("App icon")
+                    }
+                }
+                .onAppear { appIcon = AppIconChoice.current }
             } header: {
                 Text("Appearance")
             } footer: {

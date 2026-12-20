@@ -125,7 +125,9 @@ def shine(cx, cy, rx, ry, angle, opacity):
     return (f'    <ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="#FFFFFF" opacity="{opacity}" '
             f'transform="rotate({angle} {cx} {cy})"/>')
 
-def version2():
+def version2(bg=BLUE, gel_stops=GEL_STOPS, wink=False, hurt=False):
+    """The icon in use. `bg` and `gel_stops` recolour it; `wink` closes one eye,
+    `hurt` adds plasters and a swollen eye."""
     ears = svg_defs(
         radial("earL", 175, 400, 175, 200, 350, FACE_STOPS) + radial("earR", 849, 400, 175, 824, 350, FACE_STOPS),
         shape(EAR_LEFT, "url(#earL)") + "\n"
@@ -134,56 +136,208 @@ def version2():
         radial("head", 512, 520, 345, 500, 420, FACE_STOPS),
         f'    <path d="{HEAD}" fill="url(#head)" stroke="url(#head)" stroke-width="28" stroke-linejoin="round"/>')
     whiskers = svg_defs("", f'    <path d="{WHISKERS}" fill="none" stroke="#FFFFFF" stroke-width="32" stroke-linecap="round"/>')
-    gel = (radial("eyeL", *EYE_L, 46, EYE_L[0] - 14, EYE_L[1] - 18, GEL_STOPS)
-           + radial("eyeR", *EYE_R, 46, EYE_R[0] - 14, EYE_R[1] - 18, GEL_STOPS)
-           + radial("nose", *NOSE_C, 84, NOSE_C[0] - 22, NOSE_C[1] - 30, GEL_STOPS))
+    gel = (radial("eyeL", *EYE_L, 46, EYE_L[0] - 14, EYE_L[1] - 18, gel_stops)
+           + radial("eyeR", *EYE_R, 46, EYE_R[0] - 14, EYE_R[1] - 18, gel_stops)
+           + radial("nose", *NOSE_C, 84, NOSE_C[0] - 22, NOSE_C[1] - 30, gel_stops))
+    if wink:
+        # The right eye closed: a gel arc curving down, like a happy closed eye.
+        x, y = EYE_R
+        right_eye = (f'    <path d="M {x - 52} {y - 10} Q {x} {y + 48} {x + 52} {y - 10}" fill="none" '
+                     'stroke="url(#eyeR)" stroke-width="34" stroke-linecap="round"/>')
+    else:
+        right_eye = f'    <circle cx="{EYE_R[0]}" cy="{EYE_R[1]}" r="43" fill="url(#eyeR)"/>'
     eyes = svg_defs(gel,
-        f'    <circle cx="{EYE_L[0]}" cy="{EYE_L[1]}" r="43" fill="url(#eyeL)"/>\n'
-        f'    <circle cx="{EYE_R[0]}" cy="{EYE_R[1]}" r="43" fill="url(#eyeR)"/>')
+        f'    <circle cx="{EYE_L[0]}" cy="{EYE_L[1]}" r="43" fill="url(#eyeL)"/>\n' + right_eye)
     nose = svg_defs(gel, f'    <path d="{NOSE}" fill="url(#nose)" stroke="url(#nose)" stroke-width="28" stroke-linejoin="round"/>')
-    shines = svg_defs("", "\n".join([
+    shine_list = [
         shine(EYE_L[0] - 14, EYE_L[1] - 17, 14, 9, -35, 0.95),
-        shine(EYE_R[0] - 14, EYE_R[1] - 17, 14, 9, -35, 0.95),
         shine(EYE_L[0] + 16, EYE_L[1] + 20, 6, 4, -35, 0.45),
-        shine(EYE_R[0] + 16, EYE_R[1] + 20, 6, 4, -35, 0.45),
         shine(NOSE_C[0] - 26, NOSE_C[1] - 34, 30, 15, -22, 0.9),
         shine(NOSE_C[0] + 30, NOSE_C[1] + 38, 14, 7, -22, 0.4),
-    ]))
+    ]
+    if wink:
+        shine_list.append(shine(EYE_R[0] - 26, EYE_R[1] + 4, 11, 5, 30, 0.85))
+    else:
+        shine_list += [shine(EYE_R[0] - 14, EYE_R[1] - 17, 14, 9, -35, 0.95),
+                       shine(EYE_R[0] + 16, EYE_R[1] + 20, 6, 4, -35, 0.45)]
+    shines = svg_defs("", "\n".join(shine_list))
     layers = {"ears.svg": ears, "head.svg": head, "whiskers.svg": whiskers,
               "eyes.svg": eyes, "nose.svg": nose, "shine.svg": shines}
+    front = [layer("shine.svg", glass=False), layer("nose.svg"), layer("eyes.svg")]
+    groups = []
+    if hurt:
+        layers["eyelid.svg"] = eyelid()
+        front.insert(0, layer("eyelid.svg"))
+        layers["plasters.svg"] = plasters()
+    groups.append({
+        "name": "Eyes and nose",
+        "layers": front,
+        "shadow": {"kind": "layer-color", "opacity": 0.7},
+        "translucency": {"enabled": False, "value": 0.0},
+        "specular": True,
+        "lighting": "individual",
+    })
+    if hurt:
+        groups.append({
+            "name": "Plasters",
+            "layers": [layer("plasters.svg")],
+            "shadow": {"kind": "neutral", "opacity": 0.45},
+            "translucency": {"enabled": False, "value": 0.0},
+            "specular": True,
+        })
+    groups += [
+        {
+            "name": "Face",
+            "layers": [layer("head.svg"), layer("whiskers.svg")],
+            "shadow": {"kind": "neutral", "opacity": 0.6},
+            "translucency": {"enabled": False, "value": 0.0},
+            "specular": True,
+        },
+        {
+            "name": "Ears",
+            "layers": [layer("ears.svg")],
+            "shadow": {"kind": "neutral", "opacity": 0.5},
+            "translucency": {"enabled": False, "value": 0.0},
+            "specular": True,
+        },
+    ]
     doc = {
-        "fill": {"automatic-gradient": BLUE},
+        "fill": {"automatic-gradient": bg},
+        "groups": groups,
+        "supported-platforms": {"circles": ["watchOS"], "squares": "shared"},
+    }
+    return layers, doc
+
+
+def plaster(cx, cy, length, width, angle):
+    """A sticking plaster: tan strip, darker pad in the middle, small holes."""
+    x, y, h = cx - length / 2, cy - width / 2, width
+    pad = length * 0.34
+    holes = "".join(
+        f'<circle cx="{cx + dx}" cy="{cy + dy}" r="3.2" fill="#C98F62"/>'
+        for dx in (-length * 0.36, -length * 0.28, length * 0.28, length * 0.36) for dy in (-h * 0.18, h * 0.18))
+    return (f'    <g transform="rotate({angle} {cx} {cy})">'
+            f'<rect x="{x}" y="{y}" width="{length}" height="{h}" rx="{h / 2}" fill="url(#tape)"/>'
+            f'<rect x="{cx - pad / 2}" y="{y + h * 0.16}" width="{pad}" height="{h * 0.68}" rx="8" fill="#E9B98F"/>'
+            f'{holes}</g>')
+
+def plasters():
+    tape = ('<linearGradient id="tape" x1="0" y1="0" x2="0" y2="1">'
+            '<stop offset="0" stop-color="#FBE0C3"/><stop offset="1" stop-color="#EBC29B"/></linearGradient>')
+    return svg_defs(tape, "\n".join([
+        # A cross on the forehead, left of centre.
+        plaster(405, 455, 230, 62, 35),
+        plaster(405, 455, 230, 62, -35),
+        # One across the right ear.
+        plaster(850, 400, 170, 50, -50),
+    ]))
+
+def eyelid():
+    """A swollen, half-closed right eye: a lid in the face's colour over its top half."""
+    x, y = EYE_R
+    r = 48
+    lid = (f'M {x - r} {y + 2} A {r} {r} 0 0 1 {x + r} {y + 2} '
+           f'Q {x} {y + 18} {x - r} {y + 2} Z')
+    return svg_defs(
+        '<linearGradient id="lid" x1="0" y1="0" x2="0" y2="1">'
+        '<stop offset="0" stop-color="#F7FAFE"/><stop offset="1" stop-color="#DCE6F3"/></linearGradient>',
+        f'    <path d="{lid}" fill="url(#lid)"/>\n'
+        f'    <path d="M {x - r + 2} {y + 3} Q {x} {y + 18} {x + r - 2} {y + 3}" fill="none" stroke="#8FA6C8" '
+        'stroke-width="7" stroke-linecap="round"/>')
+
+
+# Retro screens: the original line drawing in glowing phosphor on a dark screen,
+# with scanlines and a prompt.
+
+def screen(colour, glow):
+    parts = [("EARS", EARS), ("HEAD", HEAD), ("NOSE", NOSE)]
+    def lines(width, opacity):
+        body = "\n".join(
+            f'    <path d="{d}" fill="none" stroke="{colour}" stroke-width="{width}" stroke-opacity="{opacity}" '
+            'stroke-linecap="round" stroke-linejoin="round"/>' for _, d in parts)
+        body += (f'\n    <path d="{WHISKERS}" fill="none" stroke="{colour}" stroke-width="{width + 4}" '
+                 f'stroke-opacity="{opacity}" stroke-linecap="round"/>')
+        return body
+    face = svg("\n".join([
+        lines(90, 0.06), lines(60, 0.10), lines(40, 0.18),
+        lines(26, 1.0),
+        f'    <path d="{EYES}" fill="{colour}"/>',
+    ]))
+    prompt = (f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">\n'
+              f'  <path d="M 196 846 L 236 872 L 196 898" fill="none" stroke="{colour}" stroke-width="16" '
+              'stroke-linecap="round" stroke-linejoin="round"/>\n'
+              f'  <rect x="262" y="880" width="44" height="18" rx="3" fill="{colour}"/>\n</svg>\n')
+    scan = "".join(f'<rect x="0" y="{y}" width="1024" height="4" fill="#000000" opacity="0.28"/>'
+                   for y in range(0, 1024, 10))
+    scanlines = ('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">'
+                 f'{scan}</svg>\n')
+    layers = {"face.svg": face, "prompt.svg": prompt, "scanlines.svg": scanlines}
+    doc = {
+        "fill": {"automatic-gradient": glow},
         "groups": [
-            {
-                "name": "Eyes and nose",
-                "layers": [layer("shine.svg", glass=False), layer("nose.svg"), layer("eyes.svg")],
-                "shadow": {"kind": "layer-color", "opacity": 0.7},
-                "translucency": {"enabled": False, "value": 0.0},
-                "specular": True,
-                "lighting": "individual",
-            },
-            {
-                "name": "Face",
-                "layers": [layer("head.svg"), layer("whiskers.svg")],
-                "shadow": {"kind": "neutral", "opacity": 0.6},
-                "translucency": {"enabled": False, "value": 0.0},
-                "specular": True,
-            },
-            {
-                "name": "Ears",
-                "layers": [layer("ears.svg")],
-                "shadow": {"kind": "neutral", "opacity": 0.5},
-                "translucency": {"enabled": False, "value": 0.0},
-                "specular": True,
-            },
+            {"name": "Scanlines", "layers": [layer("scanlines.svg", glass=False)],
+             "shadow": {"kind": "none", "opacity": 0.0},
+             "translucency": {"enabled": False, "value": 0.0}, "specular": False},
+            {"name": "Screen", "layers": [layer("prompt.svg", glass=False), layer("face.svg", glass=False)],
+             "shadow": {"kind": "layer-color", "opacity": 0.5},
+             "translucency": {"enabled": False, "value": 0.0}, "specular": True},
         ],
         "supported-platforms": {"circles": ["watchOS"], "squares": "shared"},
     }
     return layers, doc
 
 
+def gel(light, mid, deep, deepest):
+    return [(0, light), (0.35, mid), (0.8, deep), (1, deepest)]
+
+# Alternate icons: name -> builder. The name is what the app passes to
+# setAlternateIconName, and the .icon file is AppIcon-<name>.icon.
+VARIANTS = {
+    "Night": lambda: version2(srgb(0.11, 0.12, 0.16), GEL_STOPS),
+    "Purple": lambda: version2(srgb(0.50, 0.25, 0.92), gel("#D8B8FF", "#A262FF", "#6C22D8", "#4A12A0")),
+    "Green": lambda: version2(srgb(0.10, 0.70, 0.40), gel("#A6F5C6", "#34CF78", "#14914E", "#0B6234")),
+    "Orange": lambda: version2(srgb(1.00, 0.55, 0.12), gel("#FFD6A0", "#FF9C33", "#E0680B", "#A54504")),
+    "Pink": lambda: version2(srgb(1.00, 0.36, 0.60), gel("#FFC6DD", "#FF5E9C", "#D92B6F", "#9E144C")),
+    "Wink": lambda: version2(wink=True),
+    "Hurt": lambda: version2(hurt=True),
+    "Terminal": lambda: screen("#45FF8A", srgb(0.02, 0.10, 0.05)),
+    "Amber": lambda: screen("#FFB23F", srgb(0.10, 0.05, 0.01)),
+}
+
+ALT_DIR = os.path.join(HERE, "..", "OpenLemmy", "Resources", "AlternateIcons")
+PREVIEWS = os.path.join(HERE, "..", "OpenLemmy", "Resources", "Assets.xcassets", "IconPreviews")
+ICTOOL = "/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool"
+
+
+def preview(icon, name):
+    """A small picture of the icon for the app's icon picker, drawn by Icon Composer."""
+    import subprocess
+    folder = os.path.join(PREVIEWS, f"IconPreview-{name}.imageset")
+    os.makedirs(folder, exist_ok=True)
+    subprocess.run([ICTOOL, icon, "--export-image", "--output-file", os.path.join(folder, "preview.png"),
+                    "--platform", "iOS", "--rendition", "Default", "--width", "180", "--height", "180",
+                    "--scale", "1"], check=True, capture_output=True)
+    with open(os.path.join(folder, "Contents.json"), "w") as f:
+        json.dump({"images": [{"filename": "preview.png", "idiom": "universal"}],
+                   "info": {"author": "xcode", "version": 1}}, f, indent=2)
+
+
 if __name__ == "__main__":
-    # make_icon.py [v1|v2] [output.icon]
-    which = sys.argv[1] if len(sys.argv) > 1 else "v2"
-    out = sys.argv[2] if len(sys.argv) > 2 else OUT
-    write(out, *(version1() if which == "v1" else version2()))
+    # make_icon.py            -> the icon in use and every alternate
+    # make_icon.py v1 <out>   -> the first, flatter version
+    # make_icon.py <Variant> <out>
+    which = sys.argv[1] if len(sys.argv) > 1 else "all"
+    if which == "v1":
+        write(sys.argv[2], *version1())
+    elif which in VARIANTS:
+        write(sys.argv[2], *VARIANTS[which]())
+    else:
+        write(OUT, *version2())
+        os.makedirs(PREVIEWS, exist_ok=True)
+        with open(os.path.join(PREVIEWS, "Contents.json"), "w") as f:
+            json.dump({"info": {"author": "xcode", "version": 1}}, f, indent=2)
+        preview(OUT, "Default")
+        for name, build in VARIANTS.items():
+            icon = os.path.join(ALT_DIR, f"AppIcon-{name}.icon")
+            write(icon, *build())
+            preview(icon, name)
