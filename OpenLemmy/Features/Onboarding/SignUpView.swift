@@ -8,7 +8,6 @@ struct SignUpView: View {
     var onFinish: (() -> Void)?
 
     @Environment(AppModel.self) private var app
-    @State private var isPrivate = false
     @State private var showsNSFW = false
     @State private var username = ""
     /// The last name the app made up, to tell it from one the user typed.
@@ -38,7 +37,7 @@ struct SignUpView: View {
 
     /// The same name in two places ties the accounts together.
     private var reusesName: Bool {
-        isPrivate && app.accounts.accounts.contains {
+        app.accounts.accounts.contains {
             $0.host != info.host && $0.username?.lowercased() == name.lowercased()
         }
     }
@@ -75,11 +74,18 @@ struct SignUpView: View {
 
     private var form: some View {
         Form {
+            // Advice, not a switch: the app can't make an account private, only the choices below can.
             Section {
-                Toggle("Private account", isOn: $isPrivate)
+                Label("Pick a name you use nowhere else. The dice makes one up.", systemImage: "dice")
+                Label("Leave the email empty if this instance lets you.", systemImage: "envelope")
+                Label("Turn on Tor in Settings first, so the instance doesn't see your IP address.", systemImage: "network.badge.shield.half.filled")
+            } header: {
+                Text("For an account that doesn't lead back to you")
             } footer: {
-                Text("For an account that doesn't lead back to you: the app makes up a random username. What you post on Lemmy can't be fully erased later, so decide this now.")
+                Text("What you post on Lemmy can't be fully erased later, so decide this now.")
             }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
             nameSection
             emailSection
             passwordSection
@@ -122,9 +128,6 @@ struct SignUpView: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(working)
         .interactiveDismissDisabled(working || !name.isEmpty)
-        .onChange(of: isPrivate) { _, isPrivate in
-            if isPrivate, name.isEmpty || name == generated { suggest(UsernameGenerator.words) }
-        }
         .task { if info.captchaEnabled { await loadCaptcha() } }
     }
 
@@ -177,15 +180,10 @@ struct SignUpView: View {
                 .submitLabel(.next)
                 .onSubmit { focus = .password }
         } footer: {
-            switch (info.emailVerificationRequired, isPrivate) {
-            case (true, true):
-                Text("This instance needs one. Its admins can see it, so use an address that doesn't lead back to you, or pick an instance that asks for none.")
-            case (true, false):
-                Text("This instance needs one, and sends it a link to confirm. Other users don't see it.")
-            case (false, true):
-                Text("Best left empty: an email address is the usual link back to a person. Without one, a lost password can't be reset.")
-            case (false, false):
-                Text("Without one, a lost password can't be reset. Other users don't see it.")
+            if info.emailVerificationRequired {
+                Text("This instance needs one, and sends it a link to confirm. Other users don't see it, but its admins do.")
+            } else {
+                Text("Without one, a lost password can't be reset. Other users don't see it, but the instance's admins do.")
             }
         }
     }

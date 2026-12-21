@@ -56,6 +56,10 @@ struct MessagesView: View {
             guard isSignedIn else { return }
             await chats.refresh(using: app.client, everything: !chats.hasEverything)
         }
+        .onAppear {
+            guard isSignedIn else { return }
+            Task { await chats.refreshIfStale(using: app.client) }
+        }
         .sheet(isPresented: $showsSettings) { MessagesSettingsView() }
         .sheet(isPresented: $showsNewChat) {
             NewChatView { person in

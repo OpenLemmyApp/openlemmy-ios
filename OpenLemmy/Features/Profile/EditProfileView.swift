@@ -19,6 +19,10 @@ struct EditProfileView: View {
     @State private var error: String?
     @State private var imagesChanged = false
     @State private var colourFor: ProfileImageKind?
+    /// A PhotosPicker inside a Menu never opens (the menu closes and takes it along),
+    /// so the menu only says which picture, and the picker opens from the form.
+    @State private var pickingAvatar = false
+    @State private var pickingBanner = false
     @FocusState private var bioFocused: Bool
     @AppStorage(LemmingPrefs.key) private var savedLemming = Data()
 
@@ -90,6 +94,8 @@ struct EditProfileView: View {
             }
             .interactiveDismissDisabled(hasTextChanges || busy != nil)
             .task { await load() }
+            .photosPicker(isPresented: $pickingAvatar, selection: $avatarItem, matching: .images)
+            .photosPicker(isPresented: $pickingBanner, selection: $bannerItem, matching: .images)
             .onChange(of: avatarItem) { _, item in if let item { Task { await setImage(.avatar, item) } } }
             .onChange(of: bannerItem) { _, item in if let item { Task { await setImage(.banner, item) } } }
             .sheet(item: $colourFor) { kind in
@@ -123,8 +129,8 @@ struct EditProfileView: View {
                 ProgressView()
             } else {
                 Menu {
-                    PhotosPicker(selection: item, matching: .images) {
-                        Label("Choose photo", systemImage: "photo.on.rectangle")
+                    Button("Choose photo", systemImage: "photo.on.rectangle") {
+                        if kind == .avatar { pickingAvatar = true } else { pickingBanner = true }
                     }
                     // Opaque, so it looks the same on every app's background.
                     if kind == .avatar, hasLemming {

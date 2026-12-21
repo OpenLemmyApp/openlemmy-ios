@@ -327,9 +327,9 @@ struct SideMenu: View {
                     size: 44
                 )
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(app.activeAccount?.username ?? String(localized: "Guest"))
+                    Text(app.activeAccount?.shownName ?? "")
                         .font(.headline)
-                    Text(app.activeAccount?.host ?? "")
+                    Text(app.activeAccount?.shownPlace ?? "")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }

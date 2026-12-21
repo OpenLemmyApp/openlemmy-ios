@@ -30,6 +30,9 @@ struct OnboardingFlow: View {
                     }
                 }
         }
+        // Here, not at each place that opens it: one of them forgot, and the switches went
+        // white on white.
+        .appAccent()
     }
 }
 

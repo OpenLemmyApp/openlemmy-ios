@@ -2,6 +2,166 @@
   "sourceLanguage": "en",
   "strings": {
     "": {},
+    "For an account that doesn't lead back to you": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sana ulaştırmayan bir hesap için"
+          }
+        }
+      }
+    },
+    "Incognito": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizli gezinti"
+          }
+        }
+      }
+    },
+    "Leave the email empty if this instance lets you.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instance izin veriyorsa e-postayı boş bırak."
+          }
+        }
+      }
+    },
+    "No account": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesap yok"
+          }
+        }
+      }
+    },
+    "Pick a name you use nowhere else. The dice makes one up.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başka hiçbir yerde kullanmadığın bir ad seç. Zar bir tane uydurur."
+          }
+        }
+      }
+    },
+    "Posts are read from %@ without an account. It sees your IP address unless Tor is on.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gönderiler hesapsız olarak %@ üzerinden okunuyor. Tor açık değilse o sunucu IP adresini görür."
+          }
+        }
+      }
+    },
+    "Posts come from": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gönderilerin geldiği yer"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitir"
+          }
+        }
+      }
+    },
+    "Stop browsing incognito": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizli gezintiyi bitir"
+          }
+        }
+      }
+    },
+    "Stop browsing incognito?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizli gezinti bitirilsin mi?"
+          }
+        }
+      }
+    },
+    "This instance needs one, and sends it a link to confirm. Other users don't see it, but its admins do.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu instance e-posta istiyor ve onay bağlantısı gönderiyor. Diğer kullanıcılar görmez, yöneticileri görür."
+          }
+        }
+      }
+    },
+    "Turn on Tor in Settings first, so the instance doesn't see your IP address.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önce Ayarlar'dan Tor'u aç; böylece instance IP adresini görmez."
+          }
+        }
+      }
+    },
+    "Voting, posting and commenting need an account. Sign in with one from any instance.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oy vermek, gönderi ve yorum yazmak için hesap gerekir. Herhangi bir instance'taki hesabınla giriş yapabilirsin."
+          }
+        }
+      }
+    },
+    "What you post on Lemmy can't be fully erased later, so decide this now.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lemmy'de paylaştıkların sonradan tamamen silinemez, bunu şimdi düşün."
+          }
+        }
+      }
+    },
+    "Without one, a lost password can't be reset. Other users don't see it, but the instance's admins do.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-posta olmadan unutulan şifre sıfırlanamaz. Diğer kullanıcılar görmez, instance yöneticileri görür."
+          }
+        }
+      }
+    },
+    "You're browsing incognito": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizli geziniyorsun"
+          }
+        }
+      }
+    },
     "·": {
       "localizations": {
         "tr": {

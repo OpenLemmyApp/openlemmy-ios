@@ -66,9 +66,9 @@ struct AccountSwitcherMenu: View {
                         AvatarView(url: account.avatarURL, name: account.username ?? account.host, size: 28)
                     }
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(account.username ?? String(localized: "Guest"))
+                        Text(account.shownName)
                             .lineLimit(1)
-                        Text(account.host)
+                        Text(account.shownPlace)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
@@ -272,4 +272,11 @@ enum TabAvatar {
         renderer.scale = scale
         return renderer.uiImage?.withRenderingMode(.alwaysOriginal)
     }
+}
+
+extension Account {
+    /// Browsing without an account is called incognito: it isn't an account on that instance.
+    var shownName: String { username ?? String(localized: "Incognito") }
+    /// The instance for an account; for incognito browsing, that there is no account.
+    var shownPlace: String { isGuest ? String(localized: "No account") : host }
 }

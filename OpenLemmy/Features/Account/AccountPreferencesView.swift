@@ -178,10 +178,12 @@ struct AccountPreferencesView: View {
     @ViewBuilder
     private var accountPage: some View {
         if let account = app.activeAccount {
-            Section("Signed in") {
-                LabeledContent("Account", value: account.title)
+            Section(account.isGuest ? "Incognito" : "Signed in") {
+                if !account.isGuest {
+                    LabeledContent("Account", value: account.title)
+                }
                 if let instance = app.instance {
-                    LabeledContent("Instance", value: instance.host)
+                    LabeledContent(account.isGuest ? "Posts come from" : "Instance", value: instance.host)
                     LabeledContent("Lemmy version", value: "\(instance.version) (API \(instance.apiVersion.rawValue))")
                 }
             }
@@ -227,7 +229,7 @@ struct AccountPreferencesView: View {
                 webDefaultsSection(settings)
             }
             Section {
-                Button(account.isGuest ? "Leave this instance" : "Sign out", role: .destructive) {
+                Button(account.isGuest ? "Stop browsing incognito" : "Sign out", role: .destructive) {
                     confirmingSignOut = true
                 }
                 if !account.isGuest {
@@ -241,11 +243,11 @@ struct AccountPreferencesView: View {
                 }
             }
             .confirmationDialog(
-                "Remove \(account.title) from this device?",
+                account.isGuest ? String(localized: "Stop browsing incognito?") : String(localized: "Remove \(account.title) from this device?"),
                 isPresented: $confirmingSignOut,
                 titleVisibility: .visible
             ) {
-                Button(account.isGuest ? "Leave" : "Sign out", role: .destructive) {
+                Button(account.isGuest ? "Stop" : "Sign out", role: .destructive) {
                     Task { await app.signOut(account) }
                 }
             }

@@ -16,6 +16,9 @@ struct CommunityEditor: View {
     @State private var bannerURL: URL?
     @State private var iconItem: PhotosPickerItem?
     @State private var bannerItem: PhotosPickerItem?
+    // A PhotosPicker inside a Menu never opens, so the picker opens from the view instead.
+    @State private var pickingIcon = false
+    @State private var pickingBanner = false
     @State private var busy: CommunityImageKind?
     @State private var imagesChanged = false
     @State private var isSaving = false
@@ -132,6 +135,8 @@ struct CommunityEditor: View {
                 Text(error ?? "")
             }
             .interactiveDismissDisabled(hasChanges || busy != nil || isSaving || imagesChanged)
+            .photosPicker(isPresented: $pickingIcon, selection: $iconItem, matching: .images)
+            .photosPicker(isPresented: $pickingBanner, selection: $bannerItem, matching: .images)
             .onChange(of: iconItem) { _, item in if let item { Task { await setImage(.icon, item) } } }
             .onChange(of: bannerItem) { _, item in if let item { Task { await setImage(.banner, item) } } }
         }
@@ -163,8 +168,8 @@ struct CommunityEditor: View {
                 ProgressView()
             } else {
                 Menu {
-                    PhotosPicker(selection: item, matching: .images) {
-                        Label("Choose photo", systemImage: "photo.on.rectangle")
+                    Button("Choose photo", systemImage: "photo.on.rectangle") {
+                        if kind == .icon { pickingIcon = true } else { pickingBanner = true }
                     }
                     if current != nil {
                         Button("Remove", systemImage: "trash", role: .destructive) { Task { await removeImage(kind) } }

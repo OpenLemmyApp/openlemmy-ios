@@ -122,12 +122,17 @@ private struct GuestYouView<TopBar: View>: View {
     var body: some View {
         VStack(spacing: 20) {
             Spacer()
-            Image(systemName: "person.crop.circle.badge.plus")
+            Image(systemName: "eyeglasses")
                 .font(.system(size: 64))
                 .foregroundStyle(.tint)
-            Text("You're browsing as a guest")
+            Text("You're browsing incognito")
                 .font(.title2.bold())
             Text("Sign in or create an account to vote, post, comment and have a profile.")
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
+            // Honest about where posts come from: some instance has to serve them.
+            Text("Posts are read from \(app.activeAccount?.host ?? "an instance") without an account. It sees your IP address unless Tor is on.")
+                .font(.footnote)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
             VStack(spacing: 12) {
@@ -176,9 +181,9 @@ struct AccountsSheet: View {
                         HStack(spacing: 12) {
                             AvatarView(url: account.avatarURL, name: account.username ?? account.host, size: 40)
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(account.displayName ?? account.username ?? String(localized: "Guest"))
+                                Text(account.displayName ?? account.shownName)
                                     .font(.headline)
-                                Text(account.username.map { "u/\($0)@\(account.host)" } ?? account.host)
+                                Text(account.username.map { "u/\($0)@\(account.host)" } ?? account.shownPlace)
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
                             }

@@ -52,6 +52,7 @@ final class ChatsModel {
         byID = [:]
         organisation = ChatOrganisation()
         wantsEverything = false
+        lastRead = nil
         hasSynced = false
         hasEverything = false
         error = nil
@@ -94,6 +95,16 @@ final class ChatsModel {
     }
 
     private var wantsEverything = false
+    /// When the newest page was last read, so coming back to the tab reads it again only
+    /// after a while.
+    private var lastRead: Date?
+
+    /// Reads the newest page again when it is older than half a minute. The server sends
+    /// each person as they are now, so changed names and pictures show without a new message.
+    func refreshIfStale(using client: (any LemmyClient)?) async {
+        if let lastRead, Date.now.timeIntervalSince(lastRead) < 30 { return }
+        await refresh(using: client, everything: false)
+    }
 
     private func read(using client: any LemmyClient, everything: Bool) async {
         let account = accountID
@@ -109,6 +120,7 @@ final class ChatsModel {
                 pages += 1
             } while everything && cursor != nil && pages < Self.maxPages
             if everything { hasEverything = cursor == nil }
+            lastRead = .now
             hasSynced = true
             error = nil
             save()

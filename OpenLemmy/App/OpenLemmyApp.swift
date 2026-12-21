@@ -40,6 +40,8 @@ struct RootView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // A safety net for sheets opened from above the tabs: switches keep a visible colour.
+        .appAccent()
         // Content links come from strangers: only the web and email open. See SafeLinks.
         .environment(\.openURL, OpenURLAction { [host = model.activeAccount?.host] url in
             guard let safe = SafeLinks.resolve(url, relativeTo: host) else { return .discarded }
@@ -224,11 +226,12 @@ struct MainTabView: View {
             Button("Sign in") { app.isSignInSheetShown = true }
             Button("Not now", role: .cancel) {}
         } message: {
-            Text("Voting, posting and commenting need an account on \(app.activeAccount?.host ?? "an instance").")
+            Text("Voting, posting and commenting need an account. Sign in with one from any instance.")
         }
         .sheet(isPresented: $app.isSignInSheetShown) {
             NavigationStack {
-                LoginView(presetHost: app.activeAccount?.host, onFinish: { app.isSignInSheetShown = false })
+                // Only incognito browsing asks to sign in, and that can be to any instance.
+                LoginView(presetHost: nil, onFinish: { app.isSignInSheetShown = false })
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button("Cancel") { app.isSignInSheetShown = false }

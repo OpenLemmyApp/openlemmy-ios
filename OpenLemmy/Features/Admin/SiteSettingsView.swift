@@ -11,6 +11,9 @@ struct SiteSettingsView: View {
     @State private var loadError: String?
     @State private var iconItem: PhotosPickerItem?
     @State private var bannerItem: PhotosPickerItem?
+    // A PhotosPicker inside a Menu never opens, so the picker opens from the view instead.
+    @State private var pickingIcon = false
+    @State private var pickingBanner = false
     @State private var busy: SiteImageKind?
     @State private var isSaving = false
     @State private var error: String?
@@ -58,7 +61,9 @@ struct SiteSettingsView: View {
             }
         }
         .task { if original == nil { await load() } }
-        .onChange(of: iconItem) { _, item in if let item { Task { await setImage(.icon, item) } } }
+        .photosPicker(isPresented: $pickingIcon, selection: $iconItem, matching: .images)
+            .photosPicker(isPresented: $pickingBanner, selection: $bannerItem, matching: .images)
+            .onChange(of: iconItem) { _, item in if let item { Task { await setImage(.icon, item) } } }
         .onChange(of: bannerItem) { _, item in if let item { Task { await setImage(.banner, item) } } }
         .alert("Couldn't save", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK") { error = nil }
@@ -160,8 +165,8 @@ struct SiteSettingsView: View {
                 ProgressView()
             } else {
                 Menu {
-                    PhotosPicker(selection: item, matching: .images) {
-                        Label("Choose photo", systemImage: "photo.on.rectangle")
+                    Button("Choose photo", systemImage: "photo.on.rectangle") {
+                        if kind == .icon { pickingIcon = true } else { pickingBanner = true }
                     }
                     if current != nil {
                         Button("Remove", systemImage: "trash", role: .destructive) { Task { await removeImage(kind) } }
