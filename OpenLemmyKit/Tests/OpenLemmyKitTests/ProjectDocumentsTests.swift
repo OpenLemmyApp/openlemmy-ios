@@ -16,12 +16,12 @@ struct ProjectDocumentsTests {
         await #expect(throws: ProjectDocuments.Failure.notPublished) { try await docs.text(of: .terms) }
 
         let first = try #require(log.requests.first?.url)
-        #expect(first.absoluteString == "https://raw.githubusercontent.com/OpenLemmyApp/OpenLemmy/main/PRIVACY.md")
+        #expect(first.absoluteString == "https://raw.githubusercontent.com/OpenLemmyApp/openlemmy-ios/main/PRIVACY.md")
         for request in log.requests {
             #expect(request.value(forHTTPHeaderField: "Cookie") == nil)
             #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
         }
         #expect(ProjectDocuments.Document.terms.webURL.absoluteString
-                == "https://github.com/OpenLemmyApp/OpenLemmy/blob/main/TERMS.md")
+                == "https://github.com/OpenLemmyApp/openlemmy-ios/blob/main/TERMS.md")
     }
 }

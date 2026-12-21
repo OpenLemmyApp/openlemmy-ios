@@ -28,6 +28,13 @@ enum LemmingPrefs {
     }
 
     /// The card as the user last set it up, for sharing from elsewhere (a chat).
+    /// The saved lemming as a square profile picture, if one is saved.
+    @MainActor
+    static func savedAvatarPNG() -> Data? {
+        guard let look = LemmingLook.decode(UserDefaults.standard.data(forKey: key) ?? Data()) else { return nil }
+        return try? LemmingPicture(look: look, kind: .avatar).png()
+    }
+
     @MainActor
     static func savedCardPNG(accounts: [Account]) -> Data? {
         let defaults = UserDefaults.standard
@@ -569,6 +576,8 @@ struct LemmingPicture: Transferable {
         case lemming
         /// A card with the lemming, its name, the accounts and the app's name.
         case card(accounts: [String])
+        /// A square for a profile picture: the head on the card's background.
+        case avatar
     }
 
     let look: LemmingLook
@@ -603,6 +612,16 @@ struct LemmingPicture: Transferable {
                 LemmingImage(look: look, softWhiskers: true).frame(width: 1024, height: 1024)))
         case let .card(accounts):
             renderer = ImageRenderer(content: AnyView(LemmingCard(look: look, accounts: accounts)))
+        case .avatar:
+            // Room around the head, so a round crop doesn't cut the ears.
+            renderer = ImageRenderer(content: AnyView(
+                ZStack {
+                    LemmingBackdrop(background: look.background, texture: look.texture, spacing: 52, mark: 4.2)
+                    LemmingImage(look: look, softWhiskers: true)
+                        .frame(width: 760, height: 760)
+                        .offset(y: 24)
+                }
+                .frame(width: 1024, height: 1024)))
         }
         renderer.scale = scale
         renderer.isOpaque = false

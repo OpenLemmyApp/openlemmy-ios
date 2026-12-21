@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OpenLemmy — Lemmy for iPhone, private and open source</title>
+<meta name="description" content="OpenLemmy is a free, open-source iPhone app for Lemmy. Built-in Tor, no tracking, no data collected, no servers of our own.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="OpenLemmy">
+<meta property="og:description" content="Lemmy for iPhone. Built-in Tor. No tracking. Nothing collected. Open source.">
+<meta property="og:image" content="lemmings/lemming-00.svg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #000;
+    --fg: #f5f7fb;
+    --muted: #9aa3b2;
+    --line: rgba(255, 255, 255, 0.07);
+    --dot: rgba(255, 255, 255, 0.16);
+    --blue: #2e90ff;
+    --card: rgba(255, 255, 255, 0.04);
+    --card-line: rgba(255, 255, 255, 0.09);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color-scheme: dark; }
+  body {
+    margin: 0;
+    color: var(--fg);
+    font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    /* Dots on the grid's crossings, and the grid itself: both, as asked. */
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at center, var(--dot) 1.3px, transparent 1.6px),
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 24px 24px, 96px 96px, 96px 96px;
+    background-position: 0 0, -0.5px -0.5px, -0.5px -0.5px;
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  /* Fades the pattern towards the bottom so the text below stays easy to read. */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none;
+    background: radial-gradient(120% 80% at 15% 0%, transparent 35%, rgba(0, 0, 0, 0.75) 100%);
+    z-index: 0;
+  }
+  main, header, footer { position: relative; z-index: 1; }
+  a { color: inherit; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    max-width: 1180px; margin: 0 auto; padding: 22px 28px;
+  }
+  header nav a {
+    color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px;
+  }
+  header nav a:hover { color: var(--fg); }
+  .wordmark { height: 34px; display: block; }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  /* ---- Hero: the lemming in the top left, words under it; the app beside them on wide screens ---- */
+  .hero { padding: 24px 0 72px; display: grid; gap: 40px; grid-template-columns: 1fr; align-items: center; }
+  @media (min-width: 980px) { .hero { grid-template-columns: 1.15fr 1fr; } }
+  .phones { position: relative; height: 640px; display: none; }
+  @media (min-width: 980px) { .phones { display: block; } }
+  .phone {
+    position: absolute; width: 290px; border-radius: 46px; overflow: hidden;
+    border: 10px solid #1a1c22; background: #000;
+    box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08);
+  }
+  .phone img { display: block; width: 100%; }
+  .phone.back { right: 0; top: 70px; transform: rotate(6deg); opacity: .9; }
+  .phone.front { left: 10px; top: 0; transform: rotate(-4deg); }
+  .stage {
+    position: relative;
+    width: min(440px, 78vw);
+    aspect-ratio: 1;
+    margin-left: -18px;
+  }
+  .stage::after {
+    /* A soft glow under the head. */
+    content: ""; position: absolute; inset: 18% 14% 4%;
+    background: radial-gradient(closest-side, rgba(46, 144, 255, 0.28), transparent);
+    filter: blur(24px); z-index: -1;
+  }
+  .stage img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0;
+    transform: translateY(14px) scale(0.92) rotate(-4deg);
+    transition: opacity 0.45s ease, transform 0.6s cubic-bezier(.2, 1.4, .4, 1);
+    will-change: transform, opacity;
+  }
+  /* The old head leaves quickly, the new one pops in just after it. */
+  .stage img.on { opacity: 1; transform: none; transition-delay: 0.18s; }
+  .stage img.off {
+    opacity: 0; transform: translateY(-10px) scale(0.9) rotate(5deg);
+    transition: opacity 0.2s ease, transform 0.25s ease-in;
+  }
+  .stage.bob { animation: bob 4s ease-in-out infinite; }
+  @keyframes bob { 50% { translate: 0 -8px; } }
+
+  h1 {
+    font-size: clamp(40px, 7vw, 78px);
+    line-height: 1.02; letter-spacing: -0.035em;
+    margin: 8px 0 18px; max-width: 14ch;
+  }
+  h1 .soft { color: var(--muted); }
+  .lede { font-size: clamp(18px, 2.2vw, 22px); color: #c9d0dc; max-width: 40ch; margin: 0 0 30px; }
+
+  .cta { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .store {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: #fff; color: #000; text-decoration: none;
+    padding: 12px 22px 12px 18px; border-radius: 14px;
+    font-weight: 600; line-height: 1.1;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .store:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(255,255,255,.12); }
+  .store small { display: block; font-weight: 500; font-size: 12px; opacity: .7; }
+  .store span { font-size: 19px; }
+  .store svg { width: 26px; height: 26px; }
+  .ghost {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 14px 20px; border-radius: 14px; text-decoration: none;
+    border: 1px solid var(--card-line); background: var(--card); color: var(--fg);
+    font-weight: 600;
+  }
+  .ghost:hover { border-color: rgba(255,255,255,.25); }
+  .badges { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .badges li {
+    list-style: none; font-size: 13.5px; color: #c9d0dc;
+    padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--card-line); background: rgba(0,0,0,.5);
+  }
+  .badges { padding: 0; }
+
+  /* ---- Sections ---- */
+  section { padding: 64px 0; }
+  h2 { font-size: clamp(28px, 4vw, 42px); letter-spacing: -0.025em; margin: 0 0 10px; }
+  .sub { color: var(--muted); margin: 0 0 34px; max-width: 60ch; }
+  .grid {
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--card-line);
+    border-radius: 20px; padding: 22px 22px 20px;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .card h3 { margin: 12px 0 6px; font-size: 19px; letter-spacing: -0.01em; }
+  .card p { margin: 0; color: #b4bccb; font-size: 15.5px; }
+  .icon {
+    width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+    background: rgba(46, 144, 255, .14); color: #7cb8ff; font-size: 20px;
+  }
+  .card.big { grid-column: span 2; }
+  @media (max-width: 640px) { .card.big { grid-column: auto; } }
+
+  .tor {
+    display: grid; gap: 28px; grid-template-columns: 1.1fr 1fr; align-items: center;
+    border: 1px solid rgba(160, 110, 255, .28);
+    background: linear-gradient(135deg, rgba(125, 70, 255, .14), rgba(0,0,0,.4));
+    border-radius: 28px; padding: 38px;
+  }
+  @media (max-width: 820px) { .tor { grid-template-columns: 1fr; padding: 26px; } }
+  .tor ul { margin: 0; padding: 0; list-style: none; }
+  .tor li { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.07); color: #d5dae4; }
+  .tor li:last-child { border: 0; }
+  .tor li b { color: #fff; }
+
+  .nodata {
+    text-align: left; border-radius: 28px; padding: 38px;
+    border: 1px solid rgba(52, 207, 120, .3);
+    background: linear-gradient(135deg, rgba(52, 207, 120, .12), rgba(0,0,0,.4));
+  }
+  .nodata .label {
+    display: inline-block; font-weight: 700; font-size: 14px; letter-spacing: .04em;
+    text-transform: uppercase; color: #6ee7a8; margin-bottom: 10px;
+  }
+  .nodata h2 { max-width: 20ch; }
+  .nodata p { color: #c9d0dc; max-width: 62ch; }
+
+  .compare { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  .compare th, .compare td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); }
+  .compare th { color: var(--muted); font-weight: 600; }
+  .compare td:last-child { color: #6ee7a8; font-weight: 600; }
+
+  footer {
+    max-width: 1180px; margin: 40px auto 0; padding: 34px 28px 50px;
+    color: var(--muted); font-size: 14px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: space-between;
+  }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--fg); }
+  footer .links a { margin-right: 18px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stage img { transition: opacity .3s ease; transform: none !important; }
+    .stage.bob { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="#" aria-label="OpenLemmy"><img class="wordmark" src="logo.svg" alt="OpenLemmy"></a>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#privacy">Privacy</a>
+    <a href="https://github.com/OpenLemmyApp/openlemmy-ios">GitHub</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <section class="hero" aria-labelledby="title">
+    <div>
+    <div class="stage bob" id="stage" role="img" aria-label="A lemming that keeps changing its look"></div>
+
+    <h1 id="title">Lemmy, in your pocket. <span class="soft">Nobody watching.</span></h1>
+    <p class="lede">
+      OpenLemmy is a free, open-source iPhone app for Lemmy, the community-run alternative to
+      Reddit. Tor is built in, nothing is tracked, and we have no servers to keep your data on.
+    </p>
+
+    <div class="cta">
+      <a class="store" id="store" href="https://github.com/OpenLemmyApp/openlemmy-ios" aria-label="Download on the App Store">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2c.6 0 1 .3 1.3.8l8.1 14a1.5 1.5 0 0 1-1.3 2.3H3.9a1.5 1.5 0 0 1-1.3-2.3l8.1-14c.3-.5.7-.8 1.3-.8Zm0 4.6L6.7 16h10.6L12 6.8Z"/></svg>
+        <div><small>Download on the</small><span>App Store</span></div>
+      </a>
+      <a class="ghost" href="https://github.com/OpenLemmyApp/openlemmy-ios">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        Read the code
+      </a>
+    </div>
+
+    <ul class="badges">
+      <li>Free</li>
+      <li>No ads</li>
+      <li>Data not collected</li>
+      <li>Open source · GPL-3.0</li>
+      <li>Lemmy 0.19 &amp; 1.0</li>
+      <li>English · Türkçe</li>
+    </ul>
+    </div>
+    <div class="phones" aria-hidden="true">
+      <div class="phone back"><img src="shots/lemming.png" alt=""></div>
+      <div class="phone front"><img src="shots/feed.png" alt=""></div>
+    </div>
+  </section>
+
+  <section id="privacy" aria-labelledby="nodata-title">
+    <div class="nodata">
+      <span class="label">App Store privacy label: Data Not Collected</span>
+      <h2 id="nodata-title">We don't collect your data. We don't even have a server.</h2>
+      <p>
+        OpenLemmy is only an app. It talks straight to the Lemmy instance you pick, and to
+        nobody else unless you ask it to (like the weather for My Town). No analytics, no crash
+        trackers, no third-party SDKs, no accounts with us. Your settings, drafts and message
+        archive stay on your phone, and your sign-in tokens live in the iOS Keychain.
+      </p>
+      <p><a href="https://github.com/OpenLemmyApp/openlemmy-ios/blob/main/PRIVACY.md">Read the privacy policy →</a></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="tor-title">
+    <div class="tor">
+      <div>
+        <h2 id="tor-title">Tor, built right in.</h2>
+        <p class="sub" style="margin-bottom:0">
+          One switch routes everything through the Tor network: posts, pictures, videos,
+          even the weather. No second app, no setup. We build Tor from the Tor Project's
+          signed sources ourselves.
+        </p>
+      </div>
+      <ul>
+        <li><b>Nothing leaks early.</b> No request leaves until Tor is connected.</li>
+        <li><b>Works where Tor is blocked.</b> Snowflake and obfs4 bridges, or your own.</li>
+        <li><b>Check it yourself.</b> One tap asks the Tor Project where you appear to be.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="features" aria-labelledby="features-title">
+    <h2 id="features-title">Everything Lemmy can do. And a little more.</h2>
+    <p class="sub">A native iPhone app with a layout you already know from Reddit, and the whole of Lemmy behind it.</p>
+
+    <div class="grid">
+      <div class="card big">
+        <div class="icon">✦</div>
+        <h3>Feels like home</h3>
+        <p>Feeds, sorting and cards you already know. Tap a post to read it with its comments right
+          below; tap a picture to see it big, swipe sideways for the next one and swipe up to join
+          the conversation. Liquid Glass on iOS 26.</p>
+      </div>
+      <div class="card">
+        <div class="icon">⇄</div>
+        <h3>Many accounts</h3>
+        <p>Accounts on different instances, side by side. Hold the You tab and slide to switch.</p>
+      </div>
+      <div class="card">
+        <div class="icon">✉︎</div>
+        <h3>Private messages, your way</h3>
+        <p>A Messages tab with folders, pins and stars. Hide or lock single chats; the archive is encrypted on your phone.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🔒</div>
+        <h3>App lock</h3>
+        <p>Face ID, Touch ID or your passcode, and a blurred app switcher.</p>
+      </div>
+      <div class="card">
+        <div class="icon">✂︎</div>
+        <h3>No tracking tags</h3>
+        <p>utm_, fbclid and friends are stripped from links you open and share. Photo location is removed before upload.</p>
+      </div>
+      <div class="card">
+        <div class="icon">◉</div>
+        <h3>My Lemming</h3>
+        <p>Design your own lemming (like the one above), share its card, or make it your profile picture.</p>
+      </div>
+      <div class="card">
+        <div class="icon">☼</div>
+        <h3>News &amp; My Town</h3>
+        <p>The day's posts from hand-picked communities by topic, and your town's weather and local news.</p>
+      </div>
+      <div class="card">
+        <div class="icon">⚖︎</div>
+        <h3>For moderators and admins</h3>
+        <p>Reports, removals, bans, community and instance settings, applications, tags and more.</p>
+      </div>
+      <div class="card">
+        <div class="icon">▶︎</div>
+        <h3>Media that just plays</h3>
+        <p>GIFs and videos play inside the post, muted at first. Save to Photos without giving the app access to your library.</p>
+      </div>
+      <div class="card">
+        <div class="icon">👀</div>
+        <h3>Look around first</h3>
+        <p>Browse as a guest, no sign-up. When you're ready, sign up or sign in, with two-factor codes too.</p>
+      </div>
+      <div class="card">
+        <div class="icon">⟲</div>
+        <h3>Backup, your file</h3>
+        <p>Save settings, follows, saved posts and blocks to a file, and bring them to any account.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="cmp-title">
+    <h2 id="cmp-title">What we don't do</h2>
+    <p class="sub">Some things are easier to promise when they simply don't exist.</p>
+    <table class="compare">
+      <tr><th>Things many apps do</th><th>OpenLemmy</th></tr>
+      <tr><td>Ads</td><td>None</td></tr>
+      <tr><td>Analytics and tracking</td><td>None</td></tr>
+      <tr><td>Their own servers in the middle</td><td>None</td></tr>
+      <tr><td>Third-party SDKs</td><td>None</td></tr>
+      <tr><td>Closed source</td><td>GPL-3.0, every line public</td></tr>
+      <tr><td>Paywalled features</td><td>Free, all of it</td></tr>
+    </table>
+  </section>
+
+</main>
+
+<footer>
+  <div>
+    <div>OpenLemmy is an independent project, not made by the Lemmy developers.</div>
+    <div>The lemming is based on the Lemmy logo by Andy Cuccaro, CC BY-SA 4.0.</div>
+  </div>
+  <div class="links">
+    <a href="https://github.com/OpenLemmyApp/openlemmy-ios/blob/main/PRIVACY.md">Privacy</a>
+    <a href="https://github.com/OpenLemmyApp/openlemmy-ios/blob/main/TERMS.md">Terms</a>
+    <a href="https://github.com/OpenLemmyApp/openlemmy-ios/blob/main/ACKNOWLEDGEMENTS.md">Licences</a>
+    <a href="https://github.com/OpenLemmyApp/openlemmy-ios/discussions">Support</a>
+  </div>
+</footer>
+
+<script>
+  // The App Store link: put the real one here once the app is live.
+  const APP_STORE_URL = "";
+  if (APP_STORE_URL) document.getElementById("store").href = APP_STORE_URL;
+
+  // The lemming in the corner changes its look every 2 seconds.
+  const COUNT = 12;
+  const stage = document.getElementById("stage");
+  const heads = Array.from({ length: COUNT }, (_, i) => {
+    const img = new Image();
+    img.src = `lemmings/lemming-${String(i).padStart(2, "0")}.svg`;
+    img.alt = "";
+    img.decoding = "async";
+    stage.appendChild(img);
+    return img;
+  });
+  let now = 0;
+  heads[0].classList.add("on");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setInterval(() => {
+    if (document.hidden) return;
+    const old = heads[now];
+    now = (now + 1) % COUNT;
+    old.classList.replace("on", "off");
+    setTimeout(() => old.classList.remove("off"), 600);
+    heads[now].classList.add("on");
+  }, still ? 4000 : 2000);
+</script>
+</body>
+</html>

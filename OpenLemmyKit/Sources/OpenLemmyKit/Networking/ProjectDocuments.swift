@@ -31,8 +31,8 @@ public final class ProjectDocuments: @unchecked Sendable {
         shared = ProjectDocuments(network: network)
     }
 
-    public static let repository = URL(string: "https://github.com/OpenLemmyApp/OpenLemmy/")!
-    static let files = URL(string: "https://raw.githubusercontent.com/OpenLemmyApp/OpenLemmy/main/")!
+    public static let repository = URL(string: "https://github.com/OpenLemmyApp/openlemmy-ios/")!
+    static let files = URL(string: "https://raw.githubusercontent.com/OpenLemmyApp/openlemmy-ios/main/")!
 
     private let session: URLSession
 

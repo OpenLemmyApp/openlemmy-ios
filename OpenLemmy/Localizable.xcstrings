@@ -13162,6 +13162,16 @@
         }
       }
     },
+    "Use my lemming": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lemming'imi kullan"
+          }
+        }
+      }
+    },
     "Use my own bridges…": {
       "localizations": {
         "tr": {

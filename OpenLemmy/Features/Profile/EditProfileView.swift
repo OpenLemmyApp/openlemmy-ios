@@ -20,6 +20,9 @@ struct EditProfileView: View {
     @State private var imagesChanged = false
     @State private var colourFor: ProfileImageKind?
     @FocusState private var bioFocused: Bool
+    @AppStorage(LemmingPrefs.key) private var savedLemming = Data()
+
+    private var hasLemming: Bool { LemmingLook.decode(savedLemming) != nil }
 
     private var hasTextChanges: Bool {
         guard let original else { return false }
@@ -122,6 +125,13 @@ struct EditProfileView: View {
                 Menu {
                     PhotosPicker(selection: item, matching: .images) {
                         Label("Choose photo", systemImage: "photo.on.rectangle")
+                    }
+                    // Opaque, so it looks the same on every app's background.
+                    if kind == .avatar, hasLemming {
+                        Button("Use my lemming", systemImage: "face.smiling") {
+                            guard let data = LemmingPrefs.savedAvatarPNG() else { return }
+                            Task { await upload(.avatar, data: data, filename: "lemming.png", mimeType: "image/png") }
+                        }
                     }
                     Button("Use a colour", systemImage: "paintpalette") { colourFor = kind }
                     if current != nil {
