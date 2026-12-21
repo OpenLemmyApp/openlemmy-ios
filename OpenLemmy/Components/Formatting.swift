@@ -1,5 +1,6 @@
 import Foundation
 import OpenLemmyKit
+import SwiftUI
 
 extension Date {
     /// Short Reddit-style age: `now`, `5m`, `3h`, `2d`, `4mo`, `1y`.
@@ -21,6 +22,12 @@ extension Int {
     /// `1234` → `1.2K`.
     var compact: String {
         formatted(.number.notation(.compactName))
+    }
+
+    /// A short count with its noun, as in "12K members", and its own words for one
+    /// ("1 member"): a compact count is text, so the catalog can't choose the plural.
+    func compactLabel(one: LocalizedStringKey, other: (String) -> LocalizedStringKey) -> LocalizedStringKey {
+        self == 1 ? one : other(compact)
     }
 }
 

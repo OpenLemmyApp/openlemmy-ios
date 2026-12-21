@@ -14,7 +14,7 @@ struct CommunityRow: View {
                 HStack(spacing: 4) {
                     Text(community.fullName)
                     if let subscribers = community.subscribers {
-                        Text("· \(subscribers.compact) members")
+                        Text(subscribers.compactLabel(one: "· 1 member") { "· \($0) members" })
                     }
                 }
                 .font(.caption)

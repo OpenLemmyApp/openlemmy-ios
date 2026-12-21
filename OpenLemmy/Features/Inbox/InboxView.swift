@@ -388,9 +388,9 @@ struct ConversationRow: View {
                         if message.isDeleted {
                             Text("Message deleted").italic()
                         } else if message.creator.id == myID {
-                            Text("You: \(message.content.markdownPreview)")
+                            Text("You: \(Self.preview(message.content))")
                         } else {
-                            Text(message.content.markdownPreview)
+                            Text(Self.preview(message.content))
                         }
                     }
                     .font(.subheadline)
@@ -435,5 +435,15 @@ extension ModAction {
         case "admin_remove_community": return "An admin removed a community you moderate"
         default: return "A moderator acted on your content"
         }
+    }
+}
+
+extension ConversationRow {
+    /// The text of a message for the chat list. A message that is only a picture (or the
+    /// lemming card) would otherwise show nothing at all.
+    static func preview(_ content: String) -> String {
+        let text = content.markdownPreview
+        if !text.isEmpty { return text }
+        return content.contains("![") ? String(localized: "Picture") : text
     }
 }

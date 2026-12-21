@@ -238,7 +238,7 @@ private struct ExploreCommunityRow: View {
     private var stats: some View {
         HStack(spacing: 4) {
             if let subscribers = community.subscribers {
-                Text("\(subscribers.compact) members")
+                Text(subscribers.compactLabel(one: "1 member") { "\($0) members" })
             }
             if let active = item.activeMonth {
                 Text(verbatim: "·")

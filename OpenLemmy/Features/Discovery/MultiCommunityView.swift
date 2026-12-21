@@ -65,7 +65,7 @@ struct MultiCommunityView: View {
                         .buttonStyle(.borderless)
                     Text(verbatim: "·")
                 }
-                Text("\(multi.subscribers.compact) followers")
+                Text(multi.subscribers.compactLabel(one: "1 follower") { "\($0) followers" })
             }
             .font(.caption)
             .foregroundStyle(.secondary)

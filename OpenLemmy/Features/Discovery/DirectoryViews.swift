@@ -85,8 +85,8 @@ private struct PersonSummaryRow: View {
             SearchPersonRow(person: summary.person)
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 2) {
-                Text("\(summary.postCount.compact) posts")
-                Text("\(summary.commentCount.compact) comments")
+                Text(summary.postCount.compactLabel(one: "1 post") { "\($0) posts" })
+                Text(summary.commentCount.compactLabel(one: "1 comment") { "\($0) comments" })
             }
             .font(.caption)
             .foregroundStyle(.secondary)

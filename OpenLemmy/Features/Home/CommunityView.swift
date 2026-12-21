@@ -459,14 +459,14 @@ struct CommunityHeader: View {
 
                 if let stats = details?.stats {
                     HStack(spacing: 4) {
-                        Text("\(stats.subscribers.compact) members")
+                        Text(stats.subscribers.compactLabel(one: "1 member") { "\($0) members" })
                         Text(verbatim: "·")
                         Text("\(stats.activeMonth.compact) active this month")
                     }
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 } else if let subscribers = community.subscribers {
-                    Text("\(subscribers.compact) members")
+                    Text(subscribers.compactLabel(one: "1 member") { "\($0) members" })
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
