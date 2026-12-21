@@ -402,12 +402,62 @@ def preview(icon, name):
                    "info": {"author": "xcode", "version": 1}}, f, indent=2)
 
 
+COVERS = os.path.join(HERE, "..", "OpenLemmy", "Resources", "Assets.xcassets", "CoverMarks")
+# Groups that are background, not the lemming: left out of the cover mark.
+NOT_LEMMING = {"Flag", "Scanlines"}
+
+
+def cover_mark(layers, doc, name):
+    """The icon's lemming alone, on nothing, for the app-switcher cover. Icon Composer
+    always draws a backing, so the layers are stacked here instead (without the glass)."""
+    import re, subprocess, tempfile
+    parts = []
+    # Icon Composer lists groups and layers front first; SVG draws back first.
+    for group in reversed(doc["groups"]):
+        if group["name"] in NOT_LEMMING:
+            continue
+        for item in reversed(group["layers"]):
+            text = layers[item["image-name"]]
+            prefix = item["image-name"].removesuffix(".svg") + "-"
+            # Every layer is its own SVG; their gradient names would clash in one file.
+            text = re.sub(r'id="([^"]+)"', lambda m: f'id="{prefix}{m.group(1)}"', text)
+            text = re.sub(r'url\(#([^)]+)\)', lambda m: f'url(#{prefix}{m.group(1)})', text)
+            text = re.sub(r'<\?xml[^>]*>', "", text)
+            parts.append(text)
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 1024 1024">\n'
+           + "\n".join(parts) + "\n</svg>\n")
+    work = tempfile.mkdtemp()
+    path = os.path.join(work, "cover.svg")
+    with open(path, "w") as f:
+        f.write(svg)
+    subprocess.run(["swift", os.path.join(HERE, "svg_to_png.swift"), "1", path], check=True, capture_output=True)
+    folder = os.path.join(COVERS, f"CoverMark-{name}.imageset")
+    os.makedirs(folder, exist_ok=True)
+    shutil.copy(os.path.join(work, "cover.png"), os.path.join(folder, "cover.png"))
+    with open(os.path.join(folder, "Contents.json"), "w") as f:
+        json.dump({"images": [{"filename": "cover.png", "idiom": "universal", "scale": "2x"}],
+                   "info": {"author": "xcode", "version": 1}}, f, indent=2)
+    shutil.rmtree(work)
+
+
+def all_cover_marks():
+    os.makedirs(COVERS, exist_ok=True)
+    with open(os.path.join(COVERS, "Contents.json"), "w") as f:
+        json.dump({"info": {"author": "xcode", "version": 1}}, f, indent=2)
+    cover_mark(*version2(), "Default")
+    for name, build in VARIANTS.items():
+        cover_mark(*build(), name)
+
+
 if __name__ == "__main__":
     # make_icon.py            -> the icon in use and every alternate
     # make_icon.py v1 <out>   -> the first, flatter version
     # make_icon.py <Variant> <out>
+    # make_icon.py covers     -> only the lemmings for the app-switcher cover
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
-    if which == "v1":
+    if which == "covers":
+        all_cover_marks()
+    elif which == "v1":
         write(sys.argv[2], *version1())
     elif which in VARIANTS:
         write(sys.argv[2], *VARIANTS[which]())
@@ -421,3 +471,4 @@ if __name__ == "__main__":
             icon = os.path.join(ALT_DIR, f"AppIcon-{name}.icon")
             write(icon, *build())
             preview(icon, name)
+        all_cover_marks()

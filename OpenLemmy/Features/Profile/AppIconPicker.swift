@@ -16,6 +16,8 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     var iconName: String? { self == .standard ? nil : "AppIcon-\(rawValue)" }
 
     var preview: String { "IconPreview-\(rawValue)" }
+    /// The icon's lemming without its background, for the app-switcher cover.
+    var coverMark: String { "CoverMark-\(rawValue)" }
 
     var title: LocalizedStringKey {
         switch self {

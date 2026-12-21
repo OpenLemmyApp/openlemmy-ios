@@ -133,14 +133,16 @@ struct ShieldView: View {
 
     var body: some View {
         ZStack {
-            Color(uiColor: .systemBackground).ignoresSafeArea()
+            // Always dark: the lemmings are drawn light, as on their icons, and white
+            // whiskers would vanish on white.
+            Color.black.ignoresSafeArea()
             VStack(spacing: 16) {
-                // The icon the person picked, so the cover looks like their app.
-                Image(AppIconChoice.current.preview)
+                // The lemming of the icon the person picked, so the cover looks like their app.
+                Image(AppIconChoice.current.coverMark)
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
-                    .frame(width: 88, height: 88)
+                    .frame(width: 150, height: 150)
                     .accessibilityHidden(true)
                 HStack(spacing: 8) {
                     if shield.isLocked {
@@ -162,5 +164,6 @@ struct ShieldView: View {
                 }
             }
         }
+        .environment(\.colorScheme, .dark)
     }
 }

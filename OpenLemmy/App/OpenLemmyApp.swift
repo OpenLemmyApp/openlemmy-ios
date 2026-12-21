@@ -169,6 +169,10 @@ struct MainTabView: View {
             }
             .animation(.snappy(duration: 0.25), value: home.notice)
             .task(id: "\(app.sessionID)|\(app.activeAccount?.avatarURL?.absoluteString ?? "")") { await loadTabAvatar() }
+            // A guest has no profile for the You tab to show: start them on the feed.
+            .onChange(of: app.sessionID) {
+                if app.activeAccount?.isGuest == true { home.selectedTab = .home }
+            }
             .sheet(isPresented: $isAddingAccount) {
                 OnboardingFlow(onFinish: { isAddingAccount = false }).appAccent()
             }
