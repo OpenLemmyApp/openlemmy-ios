@@ -28,6 +28,8 @@ enum HomeRoute: Hashable {
     case news(NewsTopic?)
     /// The user's town: its clock, weather and communities.
     case myTown
+    /// The user's own lemming, made from parts.
+    case myLemming
     case people
     case instances
     /// The moderation log, of one community or the whole instance.

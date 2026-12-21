@@ -111,6 +111,7 @@
 		C313C81550603AF8190B5FE3 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91A67F972C4CE056EB2F12E4 /* SearchView.swift */; };
 		C38E5E06DE88DB3059DACAD3 /* FeedModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48340B612F46A8C07CCA8BAE /* FeedModel.swift */; };
 		C495674B3AA081820CAEEDFD /* BannedPeopleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AFD728F015B94E0B7320A3D /* BannedPeopleView.swift */; };
+		C54A1D9E72E54DD0CC69EBF1 /* MyLemmingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 633CBE5B99ABA662D9E34BFF /* MyLemmingView.swift */; };
 		C8289CD362BD8C3C0FD30620 /* ModlogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26CBA40B2AC1518ADD813A03 /* ModlogView.swift */; };
 		C90F60C0BA0373C17BA0E5FA /* AdminReportsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBAD187C0505B4A01FC448D8 /* AdminReportsView.swift */; };
 		C9C4AEFB151413D88C0F294B /* CommunityPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 902E0418D652AF1F43B77B93 /* CommunityPicker.swift */; };
@@ -193,6 +194,7 @@
 		558A0B3A64587C499A212A08 /* MessagesSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessagesSettingsView.swift; sourceTree = "<group>"; };
 		5C985E0038D4339577278074 /* AppIcon-Sleepy.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = "AppIcon-Sleepy.icon"; sourceTree = "<group>"; };
 		5DB4A63D11E8F5818BE8A817 /* DirectoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectoryViews.swift; sourceTree = "<group>"; };
+		633CBE5B99ABA662D9E34BFF /* MyLemmingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyLemmingView.swift; sourceTree = "<group>"; };
 		642ACFB47A5687D3F7934B25 /* InlineVideoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InlineVideoView.swift; sourceTree = "<group>"; };
 		65590BB9AF0FDE07578DD7C8 /* OpenLemmyKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = OpenLemmyKit; path = OpenLemmyKit; sourceTree = SOURCE_ROOT; };
 		66D57283C82AA4D73CB34FCA /* TorModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorModel.swift; sourceTree = "<group>"; };
@@ -419,6 +421,7 @@
 		77070E80310944F095804321 /* Daily */ = {
 			isa = PBXGroup;
 			children = (
+				633CBE5B99ABA662D9E34BFF /* MyLemmingView.swift */,
 				898609D3A1BAB15C2BC52A9F /* MyTownView.swift */,
 				2E5B0A05782F628FE0F28643 /* NewsView.swift */,
 			);
@@ -789,6 +792,7 @@
 				C8289CD362BD8C3C0FD30620 /* ModlogView.swift in Sources */,
 				8FEDD181133E024E98A3756A /* MoreModeration.swift in Sources */,
 				B4EDDA761B1045D600336506 /* MultiCommunityView.swift in Sources */,
+				C54A1D9E72E54DD0CC69EBF1 /* MyLemmingView.swift in Sources */,
 				4CB2C4C5D8BB79E65C5236F0 /* MyTownView.swift in Sources */,
 				14650ADB7FCBA157DAE08D8F /* NSFWPrefs.swift in Sources */,
 				C20AEA681B361B0D9DE3315D /* NewChatView.swift in Sources */,

@@ -95,6 +95,8 @@ private struct HomeRouteView: View {
             NewsView(startingTopic: topic)
         case .myTown:
             MyTownView()
+        case .myLemming:
+            MyLemmingView()
         case .people:
             PeopleView()
         case .instances:

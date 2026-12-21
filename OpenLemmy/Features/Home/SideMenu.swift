@@ -91,6 +91,12 @@ struct SideMenu: View {
                         Label("My Town", systemImage: "building.2")
                         Spacer()
                     }
+                    menuRow {
+                        home.open(.myLemming)
+                    } label: {
+                        Label("My Lemming", systemImage: "face.smiling")
+                        Spacer()
+                    }
                 }
 
                 section("Discover") {
