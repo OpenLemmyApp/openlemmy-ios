@@ -22,72 +22,80 @@ struct PersonProfileView: View {
             HStack {
                 GlassIconButton("Back", systemImage: "chevron.left") { dismiss() }
                 Spacer()
-                if !isMe {
-                    GlassIconButton("Message", systemImage: "envelope") {
-                        if app.requireSignIn() { openRoute(.conversation(person)) }
-                    }
-                    Menu {
-                        if app.client?.hasPersonNotes == true, app.activeAccount?.isGuest == false {
-                            Button(model.profile?.person.note == nil ? "Add a private note" : "Edit private note",
-                                   systemImage: "note.text", action: model.editNote)
-                                .disabled(model.profile == nil)
-                        }
-                        if app.isBlocked(person) {
-                            Button("Unblock u/\(person.name)", systemImage: "person.badge.plus") { unblock() }
-                        } else {
-                            Button("Block u/\(person.name)", systemImage: "person.slash", role: .destructive) {
-                                if app.requireSignIn() { blocking = .person(person) }
-                            }
-                        }
-                        if app.isAdmin {
-                            Divider()
-                            if model.profile?.isBanned == true {
-                                Button("Unban from instance…", systemImage: "person.fill.checkmark") {
-                                    instanceBan = InstanceBanTarget(person: person, bans: false)
-                                }
-                            } else {
-                                Button("Ban from instance…", systemImage: "person.fill.xmark", role: .destructive) {
-                                    instanceBan = InstanceBanTarget(person: person)
-                                }
-                            }
-                            Button("Purge account…", systemImage: "trash.slash", role: .destructive) { purging = .person(person) }
-                            // Only people with an account here can be admins.
-                            if let profile = model.profile, profile.person.isLocal, profile.person.host == app.activeAccount?.host {
-                                if profile.person.isAdmin {
-                                    Button("Remove as admin…", systemImage: "person.badge.minus") { changingAdmin = false }
-                                } else {
-                                    Button("Make admin…", systemImage: "person.badge.shield.checkmark") { changingAdmin = true }
-                                }
-                            }
-                            Divider()
-                        }
-                        // Not where blocking the instance would leave this person visible.
-                        if let instance = app.blockableInstance(id: person.instanceID, host: person.host), instance.hidesPeople {
-                            Button("Block \(instance.host)", systemImage: "server.rack", role: .destructive) {
-                                if app.requireSignIn() { blocking = .instance(instance) }
-                            }
-                        }
+                // One bubble, like a community's: search, message, share, more.
+                HStack(spacing: 0) {
+                    Button {
+                        openRoute(.personSearch(person))
                     } label: {
-                        Image(systemName: "ellipsis")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(.primary)
-                            .frame(width: 44, height: 44)
+                        barIcon("magnifyingglass")
                     }
-                    .glassBackground(in: Circle())
-                    .tint(.primary)
-                    .accessibilityLabel("More")
-                }
-                if let link = person.actorID {
-                    ShareLink(item: link) {
-                        Image(systemName: "square.and.arrow.up")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(.primary)
-                            .frame(width: 44, height: 44)
+                    .accessibilityLabel("Search u/\(person.name)")
+
+                    if !isMe {
+                        Button {
+                            if app.requireSignIn() { openRoute(.conversation(person)) }
+                        } label: {
+                            barIcon("paperplane")
+                        }
+                        .accessibilityLabel("Message")
                     }
-                    .glassBackground(in: Circle())
-                    .tint(.primary)
-                    .accessibilityLabel("Share profile")
+
+                    if let link = person.actorID {
+                        ShareLink(item: link) { barIcon("square.and.arrow.up") }
+                            .accessibilityLabel("Share profile")
+                    }
+
+                    if !isMe {
+                        Menu {
+                            if app.client?.hasPersonNotes == true, app.activeAccount?.isGuest == false {
+                                Button(model.profile?.person.note == nil ? "Add a private note" : "Edit private note",
+                                       systemImage: "note.text", action: model.editNote)
+                                    .disabled(model.profile == nil)
+                            }
+                            if app.isBlocked(person) {
+                                Button("Unblock u/\(person.name)", systemImage: "person.badge.plus") { unblock() }
+                            } else {
+                                Button("Block u/\(person.name)", systemImage: "person.slash", role: .destructive) {
+                                    if app.requireSignIn() { blocking = .person(person) }
+                                }
+                            }
+                            if app.isAdmin {
+                                Divider()
+                                if model.profile?.isBanned == true {
+                                    Button("Unban from instance…", systemImage: "person.fill.checkmark") {
+                                        instanceBan = InstanceBanTarget(person: person, bans: false)
+                                    }
+                                } else {
+                                    Button("Ban from instance…", systemImage: "person.fill.xmark", role: .destructive) {
+                                        instanceBan = InstanceBanTarget(person: person)
+                                    }
+                                }
+                                Button("Purge account…", systemImage: "trash.slash", role: .destructive) { purging = .person(person) }
+                                // Only people with an account here can be admins.
+                                if let profile = model.profile, profile.person.isLocal, profile.person.host == app.activeAccount?.host {
+                                    if profile.person.isAdmin {
+                                        Button("Remove as admin…", systemImage: "person.badge.minus") { changingAdmin = false }
+                                    } else {
+                                        Button("Make admin…", systemImage: "person.badge.shield.checkmark") { changingAdmin = true }
+                                    }
+                                }
+                                Divider()
+                            }
+                            // Not where blocking the instance would leave this person visible.
+                            if let instance = app.blockableInstance(id: person.instanceID, host: person.host), instance.hidesPeople {
+                                Button("Block \(instance.host)", systemImage: "server.rack", role: .destructive) {
+                                    if app.requireSignIn() { blocking = .instance(instance) }
+                                }
+                            }
+                        } label: {
+                            barIcon("ellipsis")
+                        }
+                        .accessibilityLabel("More")
+                    }
                 }
+                .padding(.horizontal, 4)
+                .glassBackground(in: Capsule())
+                .tint(.primary)
             }
         }
         .id(reloads)
@@ -116,6 +124,14 @@ struct PersonProfileView: View {
         } message: {
             Text(error ?? "")
         }
+    }
+
+    private func barIcon(_ systemImage: String) -> some View {
+        Image(systemName: systemImage)
+            .font(.system(size: 17, weight: .semibold))
+            .foregroundStyle(.primary)
+            .frame(width: 42, height: 44)
+            .contentShape(Rectangle())
     }
 
     private func setAdmin(_ added: Bool) {

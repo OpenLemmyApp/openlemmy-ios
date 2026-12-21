@@ -31,7 +31,7 @@ struct LemmyLinkView: View {
                     Text(url.host() ?? url.absoluteString).font(.footnote).foregroundStyle(.secondary)
                 }
             case let .post(post, focus):
-                PostDetailView(post: post, focus: focus, onChange: home.postChanged)
+                PostThreadView(post: post, focus: focus, onChange: home.postChanged)
             case let .community(community):
                 CommunityView(community: community)
             case let .person(person):

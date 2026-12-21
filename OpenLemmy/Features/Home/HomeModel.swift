@@ -7,6 +7,8 @@ enum HomeRoute: Hashable {
     case post(Post)
     /// A post opened from a list; its page moves on through the list's other posts.
     case feedPost(Post, FeedRef)
+    /// A post's picture or video big, paging through the list's other media.
+    case feedMedia(Post, FeedRef)
     /// A post known only by id, for example from a comment on a profile.
     case postID(Int)
     case community(Community)
@@ -16,6 +18,12 @@ enum HomeRoute: Hashable {
     case search
     /// Search limited to one community's posts.
     case communitySearch(Community)
+    /// Search what one person wrote.
+    case personSearch(Person)
+    /// The privacy policy, terms or acknowledgements, from the repository.
+    case document(ProjectDocuments.Document)
+    /// The side menu's hidden page.
+    case unixTime
     /// The directory of communities, to find new ones.
     case exploreCommunities
     /// A comment with its replies, inside its post.

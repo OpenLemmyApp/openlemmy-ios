@@ -8,6 +8,8 @@ struct PostCard: View {
     var showsBody = false
     let onVote: (Vote) -> Void
     let onSave: () -> Void
+    /// In a list: a tap on the picture or video opens it big (a tap elsewhere opens the post).
+    var onOpenMedia: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -30,7 +32,7 @@ struct PostCard: View {
             // On the post's page the body shows its own pictures; in the feed a text post
             // shows its first picture like an image post.
             PostMediaView(post: post, blurNSFW: blurNSFW && post.needsNSFWGuard,
-                          media: showsBody ? post.media : post.feedMedia)
+                          media: showsBody ? post.media : post.feedMedia, onOpen: onOpenMedia)
 
             if showsBody, let body = post.body {
                 MarkdownView(body)
@@ -51,7 +53,8 @@ struct PostCard: View {
         .padding(.vertical, 12)
         .background(Color(.systemBackground))
         .overlay(alignment: .bottom) {
-            Rectangle().fill(Color(.separator).opacity(0.5)).frame(height: 6)
+            // A thin, faint line between posts, edge to edge.
+            Rectangle().fill(Color(.separator)).frame(height: 0.5)
                 .opacity(showsBody ? 0 : 1)
         }
         .contentShape(Rectangle())
@@ -163,6 +166,8 @@ struct PostMediaView: View {
     /// On the post's page a tap on the picture opens it full screen (in the feed a tap
     /// opens the post).
     var opensFullScreen = false
+    /// In a list: a tap on the picture (or a video's still) opens it big.
+    var onOpen: (() -> Void)? = nil
 
     @State private var revealed = false
     @AppStorage(VideoHostPrefs.redGifsKey) private var redGifs = false
@@ -180,7 +185,8 @@ struct PostMediaView: View {
             guarded {
                 // The content type is about the post's link, not an embedded video.
                 if VideoStore.canPlay(url, contentType: url == post.url ? post.urlContentType : nil) {
-                    InlineVideoView(url: url, thumbnail: post.thumbnailURL, aspectRatio: post.imageSize.map { CGFloat($0.aspectRatio) })
+                    InlineVideoView(url: url, thumbnail: post.thumbnailURL, aspectRatio: post.imageSize.map { CGFloat($0.aspectRatio) },
+                                    onOpen: onOpen)
                 } else {
                     linkCard(url: url, thumbnail: post.thumbnailURL, systemImage: "play.rectangle.fill")
                 }
@@ -191,7 +197,7 @@ struct PostMediaView: View {
                 // NSFW: it contacts RedGifs.
                 guarded {
                     InlineVideoView(url: url, thumbnail: thumbnail, aspectRatio: post.imageSize.map { CGFloat($0.aspectRatio) },
-                                    findFile: { try await RedGifs.shared.videoFile(id: id) })
+                                    findFile: { try await RedGifs.shared.videoFile(id: id) }, onOpen: onOpen)
                 }
             } else {
                 guarded { linkCard(url: url, thumbnail: thumbnail, systemImage: "link") }
@@ -232,6 +238,12 @@ struct PostMediaView: View {
                 if opensFullScreen, !(blurNSFW && !revealed) {
                     image.resizable().scaledToFit()
                         .opensFullScreen(url, altText: post.altText ?? post.title, opener: imageOpener)
+                } else if let onOpen, !(blurNSFW && !revealed) {
+                    image.resizable().scaledToFit()
+                        .contentShape(Rectangle())
+                        .onTapGesture(perform: onOpen)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityHint("Opens the picture big")
                 } else {
                     image.resizable().scaledToFit()
                 }

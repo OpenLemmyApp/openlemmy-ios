@@ -237,13 +237,23 @@ final class PostDetailModel {
     func clearError() { error = nil }
 }
 
-/// A post on a page of its own. Opened from a list, swiping up moves on to the list's next
-/// post and swiping down goes back. Opened from a link or the inbox, it is that post alone.
-/// The comments open over it, from the comment button.
+extension Post {
+    /// A picture or a video: what the media view shows big.
+    var isVisualMedia: Bool {
+        switch media {
+        case .image, .video: true
+        default: false
+        }
+    }
+}
+
+/// A post's picture or video big on a page of its own, opened by tapping it in a list.
+/// Swiping sideways moves on to the list's other pictures and videos. Swiping up (or
+/// tapping the words) pins the picture to the top with the post and its comments under
+/// it; swiping down on the picture brings it back.
 struct PostDetailView: View {
     let onChange: (Post) -> Void
     private let start: Post
-    private let focus: Comment?
     private let feed: FeedModel?
 
     @Environment(AppModel.self) private var app
@@ -252,12 +262,11 @@ struct PostDetailView: View {
     @State private var currentID: Int?
     /// The latest copy of posts changed while paging, such as by a vote or a delete.
     @State private var changed: [Int: Post] = [:]
-    @State private var reading: Post?
-    @State private var insets = EdgeInsets()
+    /// The page whose post and comments are open under its picture.
+    @State private var expandedID: Int?
 
-    init(post: Post, focus: Comment? = nil, feed: FeedModel? = nil, onChange: @escaping (Post) -> Void) {
+    init(post: Post, feed: FeedModel? = nil, onChange: @escaping (Post) -> Void) {
         start = post
-        self.focus = focus
         self.feed = feed
         self.onChange = onChange
         _currentID = State(initialValue: post.id)
@@ -266,7 +275,7 @@ struct PostDetailView: View {
     private var pages: [Post] {
         var list = [start]
         if let feed, feed.posts.contains(where: { $0.id == start.id }) {
-            list = feed.posts.filter { $0.id == start.id || !app.isHidden($0) }
+            list = feed.posts.filter { $0.id == start.id || ($0.isVisualMedia && !app.isHidden($0)) }
         }
         return list.compactMap { post in
             let latest = changed[post.id] ?? post
@@ -277,23 +286,20 @@ struct PostDetailView: View {
     private var current: Post? { pages.first { $0.id == currentID } ?? pages.first }
 
     var body: some View {
-        ScrollView(.vertical) {
-            LazyVStack(spacing: 0) {
+        ScrollView(.horizontal) {
+            LazyHStack(spacing: 0) {
                 ForEach(pages) { post in
                     PostPage(
                         post: post,
-                        focus: post.id == start.id ? focus : nil,
                         place: feed?.place ?? .chosen,
                         isCurrent: post.id == currentID,
-                        onChange: onChange,
-                        onReadMore: { reading = $0 }
+                        isExpanded: Binding(
+                            get: { expandedID == post.id },
+                            set: { expandedID = $0 ? post.id : nil }
+                        ),
+                        onChange: onChange
                     )
-                    // Pages run under the top bar and the home indicator, so each one is
-                    // exactly a swipe tall and none shows behind the bars; what is on
-                    // them stays clear of the bars.
-                    .padding(.top, insets.top)
-                    .padding(.bottom, insets.bottom)
-                    .containerRelativeFrame(.vertical)
+                    .containerRelativeFrame(.horizontal)
                 }
             }
             .scrollTargetLayout()
@@ -301,14 +307,8 @@ struct PostDetailView: View {
         .scrollTargetBehavior(.paging)
         .scrollPosition(id: $currentID)
         .scrollIndicators(.hidden)
-        .ignoresSafeArea(.container, edges: .vertical)
-        .background {
-            GeometryReader { proxy in
-                Color.clear
-                    .onAppear { insets = proxy.safeAreaInsets }
-                    .onChange(of: proxy.safeAreaInsets) { _, new in insets = new }
-            }
-        }
+        // While the comments are open, sideways swipes belong to them.
+        .scrollDisabled(expandedID != nil)
         .toolbarVisibility(.hidden, for: .tabBar)
         .navigationTitle(current.map { "c/\($0.community.name)" } ?? "")
         .navigationBarTitleDisplayMode(.inline)
@@ -322,8 +322,8 @@ struct PostDetailView: View {
                 }
             }
         }
-        .navigationDestination(item: $reading) { PostTextView(post: $0) }
         .onChange(of: currentID) { _, id in
+            expandedID = nil
             guard let feed, let post = pages.first(where: { $0.id == id }) else { return }
             Task { await feed.loadMoreIfNeeded(current: post, using: app.client) }
         }
@@ -336,27 +336,25 @@ struct PostDetailView: View {
     }
 }
 
-/// One post filling the screen: its media edge to edge, its text cut to fit.
+/// One post filling the screen: its media big, who posted it and the title under it.
 private struct PostPage: View {
     let place: FeedPlace
     let isCurrent: Bool
+    @Binding var isExpanded: Bool
     let onChange: (Post) -> Void
-    let onReadMore: (Post) -> Void
 
     @Environment(AppModel.self) private var app
     @Environment(HomeModel.self) private var home
     @State private var model: PostDetailModel
-    @State private var showsComments = false
     @State private var refreshed = false
     @State private var pageHeight: CGFloat = 0
 
-    init(post: Post, focus: Comment?, place: FeedPlace, isCurrent: Bool,
-         onChange: @escaping (Post) -> Void, onReadMore: @escaping (Post) -> Void) {
+    init(post: Post, place: FeedPlace, isCurrent: Bool, isExpanded: Binding<Bool>, onChange: @escaping (Post) -> Void) {
         self.place = place
         self.isCurrent = isCurrent
         self.onChange = onChange
-        self.onReadMore = onReadMore
-        _model = State(initialValue: PostDetailModel(post: post, focus: focus))
+        _isExpanded = isExpanded
+        _model = State(initialValue: PostDetailModel(post: post))
     }
 
     private var bodyText: String? {
@@ -364,30 +362,38 @@ private struct PostPage: View {
         return body
     }
 
-    /// A picture or a video fills the page; links and text read from the top.
-    private var isVisual: Bool {
-        switch model.post.media {
-        case .image, .video: true
-        default: false
-        }
+    private var blurs: Bool { app.nsfw.blurs(model.post, in: place) && model.post.needsNSFWGuard }
+
+    private func expand(_ open: Bool) {
+        withAnimation(.snappy(duration: 0.35)) { isExpanded = open }
     }
 
     var body: some View {
-        Group {
-            if isVisual { visualLayout } else { readingLayout }
+        VStack(alignment: .leading, spacing: 0) {
+            if model.post.isVisualMedia {
+                media
+                    // Pinned to the top, a third of the page, once the comments are open.
+                    .frame(maxWidth: .infinity,
+                           maxHeight: isExpanded ? max(pageHeight * 0.36, 160) : .infinity)
+                    .gesture(isExpanded ? collapseDrag : nil)
+            }
+            if isExpanded {
+                thread
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            } else {
+                caption
+                    .padding(.top, model.post.isVisualMedia ? 12 : 0)
+                    .padding(.bottom, 12)
+            }
         }
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .clipped()
+        .contentShape(Rectangle())
+        .simultaneousGesture(isExpanded ? nil : expandDrag)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pageHeight = $0 }
-        .sheet(isPresented: $showsComments) {
-            CommentsSheet(model: model)
-        }
         .task(id: isCurrent) {
             guard isCurrent, !refreshed else { return }
             refreshed = true
-            // A link to one comment opens its thread at once.
-            if model.focus != nil { showsComments = true }
             // Reading the post fresh also marks it read on the instance.
             await model.refreshPost(using: app.client)
         }
@@ -400,29 +406,25 @@ private struct PostPage: View {
         .onChange(of: home.updatedBan) { _, ban in if let ban { model.apply(ban) } }
     }
 
-    /// Who posted it, the title, its tags and flags.
-    private var titleBlock: some View {
-        let post = model.post
-        return VStack(alignment: .leading, spacing: 8) {
-            PostByline(post: post)
-            Text(post.title)
-                .font(.title3.weight(.semibold))
-                .lineLimit(isVisual ? 4 : 8)
-                .fixedSize(horizontal: false, vertical: true)
-            if !post.tags.isEmpty {
-                PostTagList(tags: post.tags)
-            }
-            if post.needsNSFWGuard || post.isFeaturedInCommunity || post.isLocked || post.isRemoved {
-                PostFlags(post: post)
-            }
+    /// An upward swipe on the page opens the post and its comments.
+    private var expandDrag: some Gesture {
+        DragGesture(minimumDistance: 24).onEnded { value in
+            let up = -value.translation.height
+            if up > 60, up > abs(value.translation.width) * 1.5 { expand(true) }
         }
-        .padding(.horizontal, 16)
+    }
+
+    /// A downward swipe on the pinned picture closes them again.
+    private var collapseDrag: some Gesture {
+        DragGesture(minimumDistance: 24).onEnded { value in
+            let down = value.translation.height
+            if down > 50, down > abs(value.translation.width) { expand(false) }
+        }
     }
 
     private var media: some View {
-        let post = model.post
-        return PostMediaView(post: post, blurNSFW: app.nsfw.blurs(post, in: place) && post.needsNSFWGuard,
-                             media: post.media, edgeToEdge: true, opensFullScreen: true)
+        PostMediaView(post: model.post, blurNSFW: blurs, media: model.post.media,
+                      edgeToEdge: true, opensFullScreen: true)
     }
 
     private var actionBar: some View {
@@ -430,134 +432,65 @@ private struct PostPage: View {
             post: model.post,
             onVote: { vote in if app.requireSignIn() { Task { await model.vote(vote, using: app.client) } } },
             onSave: { if app.requireSignIn() { Task { await model.toggleSave(using: app.client) } } },
-            onComments: { showsComments = true }
+            onComments: { expand(true) }
         )
         .padding(.horizontal, 16)
     }
 
-    /// The picture or video in the middle of the page, who posted it and the title under
-    /// it, just over the buttons.
-    private var visualLayout: some View {
+    /// Who posted it, the title and the start of the text, just over the buttons. A tap
+    /// on the words opens the rest with the comments.
+    private var caption: some View {
         VStack(alignment: .leading, spacing: 12) {
-            media
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            Group {
-                titleBlock
-                if let bodyText {
-                    BodyPreview(text: bodyText, cap: max(pageHeight * 0.2, 80)) { onReadMore(model.post) }
-                        .padding(.horizontal, 16)
-                }
-            }
-            // The words get their room first; the media takes what is left.
-            .layoutPriority(1)
-            actionBar
-        }
-    }
-
-    /// A link or text post: read from the top, its parts set apart by faint lines.
-    private var readingLayout: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            titleBlock
-            if case .link = model.post.media {
-                media
-            }
-            if let bodyText {
-                FaintLine()
-                BodyPreview(text: bodyText) { onReadMore(model.post) }
-                    .padding(.horizontal, 16)
-            }
-            Spacer(minLength: 0)
-            FaintLine()
-            actionBar
-        }
-    }
-
-}
-
-/// A thin, quiet line between the parts of a post.
-private struct FaintLine: View {
-    var body: some View {
-        Rectangle()
-            .fill(Color.secondary.opacity(0.25))
-            .frame(height: 0.5)
-            .padding(.horizontal, 16)
-            .accessibilityHidden(true)
-    }
-}
-
-/// The start of a post's text, as much as fits, with "Read more" when it doesn't all fit.
-private struct BodyPreview: View {
-    let text: String
-    /// The most room it takes under a picture; without one it takes what is left.
-    var cap: CGFloat?
-    let onReadMore: () -> Void
-
-    @State private var fullHeight: CGFloat = 0
-    @State private var shownHeight: CGFloat = 0
-
-    private var isCut: Bool { fullHeight > shownHeight + 1 }
-
-    var body: some View {
-        MarkdownView(text)
-            .fixedSize(horizontal: false, vertical: true)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fullHeight = $0 }
-            // A minimum of zero: the frame takes the room it is given, not the text's height.
-            // No taller than the text itself, so a short text leaves no gap below it.
-            .frame(maxWidth: .infinity, minHeight: cap.map { min(fullHeight, $0) } ?? 0,
-                   maxHeight: cap.map { min(fullHeight, $0) } ?? (fullHeight > 0 ? fullHeight : .infinity),
-                   alignment: .topLeading)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { shownHeight = $0 }
-            .clipped()
-            .overlay(alignment: .bottom) {
-                if isCut {
-                    VStack(spacing: 0) {
-                        LinearGradient(colors: [Color(.systemBackground).opacity(0), Color(.systemBackground)],
-                                       startPoint: .top, endPoint: .bottom)
-                            .frame(height: 48)
-                            .allowsHitTesting(false)
-                        Button(action: onReadMore) {
-                            Text("Read more")
-                                .font(.subheadline.weight(.semibold))
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.vertical, 6)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(.tint)
-                        .background(Color(.systemBackground))
-                    }
-                }
-            }
-    }
-}
-
-/// The whole text of a post, from "Read more".
-private struct PostTextView: View {
-    let post: Post
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                PostByline(post: post)
-                Text(post.title)
+            if !model.post.isVisualMedia { Spacer(minLength: 0) }
+            VStack(alignment: .leading, spacing: 8) {
+                PostByline(post: model.post)
+                Text(model.post.title)
                     .font(.title3.weight(.semibold))
+                    .lineLimit(4)
                     .fixedSize(horizontal: false, vertical: true)
-                if let body = post.body {
-                    MarkdownView(body)
-                        .textSelection(.enabled)
+                if let bodyText {
+                    Text(bodyText.markdownPreview)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
                 }
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .contentShape(Rectangle())
+            .onTapGesture { expand(true) }
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint("Opens the post and its comments")
+            actionBar
         }
-        .toolbarVisibility(.hidden, for: .tabBar)
-        .navigationTitle("c/\(post.community.name)")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                CommunityTitle(community: post.community)
+        .layoutPriority(1)
+    }
+
+    /// Under the pinned picture: a handle, then the post and its comments.
+    private var thread: some View {
+        VStack(spacing: 0) {
+            Capsule()
+                .fill(Color.secondary.opacity(0.5))
+                .frame(width: 36, height: 5)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .contentShape(Rectangle())
+                .gesture(collapseDrag)
+                .onTapGesture { expand(false) }
+                .accessibilityLabel("Close the comments")
+                .accessibilityAddTraits(.isButton)
+            CommentThreadList(model: model) {
+                PostThreadHeader(
+                    post: model.post,
+                    blurNSFW: blurs,
+                    showsMedia: !model.post.isVisualMedia,
+                    showsSource: false,
+                    onVote: { vote in if app.requireSignIn() { Task { await model.vote(vote, using: app.client) } } },
+                    onSave: { if app.requireSignIn() { Task { await model.toggleSave(using: app.client) } } },
+                    onComments: {}
+                )
             }
         }
+        .background(Color(.systemBackground))
     }
 }
 
@@ -589,7 +522,7 @@ private struct CommunityTitle: View {
 
 /// Who posted and when, over the title: the community is already in the top bar,
 /// and the person's server shows on their profile.
-private struct PostByline: View {
+struct PostByline: View {
     @Environment(\.openRoute) private var openRoute
     let post: Post
 
@@ -662,35 +595,21 @@ private struct StandaloneComments: View {
 private struct CommentsSheet: View {
     @Bindable var model: PostDetailModel
 
-    @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
-    @State private var composer: CommentComposerTarget?
     // Profiles and communities opened from a comment open in here, above the post.
     @State private var path: [HomeRoute] = []
 
-    private func load() async {
-        model.collapsesBots = app.display.collapseBotComments
-        await model.load(using: app.client)
-    }
-
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollViewReader { proxy in
-                list
-                    // A single thread: bring it into view once it loads.
-                    .onChange(of: model.isLoading) { wasLoading, isLoading in
-                        guard wasLoading, !isLoading, let focus = model.focus else { return }
-                        withAnimation { proxy.scrollTo("focus-\(focus.id)", anchor: .top) }
+            CommentThreadList(model: model) { EmptyView() }
+                .navigationTitle("Comments")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Close", systemImage: "xmark") { dismiss() }
                     }
-            }
-            .navigationTitle("Comments")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark") { dismiss() }
                 }
-            }
-            .homeRouteDestinations()
+                .homeRouteDestinations()
         }
         // Pulling down at the top moves the sheet; screens opened in here leave room at its edge.
         .environment(\.isInSheet, true)
@@ -704,156 +623,6 @@ private struct CommentsSheet: View {
         // Swiping moves the sheet first, as elsewhere in iOS: up to full height, and back down
         // from the top of the list. With .scrolls only the very top edge could move it.
         .presentationContentInteraction(.resizes)
-    }
-
-    private var list: some View {
-        List {
-            HStack {
-                Menu {
-                    Picker("Sort comments", selection: $model.sort) {
-                        ForEach(CommentSort.allCases, id: \.self) { sort in
-                            Text(sort.title).tag(sort)
-                        }
-                    }
-                } label: {
-                    MenuChip(title: model.sort.title, systemImage: "arrow.up.arrow.down")
-                }
-                .tint(.primary)
-                .accessibilityLabel("Sort comments")
-                Spacer()
-                Text("\(model.post.commentCount) comments")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            .buttonStyle(.borderless)
-            .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-
-            if let focus = model.focus {
-                Button {
-                    Task { await model.showAllComments(using: app.client) }
-                } label: {
-                    HStack {
-                        Label("One thread from this post", systemImage: "text.bubble")
-                            .foregroundStyle(Color.secondary)
-                        Spacer()
-                        Text("Show all \(model.post.commentCount.compact)")
-                            .fontWeight(.semibold)
-                    }
-                    .font(.subheadline)
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(.tint)
-                .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-                .accessibilityHint("Shows every comment on the post")
-                .id("focus-\(focus.id)")
-            }
-
-            if model.isLoading && model.tree.isEmpty {
-                HStack { Spacer(); ProgressView(); Spacer() }
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-                    .padding()
-            } else if model.tree.isEmpty && model.error == nil {
-                Text("No comments yet.")
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-            }
-
-            ForEach(model.visibleComments) { node in
-                CommentRow(
-                    node: node,
-                    isCollapsed: model.collapsed.contains(node.id),
-                    isLoadingReplies: model.loadingReplies.contains(node.id),
-                    canLoadReplies: !model.exhausted.contains(node.id),
-                    isMine: app.isMe(node.comment.creator),
-                    canReply: !model.post.isLocked,
-                    moderates: app.canModerate(model.post.community) ? model.post.community : nil,
-                    isDeleting: model.deleting.contains(node.id),
-                    onReply: { if app.requireSignIn() { composer = .replyToComment(node.comment) } },
-                    onEdit: { composer = .edit(node.comment) },
-                    onDelete: { erase in
-                        Task { await model.delete(node.comment, erase: erase, accountID: app.activeAccount?.id, using: app.client) }
-                    },
-                    onVote: { vote in
-                        if app.requireSignIn() {
-                            Task { await model.vote(comment: node.comment, vote, using: app.client) }
-                        }
-                    },
-                    onDistinguish: { Task { await model.distinguish(node.comment, using: app.client) } },
-                    onLock: { Task { await model.lock(node.comment, using: app.client) } },
-                    onLoadReplies: { Task { await model.loadReplies(to: node.comment, using: app.client) } }
-                )
-                .contentShape(Rectangle())
-                .onTapGesture { withAnimation(.snappy) { model.toggleCollapse(node.id) } }
-                .commentSwipeActions(
-                    node.comment,
-                    canReply: !model.post.isLocked && !node.comment.isLocked,
-                    onVote: { vote in
-                        if app.requireSignIn() { Task { await model.vote(comment: node.comment, vote, using: app.client) } }
-                    },
-                    onReply: { if app.requireSignIn() { composer = .replyToComment(node.comment) } },
-                    onSave: {
-                        if app.requireSignIn() { Task { await model.toggleSave(comment: node.comment, using: app.client) } }
-                    }
-                )
-                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                .listRowBackground(model.focus?.id == node.id ? Color.accentColor.opacity(0.08) : Color.clear)
-            }
-        }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .rowSheets()
-        .safeAreaInset(edge: .bottom) { commentBar }
-        .sheet(item: $composer) { target in
-            CommentComposer(target: target) { saved in
-                if case .edit = target { model.update(saved) } else { model.add(saved) }
-            }
-        }
-        .refreshableOutsideSheets { await load() }
-        .task(id: model.sort) { await load() }
-        .alert(
-            "Something went wrong",
-            isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.clearError() } }),
-            actions: { Button("OK") { model.clearError() } },
-            message: { Text(model.error ?? "") }
-        )
-    }
-
-    @ViewBuilder
-    private var commentBar: some View {
-        if model.post.isLocked {
-            Label("Comments are locked", systemImage: "lock.fill")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 12)
-                .glassBackground(in: Capsule())
-                .padding(.bottom, 8)
-        } else {
-            Button {
-                if app.requireSignIn() { composer = .replyToPost(model.post) }
-            } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: "plus")
-                        .font(.body.weight(.semibold))
-                    Text("Add a comment")
-                    Spacer(minLength: 0)
-                }
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 14)
-                .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .glassBackground(in: Capsule())
-            .padding(.horizontal, 16)
-            .padding(.bottom, 8)
-        }
     }
 }
 

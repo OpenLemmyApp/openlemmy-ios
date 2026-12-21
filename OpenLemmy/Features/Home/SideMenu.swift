@@ -8,6 +8,13 @@ struct SideMenu: View {
     @State private var isPickingRandom = false
     @State private var randomError: String?
     @State private var isCreatingCommunity = false
+    /// Sections folded shut, by id, comma-separated. About starts folded.
+    @AppStorage("sideMenu.collapsed") private var collapsed = "about"
+    /// Pulls past the end of the menu; enough of them open a hidden page.
+    @State private var pulls = 0
+    @State private var isPulled = false
+    /// The hidden row, shown after enough pulls until it is used.
+    @State private var isUnixTimeFound = false
 
     private var isSignedIn: Bool { app.activeAccount?.isGuest == false }
 
@@ -21,7 +28,7 @@ struct SideMenu: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
                     accountHeader
                     menuRow {
@@ -55,7 +62,7 @@ struct SideMenu: View {
                 }
 
                 if app.isAdmin {
-                    section("Your instance") {
+                    collapsible("instance", "Your instance") {
                         menuRow {
                             home.open(.applications)
                         } label: {
@@ -73,7 +80,7 @@ struct SideMenu: View {
                 }
 
                 if let me = app.me, app.isModerator {
-                    section("Moderating") {
+                    collapsible("moderating", "Moderating") {
                         menuRow {
                             home.open(.reports(nil))
                         } label: {
@@ -94,7 +101,7 @@ struct SideMenu: View {
                     }
                 }
 
-                section("Daily") {
+                collapsible("daily", "Daily") {
                     menuRow {
                         home.open(.news(nil))
                     } label: {
@@ -109,7 +116,7 @@ struct SideMenu: View {
                     }
                 }
 
-                section("Discover") {
+                collapsible("discover", "Discover") {
                     menuRow {
                         home.open(.exploreCommunities)
                     } label: {
@@ -154,7 +161,7 @@ struct SideMenu: View {
                     }
                 }
 
-                section("Your communities") {
+                collapsible("communities", "Your communities") {
                     if isSignedIn {
                         menuRow {
                             isCreatingCommunity = true
@@ -177,10 +184,50 @@ struct SideMenu: View {
                             .padding(.horizontal, 20)
                     }
                 }
+
+                collapsible("about", "About") {
+                    ForEach(ProjectDocuments.Document.allCases, id: \.self) { document in
+                        menuRow {
+                            home.open(.document(document))
+                        } label: {
+                            Label(document.title, systemImage: document.systemImage)
+                            Spacer()
+                        }
+                    }
+                }
             }
             .padding(.vertical, 16)
+
+            if isUnixTimeFound {
+                // Gone again once used: it has to be found anew.
+                menuRow {
+                    isUnixTimeFound = false
+                    home.open(.unixTime)
+                } label: {
+                    Label {
+                        Text(verbatim: "OpenLemmy's Unix Time")
+                    } icon: {
+                        Image(systemName: "clock.badge.questionmark")
+                    }
+                    Spacer()
+                }
+                .padding(.bottom, 24)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
         }
         .scrollIndicators(.hidden)
+        .scrollBounceBehavior(.always)
+        .onScrollGeometryChange(for: CGFloat.self) { geometry in
+            // How far past the end the menu is pulled. The container is the area inside the insets,
+            // so the last resting offset is the content's overhang less the top inset.
+            let top = geometry.contentInsets.top
+            let end = max(-top, geometry.contentSize.height - geometry.containerSize.height - top)
+            return geometry.contentOffset.y - end
+        } action: { _, pull in
+
+            countPull(pull)
+        }
+        .sensoryFeedback(.impact(weight: .light), trigger: pulls) { _, new in new > 0 }
         .task(id: app.sessionID) { await app.refreshReportCount() }
         .sheet(isPresented: $isCreatingCommunity) {
             CommunityEditor { community in
@@ -194,6 +241,62 @@ struct SideMenu: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text(randomError ?? "")
+        }
+    }
+
+    /// Five pulls past the end, each let go before the next, uncover OpenLemmy's Unix Time.
+    private func countPull(_ pull: CGFloat) {
+        if pull > 60, !isPulled {
+            isPulled = true
+            pulls += 1
+            if pulls >= 5, !isUnixTimeFound {
+                pulls = 0
+                withAnimation(.snappy) { isUnixTimeFound = true }
+            }
+        } else if pull < 8 {
+            isPulled = false
+        }
+    }
+
+    private func isCollapsed(_ id: String) -> Bool {
+        collapsed.split(separator: ",").contains { $0 == id }
+    }
+
+    private func toggle(_ id: String) {
+        var ids = Set(collapsed.split(separator: ",").map(String.init))
+        if ids.contains(id) { ids.remove(id) } else { ids.insert(id) }
+        collapsed = ids.sorted().joined(separator: ",")
+    }
+
+    /// A section that folds shut with a tap on its title, and stays as left.
+    private func collapsible<Content: View>(_ id: String, _ title: LocalizedStringKey,
+                                            @ViewBuilder content: () -> Content) -> some View {
+        let open = !isCollapsed(id)
+        return VStack(alignment: .leading, spacing: 2) {
+            Divider()
+            Button {
+                withAnimation(.snappy) { toggle(id) }
+            } label: {
+                HStack {
+                    Text(title)
+                        .font(.headline)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(open ? 90 : 0))
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
+                .padding(.bottom, open ? 6 : 2)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityValue(open ? Text("Expanded") : Text("Collapsed"))
+            if open {
+                content()
+            }
         }
     }
 

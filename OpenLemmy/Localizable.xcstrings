@@ -916,6 +916,26 @@
         }
       }
     },
+    "Accounts on the card": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartta görünen hesaplar"
+          }
+        }
+      }
+    },
+    "Acknowledgements": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teşekkürler"
+          }
+        }
+      }
+    },
     "Active": {
       "localizations": {
         "tr": {
@@ -2592,6 +2612,16 @@
         }
       }
     },
+    "Close the comments": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yorumları kapat"
+          }
+        }
+      }
+    },
     "Closed": {
       "localizations": {
         "tr": {
@@ -2998,6 +3028,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reddedilemedi"
+          }
+        }
+      }
+    },
+    "Couldn't load it": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yüklenemedi"
           }
         }
       }
@@ -4344,6 +4384,16 @@
         }
       }
     },
+    "Expanded": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açık"
+          }
+        }
+      }
+    },
     "Expired": {
       "localizations": {
         "tr": {
@@ -4470,6 +4520,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fediverse genelinde gönderi, yorum, topluluk ve kişi bul. Doğrudan gitmek için !memes@lemmy.world ya da ad@lemmy.ml gibi bir adres yaz ya da bir Lemmy bağlantısı yapıştır."
+          }
+        }
+      }
+    },
+    "Find their posts and comments.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gönderilerini ve yorumlarını bul."
           }
         }
       }
@@ -4786,6 +4846,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bir sohbeti menüsünden gizle. Gizli sohbetler listeden, okunmamış rozetinden ve aramadan çıkar; yalnızca gizli kelimeyi aradığında görünür ve uygulamadan çıkınca yine kaybolur. İçlerine yeni mesajlar yine gelir, ama rozet çıkmaz. Yalnızca bu telefondaki bu uygulamada gizlidirler; web sitesinde, başka uygulamalarda ve sunucunun yöneticilerinden gizli değildirler."
+          }
+        }
+      }
+    },
+    "Hide buttons": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düğmeleri gizle"
           }
         }
       }
@@ -5252,6 +5322,16 @@
         }
       }
     },
+    "Join the conversation": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sohbete katıl"
+          }
+        }
+      }
+    },
     "Joined": {
       "localizations": {
         "tr": {
@@ -5600,6 +5680,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Açık"
+          }
+        }
+      }
+    },
+    "Like My Town": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şehrimdeki gibi"
           }
         }
       }
@@ -7024,6 +7114,16 @@
         }
       }
     },
+    "Not published yet": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz yayımlanmadı"
+          }
+        }
+      }
+    },
     "Not used": {
       "localizations": {
         "tr": {
@@ -7554,6 +7654,16 @@
         }
       }
     },
+    "Open on GitHub": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub'da aç"
+          }
+        }
+      }
+    },
     "Open outside Tor?": {
       "localizations": {
         "tr": {
@@ -7674,6 +7784,16 @@
         }
       }
     },
+    "Opens the picture big": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görseli büyük açar"
+          }
+        }
+      }
+    },
     "Opens the picture full screen": {
       "localizations": {
         "tr": {
@@ -7690,6 +7810,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Görsel gönderisini açar"
+          }
+        }
+      }
+    },
+    "Opens the post and its comments": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gönderiyi ve yorumlarını açar"
           }
         }
       }
@@ -7980,6 +8110,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yüklediğin fotoğraflar gönderilmeden önce yeniden kaydedilir; konum ve kamera bilgileri silinir."
+          }
+        }
+      }
+    },
+    "Pick a town in My Town first. Until then nothing falls.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önce Şehrim'de bir şehir seç. O zamana kadar bir şey yağmaz."
           }
         }
       }
@@ -8282,6 +8422,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gizlilik"
+          }
+        }
+      }
+    },
+    "Privacy policy": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizlilik politikası"
           }
         }
       }
@@ -9790,6 +9940,26 @@
         }
       }
     },
+    "Search u/%@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ara: u/%@"
+          }
+        }
+      }
+    },
+    "Seconds since 1 January 1970, 00:00 UTC.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Ocak 1970, 00:00 UTC'den bu yana geçen saniye."
+          }
+        }
+      }
+    },
     "Secret word": {
       "localizations": {
         "tr": {
@@ -10070,6 +10240,16 @@
         }
       }
     },
+    "Show buttons": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düğmeleri göster"
+          }
+        }
+      }
+    },
     "Show in the home feed": {
       "localizations": {
         "tr": {
@@ -10196,6 +10376,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Katılmak için giriş yap"
+          }
+        }
+      }
+    },
+    "Sign in to put your account on the card.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesabını karta koymak için giriş yap."
           }
         }
       }
@@ -10400,6 +10590,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bir şeyler ters gitti"
+          }
+        }
+      }
+    },
+    "Something went wrong.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir şeyler ters gitti."
           }
         }
       }
@@ -10702,6 +10902,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kendinden bahset"
+          }
+        }
+      }
+    },
+    "Terms of use": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kullanım koşulları"
           }
         }
       }
@@ -11216,6 +11426,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kurulum artık geçerli değil. Yeniden başlat."
+          }
+        }
+      }
+    },
+    "The shared card names the accounts turned on here.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paylaşılan kartta burada açık olan hesaplar yazar."
           }
         }
       }
@@ -11924,6 +12144,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu giriş sayfası Tor olmadan açılırdı."
+          }
+        }
+      }
+    },
+    "This text will be in OpenLemmy's repository on GitHub. It isn't there yet.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu metin GitHub'daki OpenLemmy deposunda olacak. Henüz orada değil."
           }
         }
       }
@@ -13182,6 +13412,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bir gönderi için uyarıldı"
+          }
+        }
+      }
+    },
+    "Weather": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hava durumu"
           }
         }
       }

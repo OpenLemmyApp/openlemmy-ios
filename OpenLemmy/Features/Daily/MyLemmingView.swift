@@ -7,6 +7,34 @@ enum LemmingPrefs {
     static let key = "myLemming.look"
     static let pageTextureOn = "myLemming.pageTextureOn"
     static let pageTexture = "myLemming.pageTexture"
+    static let weather = "myLemming.weather"
+    /// Accounts left off the shared card, one id per line.
+    static let cardHidden = "myLemming.cardHidden"
+
+    static func hiddenIDs(_ stored: String) -> Set<String> {
+        Set(stored.split(separator: "\n").map(String.init))
+    }
+
+    /// "u/name@host" for each signed-in account the card should name.
+    static func cardAccounts(_ accounts: [Account], hidden: String) -> [String] {
+        let hiddenIDs = hiddenIDs(hidden)
+        var seen = Set<String>()
+        return accounts.compactMap { account in
+            guard let name = account.username, !hiddenIDs.contains(account.id), seen.insert(account.id).inserted else {
+                return nil
+            }
+            return "u/\(name)@\(account.host)"
+        }
+    }
+
+    /// The card as the user last set it up, for sharing from elsewhere (a chat).
+    @MainActor
+    static func savedCardPNG(accounts: [Account]) -> Data? {
+        let defaults = UserDefaults.standard
+        guard let look = LemmingLook.decode(defaults.data(forKey: key) ?? Data()) else { return nil }
+        let lines = cardAccounts(accounts, hidden: defaults.string(forKey: cardHidden) ?? "")
+        return try? LemmingPicture(look: look, kind: .card(accounts: lines)).png()
+    }
 }
 
 /// The lemming's head: its parts stacked into one square picture, with nothing behind.
@@ -141,6 +169,82 @@ struct LemmingTile: View {
     }
 }
 
+/// Weather drawn on the My Lemming page, behind the lemming.
+enum LemmingWeather: String, CaseIterable {
+    /// Nothing falls.
+    case none
+    /// Rain or snow when it rains or snows in the town picked in My Town.
+    case myTown
+    case rain
+    case snow
+}
+
+/// Rain or snow falling, drawn as it goes; still when motion is turned down.
+struct WeatherEffectView: View {
+    enum Effect { case rain, snow }
+
+    let effect: Effect
+    var animated = true
+
+    var body: some View {
+        TimelineView(.animation(paused: !animated)) { timeline in
+            Canvas { context, size in
+                let t = animated ? timeline.date.timeIntervalSinceReferenceDate : 0
+                switch effect {
+                case .rain: rain(in: &context, size: size, at: t)
+                case .snow: snow(in: &context, size: size, at: t)
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// A steady pseudo-random number in 0..<1 for drop `i`, so drops keep their place.
+    private func random(_ i: Int, _ salt: Double) -> Double {
+        let x = sin(Double(i) * 12.9898 + salt * 78.233) * 43758.5453
+        return x - x.rounded(.down)
+    }
+
+    private func rain(in context: inout GraphicsContext, size: CGSize, at t: Double) {
+        let span = size.height + 80
+        var drops = Path()
+        for i in 0..<110 {
+            let speed = 650 + random(i, 1) * 450
+            let length = 12 + random(i, 2) * 16
+            let y = (t * speed + random(i, 3) * span).truncatingRemainder(dividingBy: span) - 40
+            let x = random(i, 4) * (size.width + 60) - y * 0.12
+            drops.move(to: CGPoint(x: x, y: y))
+            drops.addLine(to: CGPoint(x: x - length * 0.12, y: y + length))
+        }
+        context.stroke(drops, with: .color(.white.opacity(0.32)), style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
+    }
+
+    private func snow(in context: inout GraphicsContext, size: CGSize, at t: Double) {
+        let span = size.height + 20
+        for i in 0..<80 {
+            let speed = 28 + random(i, 1) * 55
+            let radius = 1.4 + random(i, 2) * 2.6
+            let y = (t * speed + random(i, 3) * span).truncatingRemainder(dividingBy: span) - 10
+            let sway = sin(t * (0.6 + random(i, 5)) + Double(i)) * (6 + random(i, 6) * 10)
+            let x = random(i, 4) * size.width + sway
+            context.fill(Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)),
+                         with: .color(.white.opacity(0.55 + random(i, 7) * 0.35)))
+        }
+    }
+}
+
+extension WeatherCondition {
+    /// What My Lemming shows for it, if anything.
+    var lemmingEffect: WeatherEffectView.Effect? {
+        switch self {
+        case .drizzle, .rain, .freezingRain, .showers, .thunderstorm: .rain
+        case .snow, .snowShowers: .snow
+        default: nil
+        }
+    }
+}
+
 /// My Lemming: your own lemming, big on a black page, with ways to share and change it.
 struct MyLemmingView: View {
     @Environment(AppModel.self) private var app
@@ -148,13 +252,31 @@ struct MyLemmingView: View {
     @AppStorage(LemmingPrefs.key) private var lookData = Data()
     @AppStorage(LemmingPrefs.pageTextureOn) private var pageTextureOn = false
     @AppStorage(LemmingPrefs.pageTexture) private var pageTexture = LemmingLook.Texture.dots
+    @AppStorage(LemmingPrefs.weather) private var weatherSetting = LemmingWeather.none
+    @AppStorage(LemmingPrefs.cardHidden) private var cardHidden = ""
+    @AppStorage(TownPrefs.key) private var townData = Data()
     @State private var isEditing = false
     @State private var isShowingSettings = false
+    @State private var buttonsHidden = false
     @State private var blinking = false
+    @State private var townEffect: WeatherEffectView.Effect?
     /// Small pictures for the share sheet, drawn when the look changes.
     @State private var previews: (card: Image, lemming: Image)?
 
     private var look: LemmingLook? { LemmingLook.decode(lookData) }
+
+    private var weatherEffect: WeatherEffectView.Effect? {
+        switch weatherSetting {
+        case .none: nil
+        case .myTown: townEffect
+        case .rain: .rain
+        case .snow: .snow
+        }
+    }
+
+    private var cardAccounts: [String] {
+        LemmingPrefs.cardAccounts(app.accounts.accounts, hidden: cardHidden)
+    }
 
     var body: some View {
         Group {
@@ -176,11 +298,19 @@ struct MyLemmingView: View {
             ZStack {
                 Color.black
                 if pageTextureOn { LemmingTextureView(texture: pageTexture) }
+                if let weatherEffect {
+                    WeatherEffectView(effect: weatherEffect, animated: !reduceMotion)
+                        .transition(.opacity)
+                }
             }
+            .animation(.easeInOut(duration: 0.6), value: weatherEffect)
             .ignoresSafeArea()
         }
         .environment(\.colorScheme, .dark)
         .toolbarColorScheme(.dark, for: .navigationBar)
+        // With the buttons put away the lemming has the whole screen, tab bar and all.
+        .toolbarVisibility(buttonsHidden ? .hidden : .automatic, for: .tabBar)
+        .animation(.snappy, value: buttonsHidden)
         .navigationTitle("My Lemming")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -196,63 +326,80 @@ struct MyLemmingView: View {
         .sheet(isPresented: $isShowingSettings) {
             LemmingPageSettings()
         }
+        .task(id: TownWeatherKey(setting: weatherSetting, town: townData)) {
+            await loadTownWeather()
+        }
+    }
+
+    private struct TownWeatherKey: Hashable {
+        let setting: LemmingWeather
+        let town: Data
+    }
+
+    /// The town's weather, from My Town's cache when it is fresh.
+    private func loadTownWeather() async {
+        guard weatherSetting == .myTown, let town = TownPrefs.decode(townData) else {
+            townEffect = nil
+            return
+        }
+        if let cached = WeatherCache.fresh(for: town) {
+            townEffect = cached.condition.lemmingEffect
+            return
+        }
+        if let fetched = try? await OpenMeteo.shared.weather(in: town) {
+            WeatherCache.entries[town.id] = fetched
+            townEffect = fetched.condition.lemmingEffect
+        }
     }
 
     private func content(_ look: LemmingLook) -> some View {
-        ScrollView {
-            VStack(spacing: 20) {
-                LemmingImage(look: look, blinking: blinking)
-                    .frame(maxWidth: 380)
-                    .padding(.top, 12)
-                    .onTapGesture { blink() }
-                    // The face sits high in its square; bring the name up to it.
-                    .padding(.bottom, -40)
+        VStack(spacing: 16) {
+            Spacer(minLength: 0)
+            LemmingImage(look: look, blinking: blinking)
+                .frame(maxWidth: buttonsHidden ? 460 : 380)
+                .onTapGesture { blink() }
+                // The face sits high in its square; bring the name up to it.
+                .padding(.bottom, -40)
 
-                Text(look.name.isEmpty ? String(localized: "Your lemming") : look.name)
-                    .font(.largeTitle.bold())
-                    .multilineTextAlignment(.center)
+            Text(look.name.isEmpty ? String(localized: "Your lemming") : look.name)
+                .font(.largeTitle.bold())
+                .multilineTextAlignment(.center)
+            Spacer(minLength: 0)
 
-                VStack(spacing: 12) {
-                    ShareLink(
-                        item: LemmingPicture(look: look, kind: .card(account: accountLine)),
-                        preview: SharePreview(Text("My lemming card"), image: previews?.card ?? Image(systemName: "rectangle.portrait"))
-                    ) {
-                        Label("Share card", systemImage: "rectangle.portrait.on.rectangle.portrait")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.accentProminent)
-
-                    ShareLink(
-                        item: LemmingPicture(look: look, kind: .lemming),
-                        preview: SharePreview(Text(look.name.isEmpty ? String(localized: "Your lemming") : look.name),
-                                              image: previews?.lemming ?? Image(systemName: "face.smiling"))
-                    ) {
-                        Label("Share lemming", systemImage: "square.and.arrow.up")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(.primary)
-
-                    Button {
-                        isEditing = true
-                    } label: {
-                        Label("Edit", systemImage: "pencil").frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(.primary)
+            if buttonsHidden {
+                Button {
+                    withAnimation(.snappy) { buttonsHidden = false }
+                } label: {
+                    Image(systemName: "chevron.compact.up")
+                        .font(.system(size: 34, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 96, height: 44)
+                        .contentShape(Rectangle())
                 }
-                .controlSize(.large)
-                .frame(maxWidth: 360)
+                .buttonStyle(.plain)
+                .accessibilityLabel("Show buttons")
+            } else {
+                buttons(look)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 32)
-            .frame(maxWidth: .infinity)
         }
-        .task(id: look) {
+        .padding(.horizontal, 24)
+        .padding(.bottom, 8)
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        // Swipe the buttons away to see the lemming alone; swipe up to bring them back.
+        .gesture(DragGesture(minimumDistance: 24).onEnded { value in
+            if value.translation.height > 60, !buttonsHidden {
+                withAnimation(.snappy) { buttonsHidden = true }
+            } else if value.translation.height < -60, buttonsHidden {
+                withAnimation(.snappy) { buttonsHidden = false }
+            }
+        })
+        .task(id: LookKey(look: look, accounts: cardAccounts)) {
             // After the page has slid in, so opening it stays smooth.
             try? await Task.sleep(for: .milliseconds(450))
             guard !Task.isCancelled else { return }
-            previews = (LemmingPicture(look: look, kind: .card(account: accountLine)).thumbnail(),
+            previews = (LemmingPicture(look: look, kind: .card(accounts: cardAccounts)).thumbnail(),
                         LemmingPicture(look: look, kind: .lemming).thumbnail())
             // Now and then it blinks, unless motion is turned down.
             guard look.canBlink, !reduceMotion else { return }
@@ -264,6 +411,62 @@ struct MyLemmingView: View {
         }
     }
 
+    private struct LookKey: Hashable {
+        let look: LemmingLook
+        let accounts: [String]
+    }
+
+    private func buttons(_ look: LemmingLook) -> some View {
+        VStack(spacing: 12) {
+            Button {
+                withAnimation(.snappy) { buttonsHidden = true }
+            } label: {
+                Image(systemName: "chevron.compact.down")
+                    .font(.system(size: 34, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 96, height: 30)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Hide buttons")
+
+            ShareLink(
+                item: LemmingPicture(look: look, kind: .card(accounts: cardAccounts)),
+                preview: SharePreview(Text("My lemming card"), image: previews?.card ?? Image(systemName: "rectangle.portrait"))
+            ) {
+                Label("Share card", systemImage: "rectangle.portrait.on.rectangle.portrait")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.accentProminent)
+
+            ShareLink(
+                item: LemmingPicture(look: look, kind: .lemming),
+                preview: SharePreview(Text(look.name.isEmpty ? String(localized: "Your lemming") : look.name),
+                                      image: previews?.lemming ?? Image(systemName: "face.smiling"))
+            ) {
+                Label("Share lemming", systemImage: "square.and.arrow.up")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .tint(.primary)
+
+            Button {
+                isEditing = true
+            } label: {
+                Label {
+                    Text("Edit")
+                } icon: {
+                    Image(systemName: "pencil").imageScale(.large)
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .tint(.primary)
+        }
+        .controlSize(.large)
+        .frame(maxWidth: 360)
+    }
+
     private func blink() {
         guard look?.canBlink == true else { return }
         blinking = true
@@ -272,19 +475,22 @@ struct MyLemmingView: View {
             blinking = false
         }
     }
-
-    /// "u/name@host" for the card, as Lemmy writes a user, when signed in.
-    private var accountLine: String? {
-        guard let account = app.activeAccount, !account.isGuest, let name = account.username else { return nil }
-        return "u/\(name)@\(account.host)"
-    }
 }
 
-/// How the My Lemming page looks. The shared card is set in the editor.
+/// How the My Lemming page looks, and which accounts the shared card names.
 struct LemmingPageSettings: View {
+    @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     @AppStorage(LemmingPrefs.pageTextureOn) private var textureOn = false
     @AppStorage(LemmingPrefs.pageTexture) private var texture = LemmingLook.Texture.dots
+    @AppStorage(LemmingPrefs.weather) private var weather = LemmingWeather.none
+    @AppStorage(LemmingPrefs.cardHidden) private var cardHidden = ""
+    @AppStorage(TownPrefs.key) private var townData = Data()
+
+    private var signedIn: [Account] {
+        var seen = Set<String>()
+        return app.accounts.accounts.filter { !$0.isGuest && seen.insert($0.id).inserted }
+    }
 
     var body: some View {
         NavigationStack {
@@ -298,10 +504,38 @@ struct LemmingPageSettings: View {
                         }
                         .pickerStyle(.segmented)
                     }
+                    Picker("Weather", selection: $weather) {
+                        Text("None").tag(LemmingWeather.none)
+                        Text("Like My Town").tag(LemmingWeather.myTown)
+                        Text("Rain").tag(LemmingWeather.rain)
+                        Text("Snow").tag(LemmingWeather.snow)
+                    }
                 } header: {
                     Text("Page")
                 } footer: {
-                    Text("Only on this page. The shared card's background and texture are chosen in Edit.")
+                    if weather == .myTown, TownPrefs.decode(townData) == nil {
+                        Text("Pick a town in My Town first. Until then nothing falls.")
+                    } else {
+                        Text("Only on this page. The shared card's background and texture are chosen in Edit.")
+                    }
+                }
+
+                Section {
+                    if signedIn.isEmpty {
+                        Text("Sign in to put your account on the card.")
+                            .foregroundStyle(.secondary)
+                    }
+                    ForEach(signedIn) { account in
+                        Toggle(isOn: shown(account)) {
+                            Text(verbatim: "u/\(account.username ?? "")@\(account.host)")
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                    }
+                } header: {
+                    Text("Accounts on the card")
+                } footer: {
+                    Text("The shared card names the accounts turned on here.")
                 }
             }
             .navigationTitle("Settings")
@@ -312,7 +546,17 @@ struct LemmingPageSettings: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
+    }
+
+    private func shown(_ account: Account) -> Binding<Bool> {
+        Binding {
+            !LemmingPrefs.hiddenIDs(cardHidden).contains(account.id)
+        } set: { show in
+            var hidden = LemmingPrefs.hiddenIDs(cardHidden)
+            if show { hidden.remove(account.id) } else { hidden.insert(account.id) }
+            cardHidden = hidden.sorted().joined(separator: "\n")
+        }
     }
 }
 
@@ -323,8 +567,8 @@ struct LemmingPicture: Transferable {
     enum Kind: Sendable {
         /// The head alone, with nothing behind it.
         case lemming
-        /// A card with the lemming, its name, the account and the app's name.
-        case card(account: String?)
+        /// A card with the lemming, its name, the accounts and the app's name.
+        case card(accounts: [String])
     }
 
     let look: LemmingLook
@@ -357,8 +601,8 @@ struct LemmingPicture: Transferable {
         case .lemming:
             renderer = ImageRenderer(content: AnyView(
                 LemmingImage(look: look, softWhiskers: true).frame(width: 1024, height: 1024)))
-        case let .card(account):
-            renderer = ImageRenderer(content: AnyView(LemmingCard(look: look, account: account)))
+        case let .card(accounts):
+            renderer = ImageRenderer(content: AnyView(LemmingCard(look: look, accounts: accounts)))
         }
         renderer.scale = scale
         renderer.isOpaque = false
@@ -370,7 +614,7 @@ struct LemmingPicture: Transferable {
 /// The shareable card: 1080 × 1350, the shape social apps show whole.
 struct LemmingCard: View {
     let look: LemmingLook
-    let account: String?
+    let accounts: [String]
 
     var body: some View {
         ZStack {
@@ -387,12 +631,15 @@ struct LemmingCard: View {
                         .font(.system(size: 88, weight: .bold, design: .rounded))
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
-                    if let account {
-                        Text(verbatim: account)
-                            .font(.system(size: 40, weight: .medium, design: .rounded))
-                            .opacity(0.85)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
+                    // Each account on its own line, smaller when there are many.
+                    VStack(spacing: 4) {
+                        ForEach(accounts, id: \.self) { line in
+                            Text(verbatim: line)
+                                .font(.system(size: accounts.count > 3 ? 30 : 40, weight: .medium, design: .rounded))
+                                .opacity(0.85)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.5)
+                        }
                     }
                 }
                 .foregroundStyle(.white)

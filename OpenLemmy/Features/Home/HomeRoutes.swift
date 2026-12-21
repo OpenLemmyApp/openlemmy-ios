@@ -66,8 +66,10 @@ private struct HomeRouteView: View {
     var body: some View {
         switch route {
         case let .post(post):
-            PostDetailView(post: post, onChange: home.postChanged)
+            PostThreadView(post: post, onChange: home.postChanged)
         case let .feedPost(post, ref):
+            PostThreadView(post: post, place: ref.feed.place, onChange: home.postChanged)
+        case let .feedMedia(post, ref):
             PostDetailView(post: post, feed: ref.feed, onChange: home.postChanged)
         case let .postID(id):
             PostLoaderView(id: id)
@@ -81,6 +83,12 @@ private struct HomeRouteView: View {
             SearchView()
         case let .communitySearch(community):
             SearchView(community: community)
+        case let .personSearch(person):
+            SearchView(person: person)
+        case let .document(document):
+            ProjectDocumentView(document: document)
+        case .unixTime:
+            UnixTimeView()
         case .exploreCommunities:
             ExploreCommunitiesView()
         case let .commentThread(comment):
@@ -150,7 +158,7 @@ struct PostLoaderView: View {
     var body: some View {
         Group {
             if let post {
-                PostDetailView(post: post, focus: focus, onChange: home.postChanged)
+                PostThreadView(post: post, focus: focus, onChange: home.postChanged)
             } else if let error {
                 ContentUnavailableView("Couldn't open this post", systemImage: "exclamationmark.triangle", description: Text(error))
             } else {

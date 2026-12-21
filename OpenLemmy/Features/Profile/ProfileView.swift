@@ -12,6 +12,7 @@ struct ProfileView<TopBar: View>: View {
 
     @Environment(AppModel.self) private var app
     @Environment(HomeModel.self) private var home
+    @Environment(\.openRoute) private var openRoute
     @State private var model: ProfileModel
 
     init(
@@ -71,7 +72,8 @@ struct ProfileView<TopBar: View>: View {
                     post: post,
                     blurNSFW: app.nsfw.blurs(post, in: .list),
                     onVote: { vote in if app.requireSignIn() { Task { await feed.vote(post, vote, using: app.client) } } },
-                    onSave: { if app.requireSignIn() { Task { await feed.toggleSave(post, using: app.client) } } }
+                    onSave: { if app.requireSignIn() { Task { await feed.toggleSave(post, using: app.client) } } },
+                    onOpenMedia: { openRoute(.feedMedia(post, FeedRef(feed))) }
                 )
             }
             .listRowInsets(EdgeInsets())

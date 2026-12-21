@@ -246,7 +246,8 @@ struct CommunityView: View {
                         post: post,
                         blurNSFW: app.nsfw.blurs(post, in: .chosen),
                         onVote: { vote in if app.requireSignIn() { Task { await feed.vote(post, vote, using: app.client) } } },
-                        onSave: { if app.requireSignIn() { Task { await feed.toggleSave(post, using: app.client) } } }
+                        onSave: { if app.requireSignIn() { Task { await feed.toggleSave(post, using: app.client) } } },
+                        onOpenMedia: { openRoute(.feedMedia(post, FeedRef(feed))) }
                     )
                 }
                 .listRowInsets(EdgeInsets())

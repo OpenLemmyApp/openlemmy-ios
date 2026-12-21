@@ -94,6 +94,13 @@ struct SettingsMenu: View {
                     } label: {
                         Label("About OpenLemmy", systemImage: "info.circle")
                     }
+                    ForEach(ProjectDocuments.Document.allCases, id: \.self) { document in
+                        NavigationLink {
+                            ProjectDocumentView(document: document)
+                        } label: {
+                            Label(document.title, systemImage: document.systemImage)
+                        }
+                    }
                 }
                 Section {
                     Button {

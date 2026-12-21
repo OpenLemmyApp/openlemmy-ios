@@ -238,7 +238,7 @@ struct ConversationView: View {
                 }
                 HStack(alignment: .bottom, spacing: 8) {
                     if editing == nil {
-                        AttachButton { attachment in
+                        AttachButton(offersLemmingCard: true) { attachment in
                             let gap = draft.isEmpty || draft.hasSuffix("\n") ? "" : "\n"
                             draft += gap + attachment.markdown
                             isComposerFocused = true

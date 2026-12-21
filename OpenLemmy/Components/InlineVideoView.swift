@@ -13,6 +13,8 @@ struct InlineVideoView: View {
     var aspectRatio: CGFloat?
     /// For a page that wraps a video (RedGifs): finds the file's address when play is tapped.
     var findFile: (@Sendable () async throws -> URL)?
+    /// In a list: a tap on the still (not the play button) opens the post's media view.
+    var onOpen: (() -> Void)?
 
     @Environment(\.openURL) private var openURL
     @State private var step: Step = .idle
@@ -38,7 +40,13 @@ struct InlineVideoView: View {
                     VideoPlayer(player: player)
                 }
             case .idle:
-                poster
+                if let onOpen {
+                    poster
+                        .contentShape(Rectangle())
+                        .onTapGesture(perform: onOpen)
+                } else {
+                    poster
+                }
                 Button(action: start) {
                     Image(systemName: "play.fill")
                         .font(.title)

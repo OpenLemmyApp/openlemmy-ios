@@ -17,7 +17,7 @@ enum TownPrefs {
 
 /// The last weather fetched, so coming back to the page doesn't ask again at once.
 @MainActor
-private enum WeatherCache {
+enum WeatherCache {
     static var entries: [Int: Weather] = [:]
     static let freshFor: TimeInterval = 15 * 60
 

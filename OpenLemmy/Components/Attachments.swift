@@ -57,6 +57,11 @@ enum AttachmentUpload {
         return try await uploadPicture(data, isGIF: type?.conforms(to: .gif) == true, using: client)
     }
 
+    /// A picture the app drew itself (the My Lemming card).
+    static func upload(png data: Data, using client: any LemmyClient) async throws -> Attachment {
+        try await uploadPicture(data, isGIF: false, using: client)
+    }
+
     private static func uploadPicture(_ data: Data, isGIF: Bool, using client: any LemmyClient) async throws -> Attachment {
         // A GIF would lose its animation if redrawn; GIFs carry no location data.
         if isGIF {
@@ -114,6 +119,8 @@ struct PickedMovie: Transferable {
 
 /// The paperclip: picks a photo, video or file and uploads it to the instance.
 struct AttachButton: View {
+    /// Offers the My Lemming card too (in chats), when there is a lemming.
+    var offersLemmingCard = false
     let onAttach: (Attachment) -> Void
 
     @Environment(AppModel.self) private var app
@@ -127,6 +134,17 @@ struct AttachButton: View {
         Menu {
             Button("Photo or video", systemImage: "photo.on.rectangle") { showsPhotos = true }
             Button("File", systemImage: "folder") { showsFiles = true }
+            if offersLemmingCard, LemmingLook.decode(UserDefaults.standard.data(forKey: LemmingPrefs.key) ?? Data()) != nil {
+                Button("My lemming card", systemImage: "rectangle.portrait.on.rectangle.portrait") {
+                    let accounts = app.accounts.accounts
+                    run { client in
+                        guard let png = LemmingPrefs.savedCardPNG(accounts: accounts) else {
+                            throw AttachmentUpload.Failure.unreadable
+                        }
+                        return try await AttachmentUpload.upload(png: png, using: client)
+                    }
+                }
+            }
         } label: {
             Group {
                 if isUploading {

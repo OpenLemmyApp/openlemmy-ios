@@ -6,6 +6,8 @@ import OpenLemmyKit
 struct SearchView: View {
     /// When set, only this community's posts and comments are searched.
     var community: Community? = nil
+    /// When set, only what this person wrote is searched.
+    var person: Person? = nil
 
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
@@ -24,12 +26,20 @@ struct SearchView: View {
     private var key: SearchKey { SearchKey(term: term, kind: kinds.contains(kind) ? kind : kinds[0]) }
 
     private var kinds: [SearchKind] {
-        community == nil ? [.all, .posts, .media, .comments, .communities, .people, .links] : [.posts, .media, .comments]
+        community == nil && person == nil
+            ? [.all, .posts, .media, .comments, .communities, .people, .links] : [.posts, .media, .comments]
     }
 
     var body: some View {
         List {
-            if term.count < 2, let community {
+            if term.count < 2, let person {
+                ContentUnavailableView(
+                    "Search u/\(person.name)",
+                    systemImage: "magnifyingglass",
+                    description: Text("Find their posts and comments.")
+                )
+                .listRowSeparator(.hidden)
+            } else if term.count < 2, let community {
                 ContentUnavailableView(
                     "Search c/\(community.name)",
                     systemImage: "magnifyingglass",
@@ -142,9 +152,9 @@ struct SearchView: View {
     /// on its own.
     private func route(to post: Post) -> HomeRoute {
         guard key.kind != .all, searched == key else { return .post(post) }
-        let term = key.term, kind = key.kind, communityID = community?.id
+        let term = key.term, kind = key.kind, communityID = community?.id, creatorID = person?.id
         let feed = FeedModel(seed: results.posts, cursor: results.nextCursor) { client, cursor in
-            let page = try await client.search(SearchQuery(term: term, kind: kind, communityID: communityID, cursor: cursor))
+            let page = try await client.search(SearchQuery(term: term, kind: kind, communityID: communityID, creatorID: creatorID, cursor: cursor))
             return Page(items: page.posts, nextCursor: page.nextCursor)
         }
         return .feedPost(post, FeedRef(feed))
@@ -189,7 +199,9 @@ struct SearchView: View {
                     Image(systemName: "magnifyingglass")
                         .fontWeight(.medium)
                         .foregroundStyle(.secondary)
-                    TextField(community.map { "Search c/\($0.name)" } ?? String(localized: "Search Lemmy"), text: $query)
+                    TextField(person.map { String(localized: "Search u/\($0.name)") }
+                              ?? community.map { String(localized: "Search c/\($0.name)") }
+                              ?? String(localized: "Search Lemmy"), text: $query)
                         .focused($fieldFocused)
                         .submitLabel(.search)
                         .autocorrectionDisabled()
@@ -305,7 +317,7 @@ struct SearchView: View {
             var next = cursor
             for _ in 0..<2 {
                 let page = try await client.search(SearchQuery(
-                    term: key.term, kind: .media, communityID: community?.id, cursor: next, limit: 50))
+                    term: key.term, kind: .media, communityID: community?.id, creatorID: person?.id, cursor: next, limit: 50))
                 found.posts += page.posts.filter { post in !found.posts.contains { $0.id == post.id } }
                 next = page.nextCursor
                 if found.posts.count >= 12 || next == nil { break }
@@ -313,7 +325,7 @@ struct SearchView: View {
             found.nextCursor = next
             return found
         default:
-            return try await client.search(SearchQuery(term: key.term, kind: key.kind, communityID: community?.id, cursor: cursor))
+            return try await client.search(SearchQuery(term: key.term, kind: key.kind, communityID: community?.id, creatorID: person?.id, cursor: cursor))
         }
     }
 }

@@ -192,6 +192,10 @@ struct LiveDiscoveryTests {
         let comment = try #require(comments.comments.first)
         #expect(try await client.comment(id: comment.id).id == comment.id)
 
+        // Search inside one person's posts and comments (the profile's search).
+        let theirs = try await client.search(SearchQuery(term: "linux", kind: .comments, creatorID: comment.creator.id, limit: 5))
+        #expect(theirs.comments.allSatisfy { $0.creator.id == comment.creator.id })
+
         let log = try await client.modlog(ModlogQuery(limit: 5))
         #expect(!log.items.isEmpty)
         let removals = try await client.modlog(ModlogQuery(filter: .removedPosts, limit: 5))

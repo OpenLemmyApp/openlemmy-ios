@@ -10,6 +10,7 @@ struct PostListView<Header: View>: View {
     @ViewBuilder let header: () -> Header
 
     @Environment(AppModel.self) private var app
+    @Environment(\.openRoute) private var openRoute
 
     var body: some View {
         List {
@@ -28,7 +29,8 @@ struct PostListView<Header: View>: View {
                         },
                         onSave: {
                             if app.requireSignIn() { Task { await feed.toggleSave(post, using: app.client) } }
-                        }
+                        },
+                        onOpenMedia: { openRoute(.feedMedia(post, FeedRef(feed))) }
                     )
                 }
                 .listRowInsets(EdgeInsets())

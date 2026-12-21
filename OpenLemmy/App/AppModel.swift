@@ -47,6 +47,7 @@ final class AppModel {
         VideoStore.configure(tor.network)
         RedGifs.configure(tor.network)
         OpenMeteo.configure(tor.network)
+        ProjectDocuments.configure(tor.network)
         self.tokens = tokens
         self.defaults = defaults
         self.accounts = AccountList.load(from: defaults)
@@ -90,6 +91,7 @@ final class AppModel {
         VideoStore.configure(network)
         RedGifs.configure(network)
         OpenMeteo.configure(network)
+        ProjectDocuments.configure(network)
         if let account = activeAccount, client != nil {
             client = connector.client(host: account.host, apiVersion: account.apiVersion,
                                       token: tokens.token(for: account.id))

@@ -245,6 +245,7 @@ extension LemmyV3Client {
         items.add("type_", type)
         items.add("listing_type", query.listing.v3)
         items.add("community_id", query.communityID)
+        items.add("creator_id", query.creatorID)
         items.add("sort", "TopAll")
         items.add("page", page)
         items.add("limit", query.limit)

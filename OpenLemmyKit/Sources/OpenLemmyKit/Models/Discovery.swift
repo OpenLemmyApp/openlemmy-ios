@@ -19,17 +19,20 @@ public struct SearchQuery: Sendable, Hashable {
     public var listing: ListingType
     /// Only inside this community.
     public var communityID: Int?
+    /// Only what this person wrote.
+    public var creatorID: Int?
     public var cursor: String?
     public var limit: Int
 
     public init(
         term: String, kind: SearchKind = .all, listing: ListingType = .all,
-        communityID: Int? = nil, cursor: String? = nil, limit: Int = 20
+        communityID: Int? = nil, creatorID: Int? = nil, cursor: String? = nil, limit: Int = 20
     ) {
         self.term = term
         self.kind = kind
         self.listing = listing
         self.communityID = communityID
+        self.creatorID = creatorID
         self.cursor = cursor
         self.limit = limit
     }

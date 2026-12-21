@@ -202,6 +202,7 @@ extension LemmyV4Client {
         }
         items.add("listing_type", query.listing.v4)
         items.add("community_id", query.communityID)
+        items.add("creator_id", query.creatorID)
         items.add("page_cursor", query.cursor)
         items.add("limit", query.limit)
         let response: V4.SearchResponse = try await http.get("search", query: items)
