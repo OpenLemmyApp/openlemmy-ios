@@ -86,6 +86,7 @@ struct CommunityEditor: View {
                 if app.client?.hasCommunitySummary == true {
                     Section {
                         TextField("One line about the community", text: $draft.summary, axis: .vertical).lineLimit(1...3)
+                            .keepsOneLine($draft.summary)
                     } header: {
                         Text("Summary")
                     } footer: {

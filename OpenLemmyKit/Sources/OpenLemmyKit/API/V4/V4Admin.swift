@@ -57,6 +57,8 @@ extension V4 {
         let private_message_creator: Person
         let creator: Person
         let resolver: Person?
+        /// About the message's sender, not the reporter.
+        let creator_banned: Bool?
 
         var model: AdminReport {
             // The reporter is the one who received it.
@@ -68,7 +70,7 @@ extension V4 {
                 reportID: private_message_report.id, subject: .message(message), reason: private_message_report.reason,
                 published: private_message_report.published_at, reporter: creator.model,
                 isResolved: private_message_report.resolved, resolver: resolver?.model,
-                originalText: private_message_report.original_pm_text ?? "")
+                originalText: private_message_report.original_pm_text ?? "", isSenderBanned: creator_banned ?? false)
         }
     }
     struct CommunityReportView: Decodable {

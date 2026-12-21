@@ -63,7 +63,7 @@ struct AdminReportsView: View {
             }
             await reload()
         }
-        .sheet(item: $banning) { InstanceBanSheet(target: $0) }
+        .sheet(item: $banning) { InstanceBanSheet(target: $0) { Task { await reload() } } }
         .sheet(item: $purging) { PurgeSheet(subject: $0) { Task { await reload() } } }
         .sheet(item: $removing) { target in
             RemoveCommunitySheet(target: target) { applyRemoval(target) }
@@ -96,6 +96,7 @@ struct AdminReportsView: View {
             }
             HStack(spacing: 8) {
                 if case let .community(community) = report.subject, community.isRemoved { flag("Removed", .red) }
+                if report.isSenderBanned { flag("Banned", .red) }
                 if report.isResolved { flag("Resolved", .green) }
                 Spacer()
                 if working.contains(report.id) {
@@ -154,8 +155,14 @@ struct AdminReportsView: View {
         switch report.subject {
         case let .message(message):
             if !app.isMe(message.creator) {
-                Button("Ban from instance…", systemImage: "person.fill.xmark", role: .destructive) {
-                    banning = InstanceBanTarget(person: message.creator)
+                if report.isSenderBanned {
+                    Button("Unban from instance…", systemImage: "person.fill.checkmark") {
+                        banning = InstanceBanTarget(person: message.creator, bans: false)
+                    }
+                } else {
+                    Button("Ban from instance…", systemImage: "person.fill.xmark", role: .destructive) {
+                        banning = InstanceBanTarget(person: message.creator)
+                    }
                 }
                 Button("Purge account…", systemImage: "trash.slash", role: .destructive) { purging = .person(message.creator) }
             }

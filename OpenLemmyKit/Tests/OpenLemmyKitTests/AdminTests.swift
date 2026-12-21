@@ -169,7 +169,8 @@ struct AdminTests {
               "original_pm_text":"buy now","reason":"spam","resolved":false,"published":"2026-12-01T10:00:00Z"},
              "private_message":{"id":8,"content":"buy now!","creator_id":3,"recipient_id":2,"deleted":false,
               "published":"2026-12-01T09:00:00Z"},
-             "private_message_creator":{"id":3,"name":"spammer","actor_id":"https://x.test/u/spammer","local":false},
+             "private_message_creator":{"id":3,"name":"spammer","actor_id":"https://x.test/u/spammer","local":false,
+              "banned":true},
              "creator":{"id":2,"name":"victim","actor_id":"https://here.test/u/victim","local":true},
              "resolver":null}]}
             """#.utf8))
@@ -179,17 +180,18 @@ struct AdminTests {
         #expect(report.reporter.name == "victim")
         #expect(report.reason == "spam")
         #expect(report.originalText == "buy now")
+        #expect(report.isSenderBanned)
         guard case let .message(message) = report.subject else { Issue.record("not a message"); return }
         #expect(message.creator.name == "spammer")
         #expect(message.content == "buy now!")
         let query = try #require(try last(host).url.query())
         #expect(query.contains("unresolved_only=true"))
-        #expect(try last(host).url.path() == "/api/v3/private_message_report/list")
+        #expect(try last(host).url.path() == "/api/v3/private_message/report/list")
 
         FakeServer.respond(on: host, json: Data(#"{"success":true}"#.utf8))
         try await v3(host).resolve(report, true)
         #expect(try last(host).method == "PUT")
-        #expect(try last(host).url.path() == "/api/v3/private_message_report/resolve")
+        #expect(try last(host).url.path() == "/api/v3/private_message/report/resolve")
         #expect(try body(last(host))["report_id"] as? Int == 4)
         #expect(try body(last(host))["resolved"] as? Bool == true)
 
@@ -213,7 +215,8 @@ struct AdminTests {
                "published_at":"2026-12-01T09:00:00Z"},
               "private_message_creator":{"id":3,"name":"spammer","ap_id":"https://x.test/u/spammer","local":false},
               "creator":{"id":2,"name":"victim","ap_id":"https://here.test/u/victim","local":true},
-              "resolver":{"id":1,"name":"boss","ap_id":"https://here.test/u/boss","local":true}},
+              "resolver":{"id":1,"name":"boss","ap_id":"https://here.test/u/boss","local":true},
+              "creator_banned":true},
              {"type_":"community","community_report":{"id":6,"creator_id":2,"community_id":5,
                "original_community_name":"bad","original_community_title":"Bad place","reason":"hate",
                "resolved":false,"published_at":"2026-12-02T10:00:00Z"},
@@ -227,6 +230,8 @@ struct AdminTests {
         #expect(page.nextCursor == "abc")
         #expect(page.items[0].resolver?.name == "boss")
         #expect(page.items[0].isResolved)
+        #expect(page.items[0].isSenderBanned)
+        #expect(!page.items[1].isSenderBanned)
         #expect(page.items[1].originalText == "Bad place\n\nbad")
         guard case let .community(community) = page.items[1].subject else { Issue.record("not a community"); return }
         #expect(community.isRemoved)

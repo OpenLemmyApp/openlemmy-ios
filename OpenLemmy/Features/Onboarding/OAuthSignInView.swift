@@ -238,6 +238,14 @@ struct OAuthSignInView: View {
         }
     }
 
+    /// There's no account here for this person yet: ask for a name, and the answer when the
+    /// instance wants one.
+    private func askForNewAccount() {
+        needsUsername = true
+        if username.isEmpty { username = UsernameGenerator.words(maxLength: info.usernameLength.upperBound) }
+        needsAnswer = needsAnswer || info.registrationMode == .requireApplication
+    }
+
     private func received(_ answer: OAuthAttempt.Answer, for attempt: OAuthAttempt) {
         switch answer {
         case .notRedirect:
@@ -271,10 +279,12 @@ struct OAuthSignInView: View {
                 problem = nil
                 switch error.code {
                 case "registration_username_required":
-                    needsUsername = true
-                    if username.isEmpty { username = UsernameGenerator.words(maxLength: info.usernameLength.upperBound) }
-                    needsAnswer = needsAnswer || info.registrationMode == .requireApplication
+                    askForNewAccount()
                 case "registration_application_answer_required":
+                    // Lemmy checks the answer first and only for a new account, which always
+                    // needs a name too: ask for both now, so the service's page opens once more,
+                    // not twice.
+                    askForNewAccount()
                     needsAnswer = true
                 case "missing_totp_token":
                     needsTOTP = true

@@ -1,0 +1,19 @@
+# HTTPS for the test instances, from Caddy's own local certificate authority. Its root
+# certificate is added to the simulator only (./up.sh), never to this Mac.
+{
+	local_certs
+	skip_install_trust
+	auto_https disable_redirects
+}
+
+lemmy19.localhost {
+	reverse_proxy lemmy19:8536
+}
+
+lemmy10.localhost {
+	reverse_proxy lemmy10:8536
+}
+
+oidc.localhost {
+	reverse_proxy oidc:8080
+}

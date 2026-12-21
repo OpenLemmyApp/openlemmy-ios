@@ -14,7 +14,7 @@ struct TaglinesView: View {
             Section {
                 ForEach(taglines) { tagline in
                     Button { editing = TaglineEdit(tagline: tagline) } label: {
-                        Text(tagline.content).foregroundStyle(Color.primary)
+                        Text(tagline.content.markdown).foregroundStyle(Color.primary)
                     }
                     .swipeActions {
                         Button("Delete", systemImage: "trash", role: .destructive) { delete(tagline) }

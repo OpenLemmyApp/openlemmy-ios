@@ -137,10 +137,12 @@ public struct AdminReport: Identifiable, Hashable, Sendable {
     public var resolver: Person?
     /// The message text, or the community's name, title and summary, when it was reported.
     public var originalText: String
+    /// Whether the message's sender is banned from this instance now.
+    public var isSenderBanned: Bool
 
     public init(
         reportID: Int, subject: Subject, reason: String, published: Date, reporter: Person,
-        isResolved: Bool = false, resolver: Person? = nil, originalText: String = ""
+        isResolved: Bool = false, resolver: Person? = nil, originalText: String = "", isSenderBanned: Bool = false
     ) {
         self.reportID = reportID
         self.subject = subject
@@ -150,6 +152,7 @@ public struct AdminReport: Identifiable, Hashable, Sendable {
         self.isResolved = isResolved
         self.resolver = resolver
         self.originalText = originalText
+        self.isSenderBanned = isSenderBanned
     }
 
     /// Message and community reports count separately, so the id adds the kind.

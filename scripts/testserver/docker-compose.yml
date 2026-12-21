@@ -1,0 +1,82 @@
+# Two throwaway Lemmy instances and a fake sign-in service, for testing the app's moderator,
+# admin and OAuth screens without touching a real instance. Everything listens on this Mac
+# only; see README.md. Start with ./up.sh, not with docker compose directly: it makes the
+# passwords and configs first.
+name: openlemmy-testserver
+
+x-lemmy-env: &lemmy-env
+  RUST_LOG: "warn,lemmy_server=info,lemmy_api=info"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lemmy
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: lemmy19
+    volumes:
+      - ${DATA}/postgres:/var/lib/postgresql/data
+      - ./init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lemmy"]
+      interval: 3s
+      retries: 30
+
+  pictrs19:
+    image: asonix/pictrs:0.5.25
+    user: "991:991"
+    environment:
+      PICTRS__SERVER__API_KEY: ${PICTRS_KEY}
+      PICTRS__MEDIA__ANIMATION__MAX_WIDTH: "256"
+    volumes:
+      - ${DATA}/pictrs19:/mnt
+
+  pictrs10:
+    image: asonix/pictrs:0.5.25
+    user: "991:991"
+    environment:
+      PICTRS__SERVER__API_KEY: ${PICTRS_KEY}
+    volumes:
+      - ${DATA}/pictrs10:/mnt
+
+  lemmy19:
+    image: dessalines/lemmy:0.19.22
+    environment:
+      <<: *lemmy-env
+      LEMMY_CONFIG_LOCATION: /config/lemmy.hjson
+    volumes:
+      - ${DATA}/lemmy19.hjson:/config/lemmy.hjson:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  lemmy10:
+    image: dessalines/lemmy:1.0.0-beta.3
+    # Only built for x86 so far; Docker Desktop runs it through Rosetta on Apple silicon.
+    platform: linux/amd64
+    environment:
+      <<: *lemmy-env
+      LEMMY_CONFIG_LOCATION: /config/lemmy.hjson
+      # Lemmy 1.0 refuses to call private addresses (SSRF protection), so it could not
+      # reach the fake sign-in service at oidc:8080. Only for this local test server,
+      # whose instances don't federate; never set it on a real one.
+      DANGER_FEDERATION_ALLOW_LOCAL_IP: "1"
+    volumes:
+      - ${DATA}/lemmy10.hjson:/config/lemmy.hjson:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # A fake OpenID Connect service: its sign-in page takes any made-up name.
+  oidc:
+    image: ghcr.io/navikt/mock-oauth2-server:2.1.10
+    environment:
+      SERVER_PORT: "8080"
+      JSON_CONFIG: '{"interactiveLogin": true}'
+
+  caddy:
+    image: caddy:2.10-alpine
+    ports:
+      - "127.0.0.1:443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${DATA}/caddy:/data
+    depends_on: [lemmy19, lemmy10, oidc]

@@ -70,7 +70,8 @@ extension V3 {
                 reportID: private_message_report.id, subject: .message(message), reason: private_message_report.reason,
                 published: private_message_report.published, reporter: creator.model,
                 isResolved: private_message_report.resolved, resolver: resolver?.model,
-                originalText: private_message_report.original_pm_text ?? "")
+                originalText: private_message_report.original_pm_text ?? "",
+                isSenderBanned: private_message_creator.banned ?? false)
         }
     }
     struct PrivateMessageReportsResponse: Decodable { let private_message_reports: [PrivateMessageReportView] }
@@ -152,7 +153,7 @@ extension LemmyV3Client {
         items.add("unresolved_only", unresolvedOnly)
         items.add("page", page)
         items.add("limit", PageNumber.size)
-        let response: V3.PrivateMessageReportsResponse = try await http.get("private_message_report/list", query: items)
+        let response: V3.PrivateMessageReportsResponse = try await http.get("private_message/report/list", query: items)
         let list = response.private_message_reports
         return Page(items: list.map(\.model), nextCursor: PageNumber.next(after: page, received: list.count))
     }
@@ -161,7 +162,7 @@ extension LemmyV3Client {
         try requireSignIn()
         guard case .message = report.subject else { throw LemmyError.unsupported }
         let _: IgnoredResponse = try await http.send(
-            .put, "private_message_report/resolve", body: V3.ResolveReportBody(report_id: report.reportID, resolved: resolved))
+            .put, "private_message/report/resolve", body: V3.ResolveReportBody(report_id: report.reportID, resolved: resolved))
     }
 
     public func remove(communityID: Int, _ removed: Bool, reason: String) async throws {
