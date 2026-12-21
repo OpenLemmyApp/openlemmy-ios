@@ -32,7 +32,8 @@ final class CommentPageModel {
 
     func loadMoreIfNeeded(current comment: Comment, using client: (any LemmyClient)?) async {
         guard !isLoading, !reachedEnd, comment.id == comments.last?.id else { return }
-        await loadPage(using: client, replacing: false)
+        // Apart from the row's task, which ends when a fast scroll moves the row away.
+        await Task { await loadPage(using: client, replacing: false) }.value
     }
 
     private func loadPage(using client: (any LemmyClient)?, replacing: Bool) async {
@@ -54,7 +55,7 @@ final class CommentPageModel {
             hasLoaded = true
         } catch {
             guard started == generation else { return }
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 }

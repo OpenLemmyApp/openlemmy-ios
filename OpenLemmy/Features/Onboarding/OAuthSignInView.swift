@@ -34,7 +34,7 @@ struct OAuthProvidersSection: View {
                             do {
                                 chosen = OAuthChoice(attempt: try app.startOAuth(with: provider, on: info), info: info)
                             } catch {
-                                problem = error.localizedDescription
+                                problem = error.shownMessage
                             }
                         } label: {
                             Label("Continue with \(provider.name)", systemImage: "person.badge.key")
@@ -233,7 +233,7 @@ struct OAuthSignInView: View {
         do {
             step = .browsing(try app.startOAuth(with: provider, on: info))
         } catch {
-            problem = error.localizedDescription
+            problem = error.shownMessage
             step = .details
         }
     }
@@ -279,11 +279,11 @@ struct OAuthSignInView: View {
                 case "missing_totp_token":
                     needsTOTP = true
                 default:
-                    problem = error.localizedDescription
+                    problem = error.shownMessage
                 }
                 step = .details
             } catch {
-                problem = error.localizedDescription
+                problem = error.shownMessage
                 step = .details
             }
         }

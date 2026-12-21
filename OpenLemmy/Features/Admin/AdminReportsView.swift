@@ -211,7 +211,7 @@ struct AdminReportsView: View {
                 model.replace(changed)
                 await app.refreshReportCount()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

@@ -38,7 +38,8 @@ final class PagedListModel<Item: Identifiable & Sendable> {
 
     func loadMoreIfNeeded(current item: Item, using client: (any LemmyClient)?) async {
         guard let index = items.firstIndex(where: { $0.id == item.id }), index >= items.count - 5 else { return }
-        await loadMore(using: client)
+        // Apart from the row's task, which ends when a fast scroll moves the row away.
+        await Task { await loadMore(using: client) }.value
     }
 
     /// Takes out something deleted on screen.
@@ -71,7 +72,7 @@ final class PagedListModel<Item: Identifiable & Sendable> {
             hasLoaded = true
         } catch {
             guard started == generation, !(error is CancellationError) else { return }
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
             hasLoaded = true
         }
     }

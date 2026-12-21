@@ -148,7 +148,7 @@ struct EditProfileView: View {
             bio = fresh.bio ?? ""
             original = (displayName, bio)
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -190,7 +190,7 @@ struct EditProfileView: View {
             // The tab bar, side menu and account list show the new picture at once.
             await app.refreshSession()
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -205,7 +205,7 @@ struct EditProfileView: View {
             await reloadProfile()
             await app.refreshSession()
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -221,7 +221,7 @@ struct EditProfileView: View {
             onSaved()
             dismiss()
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 

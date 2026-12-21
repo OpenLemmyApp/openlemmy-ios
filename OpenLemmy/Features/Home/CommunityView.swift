@@ -304,7 +304,7 @@ struct CommunityView: View {
             do {
                 try await model.setFollow(follow, community: shown, app: app)
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }
@@ -314,7 +314,7 @@ struct CommunityView: View {
             do {
                 try await model.setNotifications(mode, community: shown, app: app)
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }
@@ -325,7 +325,7 @@ struct CommunityView: View {
                 try await app.unblock(instance)
                 await model.feed.reload(using: app.client)
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }
@@ -336,7 +336,7 @@ struct CommunityView: View {
                 try await app.unblock(shown)
                 await model.feed.reload(using: app.client)
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }
@@ -386,7 +386,7 @@ final class CommunityPageModel {
         do {
             details = try await client.community(id: communityID)
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
         await posts
     }

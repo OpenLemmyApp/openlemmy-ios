@@ -334,7 +334,7 @@ private final class CaptchaModel {
             image = fresh.flatMap { UIImage(data: $0.png) }
             isNotNeeded = fresh == nil
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 

@@ -123,7 +123,7 @@ struct RemoveSheet: View {
                 // Removing something also settles the reports about it.
                 await app.refreshReportCount()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }
@@ -249,7 +249,7 @@ struct BanSheet: View {
                 dismiss()
                 await app.refreshReportCount()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

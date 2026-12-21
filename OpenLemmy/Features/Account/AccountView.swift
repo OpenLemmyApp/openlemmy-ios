@@ -63,7 +63,7 @@ struct DeleteAccountView: View {
             try await app.deleteActiveAccount(password: password, deleteContent: deleteContent)
             dismiss()
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 }

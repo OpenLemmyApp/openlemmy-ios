@@ -88,7 +88,7 @@ struct CommunityPicker: View {
             results = found
         } catch {
             guard !Task.isCancelled else { return }
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 }

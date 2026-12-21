@@ -176,7 +176,7 @@ struct SideMenu: View {
                 let community = try await client.randomCommunity(showNSFW: app.me?.showNSFW == true)
                 home.open(.community(community))
             } catch {
-                randomError = error.localizedDescription
+                randomError = error.shownMessage
             }
         }
     }

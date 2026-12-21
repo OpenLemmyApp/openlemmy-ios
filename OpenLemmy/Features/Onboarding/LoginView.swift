@@ -152,11 +152,11 @@ struct LoginView: View {
         } catch let error as LemmyError where error.needsTOTP && !needsTOTP {
             needsTOTP = true
             isError = false
-            message = error.localizedDescription
+            message = error.shownMessage
             focus = .totp
         } catch {
             isError = true
-            message = error.localizedDescription
+            message = error.shownMessage
         }
     }
 }

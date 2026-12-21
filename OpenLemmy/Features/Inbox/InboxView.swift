@@ -172,7 +172,7 @@ struct InboxView: View {
                 let change = try await model.setRead([item.id], read, using: app.client)
                 if change > 0 { app.noteRead(change) } else if change < 0 { await app.refreshUnread() }
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }
@@ -187,7 +187,7 @@ struct InboxView: View {
                 if change > 0 { app.noteRead(change) }
                 await app.refreshUnread()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

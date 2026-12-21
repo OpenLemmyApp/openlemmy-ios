@@ -66,7 +66,7 @@ struct SignedInDevicesView: View {
             // An old list could hide a new login, so it doesn't stay up after a failure.
             guard !Task.isCancelled else { return }
             logins = nil
-            loadError = error.localizedDescription
+            loadError = error.shownMessage
         }
     }
 }

@@ -74,7 +74,7 @@ struct UploadsView: View {
         } catch {
             guard !Task.isCancelled else { return }
             list = nil
-            loadError = error.localizedDescription
+            loadError = error.shownMessage
         }
     }
 
@@ -242,7 +242,7 @@ private struct UploadDetailView: View {
                 try await onDelete()
                 dismiss()
             } catch {
-                failure = error.localizedDescription
+                failure = error.shownMessage
             }
         }
     }

@@ -266,7 +266,7 @@ struct SearchView: View {
         } catch {
             guard !Task.isCancelled else { return }
             results = SearchResults()
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -285,7 +285,7 @@ struct SearchView: View {
             results.nextCursor = more.isEmpty && key.kind != .media ? nil : more.nextCursor
         } catch {
             results.nextCursor = nil
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -383,19 +383,39 @@ private struct MediaGrid: View {
     let onOpen: (Post) -> Void
 
     @Environment(AppModel.self) private var app
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 3)
+    private static let perRow = 3
+
+    /// Three squares to a list row. One grid in a single row had to be measured again,
+    /// all of it, each time a page arrived, and scrolling stuck there until it was done.
+    private struct GridRow: Identifiable {
+        let posts: [Post]
+        var id: Int { posts[0].id }
+    }
+
+    private var rows: [GridRow] {
+        stride(from: 0, to: posts.count, by: Self.perRow).map {
+            GridRow(posts: Array(posts[$0..<min($0 + Self.perRow, posts.count)]))
+        }
+    }
 
     var body: some View {
-        LazyVGrid(columns: columns, spacing: 2) {
-            ForEach(posts) { post in
-                // A button, not a link: in a list a link draws a chevron beside every square.
-                Button { onOpen(post) } label: {
-                    tile(post)
+        ForEach(rows) { row in
+            HStack(spacing: 2) {
+                ForEach(row.posts) { post in
+                    // A button, not a link: in a list a link draws a chevron beside every square.
+                    Button { onOpen(post) } label: {
+                        tile(post)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(post.title)
+                    .accessibilityHint(post.media.isVideo ? "Opens the video post" : "Opens the picture post")
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(post.title)
-                .accessibilityHint(post.media.isVideo ? "Opens the video post" : "Opens the picture post")
+                // Keeps the squares of a short last row the same size as the rest.
+                ForEach(row.posts.count..<Self.perRow, id: \.self) { _ in
+                    Color.clear.aspectRatio(1, contentMode: .fit)
+                }
             }
+            .padding(.bottom, 2)
         }
     }
 

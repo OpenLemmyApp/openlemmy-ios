@@ -20,7 +20,7 @@ final class AccountPreferencesModel {
             settings = info.settings
             languages = info.languages
         } catch {
-            loadError = error.localizedDescription
+            loadError = error.shownMessage
         }
     }
 
@@ -41,7 +41,7 @@ final class AccountPreferencesModel {
             try await client.saveAccountSettings(new, from: old)
             app.accountSettingsSaved(settings ?? new, reloadFeeds: reloadFeeds)
         } catch {
-            saveError = error.localizedDescription
+            saveError = error.shownMessage
             await load(using: client)
         }
     }

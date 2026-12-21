@@ -114,7 +114,7 @@ final class ChatsModel {
             save()
         } catch {
             guard !(error is CancellationError) else { return }
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
             hasSynced = true
         }
     }

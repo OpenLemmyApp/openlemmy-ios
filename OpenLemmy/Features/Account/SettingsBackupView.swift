@@ -243,7 +243,7 @@ private struct RestoreBackupView: View {
                 dismiss()
                 await app.settingsRestored()
             } catch {
-                failure = error.localizedDescription
+                failure = error.shownMessage
             }
         }
     }

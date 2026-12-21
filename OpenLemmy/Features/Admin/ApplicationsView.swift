@@ -125,7 +125,7 @@ struct ApplicationsView: View {
                 model.replace(try await client.decide(applicationID: application.id, approve: true, denyReason: nil))
                 await app.refreshReportCount()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }
@@ -189,7 +189,7 @@ private struct DenyApplicationSheet: View {
                 onDone(try await client.decide(applicationID: application.id, approve: false, denyReason: reason))
                 dismiss()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

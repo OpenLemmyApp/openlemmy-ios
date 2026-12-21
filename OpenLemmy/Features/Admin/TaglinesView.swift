@@ -59,7 +59,7 @@ struct TaglinesView: View {
         do {
             taglines = try await client.taglines()
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -70,7 +70,7 @@ struct TaglinesView: View {
                 try await client.deleteTagline(id: tagline.id)
                 await load()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }
@@ -142,7 +142,7 @@ private struct TaglineSheet: View {
                 onDone()
                 dismiss()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

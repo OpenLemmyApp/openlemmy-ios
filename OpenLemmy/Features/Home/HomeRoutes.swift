@@ -156,7 +156,7 @@ struct PostLoaderView: View {
             do {
                 post = try await client.post(id: id)
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

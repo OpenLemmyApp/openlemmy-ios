@@ -83,7 +83,7 @@ struct PersonNoteEditor: View {
                 onSaved(try await client.setNote(note, personID: target.person.id))
                 dismiss()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

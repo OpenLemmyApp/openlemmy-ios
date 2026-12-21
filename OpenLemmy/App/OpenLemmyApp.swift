@@ -80,7 +80,14 @@ struct MainTabView: View {
     var body: some View {
         @Bindable var app = app
         ZStack(alignment: .leading) {
-            TabView(selection: $home.selectedTab) {
+            TabView(selection: Binding(
+                get: { home.selectedTab },
+                set: { tab in
+                    // The bar sets the tab again when the open one is tapped.
+                    if tab == .home, home.selectedTab == .home { home.homeTappedAgain() }
+                    home.selectedTab = tab
+                }
+            )) {
                 Tab("Home", systemImage: "house", value: HomeModel.AppTab.home) {
                     HomeView().appAccent()
                 }

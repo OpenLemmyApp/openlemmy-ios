@@ -191,7 +191,7 @@ public struct HTTPClient: Sendable {
         do {
             (_, response) = try await session.data(for: request, delegate: RedirectGuard.shared)
         } catch {
-            throw LemmyError.transport(error.localizedDescription)
+            throw Self.transportError(error)
         }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else { throw LemmyError.http(status: status) }
@@ -225,10 +225,8 @@ public struct HTTPClient: Sendable {
         let response: URLResponse
         do {
             (data, response) = try await session.data(for: request, delegate: RedirectGuard.shared)
-        } catch let error as URLError {
-            throw LemmyError.transport(error.localizedDescription)
         } catch {
-            throw LemmyError.transport(error.localizedDescription)
+            throw Self.transportError(error)
         }
 
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
@@ -251,6 +249,16 @@ public struct HTTPClient: Sendable {
 }
 
 extension HTTPClient {
+    /// What a failed request throws. A request cancelled because nobody waits for it any
+    /// more (a row scrolled away, a screen closed) is not a network problem: it throws
+    /// `CancellationError`, which callers leave unshown.
+    static func transportError(_ error: any Error) -> any Error {
+        if error is CancellationError || (error as? URLError)?.code == .cancelled {
+            return CancellationError()
+        }
+        return LemmyError.transport(error.localizedDescription)
+    }
+
     /// A challenge page from Cloudflare (or DDoS-Guard) instead of the instance's answer.
     /// An ordinary error page, such as a 503 while the instance is down, is not one.
     static func isBrowserCheck(_ response: HTTPURLResponse, body: Data) -> Bool {

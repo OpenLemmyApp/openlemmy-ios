@@ -88,7 +88,7 @@ struct CustomEmojisView: View {
         do {
             emojis = try await client.customEmojis()
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -99,7 +99,7 @@ struct CustomEmojisView: View {
                 try await client.deleteEmoji(id: emoji.id)
                 emojis.removeAll { $0.id == emoji.id }
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }
@@ -269,7 +269,7 @@ private struct EmojiSheet: View {
         } catch is ImagePreparation.Failure {
             error = String(localized: "This image could not be read. Try another one.")
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -292,7 +292,7 @@ private struct EmojiSheet: View {
                 onDone()
                 dismiss()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

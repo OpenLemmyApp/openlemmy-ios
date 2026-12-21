@@ -200,7 +200,7 @@ struct FederationSheet: View {
                 onDone()
                 dismiss()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

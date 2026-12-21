@@ -73,7 +73,7 @@ struct InstanceDetailView: View {
         do {
             info = try await model.connector.connect(to: host).info
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -84,7 +84,7 @@ struct InstanceDetailView: View {
             try await model.addGuest(host: host)
             onFinish?()
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 }

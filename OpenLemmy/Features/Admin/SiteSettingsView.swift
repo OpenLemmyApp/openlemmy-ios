@@ -184,7 +184,7 @@ struct SiteSettingsView: View {
             original = settings
             draft = settings
         } catch {
-            loadError = error.localizedDescription
+            loadError = error.shownMessage
         }
     }
 
@@ -216,7 +216,7 @@ struct SiteSettingsView: View {
         } catch is ImagePreparation.Failure {
             error = String(localized: "This image could not be read. Try another one.")
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -228,7 +228,7 @@ struct SiteSettingsView: View {
             try await client.removeSiteImage(kind)
             await reloadImages()
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -241,7 +241,7 @@ struct SiteSettingsView: View {
             self.original = draft
             saved.toggle()
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 }

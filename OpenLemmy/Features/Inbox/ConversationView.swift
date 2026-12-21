@@ -297,7 +297,7 @@ struct ConversationView: View {
             chats?.merge(page.items)
             await markIncomingRead()
         } catch {
-            loadError = error.localizedDescription
+            loadError = error.shownMessage
             hasLoaded = true
         }
     }
@@ -344,7 +344,7 @@ struct ConversationView: View {
                 }
                 draft = ""
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }
@@ -355,7 +355,7 @@ struct ConversationView: View {
             do {
                 replace(try await client.deleteMessage(id: message.id, true))
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

@@ -233,7 +233,7 @@ struct PostMenu: View {
                 guard let client = app.client else { return }
                 home.postChanged(try await change(client))
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }
@@ -248,7 +248,7 @@ struct PostMenu: View {
                 // Every list showing the post drops it.
                 home.postChanged(deleted)
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

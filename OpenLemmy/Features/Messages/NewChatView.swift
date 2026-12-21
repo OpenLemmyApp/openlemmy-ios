@@ -87,7 +87,7 @@ struct NewChatView: View {
             error = nil
         } catch {
             guard !Task.isCancelled else { return }
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 }

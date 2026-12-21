@@ -101,7 +101,7 @@ struct InstanceBanSheet: View {
                 onDone()
                 dismiss()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }
@@ -214,7 +214,7 @@ struct PurgeSheet: View {
                 onDone()
                 dismiss()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }
@@ -289,7 +289,7 @@ struct RemoveCommunitySheet: View {
                 onDone()
                 dismiss()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

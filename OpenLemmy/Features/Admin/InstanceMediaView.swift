@@ -102,7 +102,7 @@ struct InstanceMediaView: View {
                 try await client.deleteMedia(media)
                 model.remove(media)
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

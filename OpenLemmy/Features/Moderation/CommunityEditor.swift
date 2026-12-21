@@ -201,7 +201,7 @@ struct CommunityEditor: View {
         } catch is ImagePreparation.Failure {
             error = String(localized: "This image could not be read. Try another one.")
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -215,7 +215,7 @@ struct CommunityEditor: View {
             imagesChanged = true
             await reloadImages()
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -242,7 +242,7 @@ struct CommunityEditor: View {
         } catch let failure as LemmyError where isNew && failure.isAlreadyTaken {
             error = String(localized: "There is already a community with this name here.")
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 

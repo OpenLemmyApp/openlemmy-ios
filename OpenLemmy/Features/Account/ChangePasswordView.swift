@@ -116,7 +116,7 @@ struct ChangePasswordView: View {
             } catch let failure as LemmyError {
                 error = message(for: failure)
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

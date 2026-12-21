@@ -122,7 +122,7 @@ struct TorSettingsView: View {
                             try app.tor.newIdentity()
                             identityMessage = String(localized: "New requests use fresh circuits.")
                         } catch {
-                            identityMessage = error.localizedDescription
+                            identityMessage = error.shownMessage
                         }
                         check = .idle
                     }

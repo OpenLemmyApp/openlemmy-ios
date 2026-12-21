@@ -135,11 +135,22 @@ struct ShieldView: View {
         ZStack {
             Color(uiColor: .systemBackground).ignoresSafeArea()
             VStack(spacing: 16) {
-                Image(systemName: shield.isLocked ? "lock.fill" : "eye.slash")
-                    .font(.system(size: 44))
-                    .foregroundStyle(.secondary)
+                // The icon the person picked, so the cover looks like their app.
+                Image(AppIconChoice.current.preview)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: 88, height: 88)
                     .accessibilityHidden(true)
-                Text(verbatim: "OpenLemmy").font(.title2.bold())
+                HStack(spacing: 8) {
+                    if shield.isLocked {
+                        Image(systemName: "lock.fill")
+                            .foregroundStyle(.secondary)
+                            .accessibilityLabel("Locked")
+                    }
+                    Text(verbatim: "OpenLemmy")
+                }
+                .font(.title2.bold())
                 if shield.isLocked {
                     Button("Unlock") { Task { await shield.unlock() } }
                         .buttonStyle(.accentProminent)

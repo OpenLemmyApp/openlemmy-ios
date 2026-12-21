@@ -151,7 +151,7 @@ struct ManageCommunityView: View {
                 details?.isDeleted = deleted
                 home.communityChanged()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }
@@ -292,7 +292,7 @@ struct ModeratorsView: View {
             moderators = try await client.community(id: community.id).moderators
             hasLoaded = true
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -320,7 +320,7 @@ struct ModeratorsView: View {
                 try await work(client)
                 home.communityChanged()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }
@@ -402,7 +402,7 @@ struct PersonPicker: View {
             results = found.filter { !app.isMe($0) && !excluded.contains($0.id) }
         } catch {
             guard !Task.isCancelled else { return }
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
         isSearching = false
     }

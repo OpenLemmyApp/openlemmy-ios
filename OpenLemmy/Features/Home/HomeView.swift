@@ -10,6 +10,8 @@ struct HomeView: View {
     @Environment(AppModel.self) private var app
     @Environment(HomeModel.self) private var home
     @State private var scroll = HeaderScrollTracker()
+    @State private var scrollOffset: CGFloat = 0
+    @State private var position = ScrollPosition(edge: .top)
 
     var body: some View {
         @Bindable var home = home
@@ -17,11 +19,14 @@ struct HomeView: View {
             PostListView(feed: home.feed) {
                 FeedControls(feed: home.feed, listings: availableListings)
             }
+            .scrollPosition($position)
+            .onChange(of: home.scrollToTopRequests) { scrollToTop() }
             .toolbar(.hidden, for: .navigationBar)
             .contentMargins(.top, Self.headerHeight, for: .scrollContent)
             .onScrollGeometryChange(for: CGFloat.self) { geometry in
                 geometry.contentOffset.y + geometry.contentInsets.top
             } action: { _, offset in
+                scrollOffset = offset
                 let wasHidden = scroll.isHidden
                 scroll.update(offset: offset, headerHeight: Self.headerHeight)
                 // Scrolling up brings back both the search bar and the tab bar.
@@ -64,6 +69,21 @@ struct HomeView: View {
         .onChange(of: app.feedFilterKey) {
             // The account finished loading, or a setting changed what feeds should hold.
             Task { await home.feed.reload(using: app.client) }
+        }
+    }
+
+    /// Home tapped again: to the top, or, already there, fresh posts.
+    private func scrollToTop() {
+        guard scrollOffset > 1 else {
+            Task { await home.feed.reload(using: app.client) }
+            return
+        }
+        withAnimation(.snappy) { position.scrollTo(edge: .top) }
+        // Posts above are measured as they come into view, so a long way down the first
+        // jump can stop short of the top. Finish it once they have been.
+        Task {
+            try? await Task.sleep(for: .milliseconds(450))
+            if scrollOffset > 1 { withAnimation(.snappy) { position.scrollTo(edge: .top) } }
         }
     }
 

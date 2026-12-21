@@ -5,10 +5,18 @@ import OpenLemmyKit
 struct OnboardingFlow: View {
     /// Set when shown as a sheet, so the flow can close itself.
     var onFinish: (() -> Void)?
+    /// Skips the welcome and starts at choosing an instance, for when the person already
+    /// said they want to make an account. Cancel there closes the flow.
+    var startsAtInstancePicker = false
+
+    init(startsAtInstancePicker: Bool = false, onFinish: (() -> Void)? = nil) {
+        self.startsAtInstancePicker = startsAtInstancePicker
+        self.onFinish = onFinish
+    }
 
     var body: some View {
         NavigationStack {
-            WelcomeView(onFinish: onFinish)
+            root
                 .navigationDestination(for: OnboardingRoute.self) { route in
                     switch route {
                     case .pickInstance:
@@ -21,6 +29,24 @@ struct OnboardingFlow: View {
                         SignUpView(info: info, onFinish: onFinish)
                     }
                 }
+        }
+    }
+}
+
+extension OnboardingFlow {
+    @ViewBuilder
+    fileprivate var root: some View {
+        if startsAtInstancePicker {
+            InstancePickerView(onFinish: onFinish)
+                .toolbar {
+                    if let onFinish {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Cancel", action: onFinish)
+                        }
+                    }
+                }
+        } else {
+            WelcomeView(onFinish: onFinish)
         }
     }
 }
@@ -136,7 +162,7 @@ struct WelcomeView: View {
             try await app.addGuest(host: Self.guestHost)
             onFinish?()
         } catch {
-            guestError = error.localizedDescription
+            guestError = error.shownMessage
         }
     }
 }

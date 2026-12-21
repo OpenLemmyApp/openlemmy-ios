@@ -114,7 +114,7 @@ struct AppIconPicker: View {
                 try await UIApplication.shared.setAlternateIconName(choice.iconName)
                 selected = choice
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

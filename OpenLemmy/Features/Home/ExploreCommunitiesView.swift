@@ -124,7 +124,7 @@ struct ExploreCommunitiesView: View {
             do {
                 try await model.setFollow(item.subscription == .notSubscribed, for: item, app: app)
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

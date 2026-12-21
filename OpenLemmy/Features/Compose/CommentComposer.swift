@@ -226,7 +226,7 @@ struct CommentComposer: View {
             onDone(saved)
             dismiss()
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 }

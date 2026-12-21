@@ -14275,6 +14275,16 @@
           }
         }
       }
+    },
+    "Sign in or create an account to vote, post, comment and have a profile.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oy vermek, gönderi ve yorum yazmak ve bir profilin olması için giriş yap ya da hesap oluştur."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

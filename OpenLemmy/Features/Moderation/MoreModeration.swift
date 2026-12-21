@@ -135,7 +135,7 @@ struct WarnSheet: View {
                 }
                 dismiss()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }
@@ -204,7 +204,7 @@ struct ModeratorEditSheet: View {
                 do {
                     available = try await client.community(id: post.community.id).tags
                 } catch {
-                    self.error = error.localizedDescription
+                    self.error = error.shownMessage
                     available = post.tags
                 }
             }
@@ -221,7 +221,7 @@ struct ModeratorEditSheet: View {
                 home.postChanged(try await client.moderatorEdit(postID: post.id, isNSFW: isNSFW, tagIDs: ids))
                 dismiss()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }
@@ -307,7 +307,7 @@ struct PostTagsView: View {
         do {
             tags = try await client.community(id: community.id).tags
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
         hasLoaded = true
     }
@@ -322,7 +322,7 @@ struct PostTagsView: View {
                 tags.removeAll { $0.id == tag.id }
                 home.communityChanged()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }
@@ -554,7 +554,7 @@ struct JoinRequestsView: View {
                 model.replace(changed)
                 await app.refreshReportCount()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

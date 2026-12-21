@@ -37,7 +37,7 @@ final class InboxModel {
             hasLoaded = true
         } catch {
             guard current == generation, !(error is CancellationError) else { return }
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
             hasLoaded = true
         }
     }
@@ -57,7 +57,7 @@ final class InboxModel {
             reachedEnd = page.nextCursor == nil || page.items.isEmpty
         } catch {
             guard current == generation else { return }
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 

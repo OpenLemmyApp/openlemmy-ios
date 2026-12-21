@@ -338,7 +338,7 @@ final class DeletedContentModel {
                 }
             }
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 

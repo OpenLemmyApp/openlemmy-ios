@@ -207,7 +207,7 @@ struct ReportSheet: View {
             }
             withAnimation { isSent = true }
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 }

@@ -125,7 +125,7 @@ struct PersonProfileView: View {
                 try await client.setAdmin(personID: person.id, added)
                 reloads += 1
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

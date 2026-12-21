@@ -70,6 +70,15 @@ final class HomeModel {
     private(set) var holdsTabBarOpen = false
     let feed = FeedModel()
 
+    /// Goes up when Home is tapped again while it shows the feed, so the feed goes to its top.
+    private(set) var scrollToTopRequests = 0
+
+    /// Home tapped while already on Home: back to the feed if a page is open over it,
+    /// otherwise to the top of the feed.
+    func homeTappedAgain() {
+        if path.isEmpty { scrollToTopRequests += 1 } else { path = [] }
+    }
+
     func showTabBar() {
         guard !holdsTabBarOpen else { return }
         holdsTabBarOpen = true

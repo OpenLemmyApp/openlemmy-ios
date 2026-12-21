@@ -98,7 +98,7 @@ struct MultiCommunityView: View {
             multi = details.multi
             communities = details.communities
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -126,7 +126,7 @@ struct MultiCommunityView: View {
                 multi.subscription = follow ? .subscribed : .notSubscribed
                 multi.subscribers += follow ? 1 : -1
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

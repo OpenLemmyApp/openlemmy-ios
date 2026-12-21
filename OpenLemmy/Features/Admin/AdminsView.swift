@@ -67,7 +67,7 @@ struct AdminsView: View {
         do {
             admins = try await client.admins()
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -82,7 +82,7 @@ struct AdminsView: View {
                     await load()
                 }
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

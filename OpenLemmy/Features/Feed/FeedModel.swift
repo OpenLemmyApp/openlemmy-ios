@@ -84,7 +84,10 @@ final class FeedModel {
         guard !isLoading, !reachedEnd,
               let index = posts.firstIndex(where: { $0.id == post.id }),
               index >= posts.count - 5 else { return }
-        await loadPage(using: client, replacing: false)
+        // Asked by a row as it appears. Scrolling fast, the row is gone again before the
+        // page arrives, and its task is cancelled: the page is loaded apart from it, so it
+        // still arrives and the next one can be asked for.
+        await Task { await loadPage(using: client, replacing: false) }.value
     }
 
     private func loadPage(using client: (any LemmyClient)?, replacing: Bool) async {
@@ -120,7 +123,7 @@ final class FeedModel {
             reachedEnd = page.nextCursor == nil || page.items.isEmpty
         } catch {
             guard started == generation else { return }
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -148,7 +151,7 @@ final class FeedModel {
             replace(try await client.vote(postID: post.id, newVote))
         } catch {
             replace(post)
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -164,7 +167,7 @@ final class FeedModel {
             replace(try await client.save(postID: post.id, optimistic.isSaved))
         } catch {
             replace(post)
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -181,7 +184,7 @@ final class FeedModel {
             try await client.hide(postID: post.id, true)
         } catch {
             if !posts.contains(where: { $0.id == post.id }) { posts.append(post) }
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 

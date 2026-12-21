@@ -127,7 +127,7 @@ private struct GuestYouView<TopBar: View>: View {
                 .foregroundStyle(.tint)
             Text("You're browsing as a guest")
                 .font(.title2.bold())
-            Text("Sign in to vote, post, comment and have a profile on \(app.activeAccount?.host ?? "Lemmy").")
+            Text("Sign in or create an account to vote, post, comment and have a profile.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
             VStack(spacing: 12) {
@@ -152,7 +152,9 @@ private struct GuestYouView<TopBar: View>: View {
         .safeAreaInset(edge: .top) { topBar().padding(.horizontal, 16) }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $isAddingAccount) {
-            OnboardingFlow(onFinish: { isAddingAccount = false })
+            // They chose to make an account: straight to picking where, not the welcome again.
+            OnboardingFlow(startsAtInstancePicker: true, onFinish: { isAddingAccount = false })
+                .appAccent()
         }
     }
 }

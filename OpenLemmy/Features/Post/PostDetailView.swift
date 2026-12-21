@@ -72,7 +72,7 @@ final class PostDetailModel {
             }
             rebuildTree()
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -92,7 +92,7 @@ final class PostDetailModel {
             post = try await client.vote(postID: old.id, newVote)
         } catch {
             post = old
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -107,7 +107,7 @@ final class PostDetailModel {
             post = try await client.save(postID: old.id, post.isSaved)
         } catch {
             post = old
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -122,7 +122,7 @@ final class PostDetailModel {
             update(try await client.vote(commentID: comment.id, newVote))
         } catch {
             update(comment)
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -138,7 +138,7 @@ final class PostDetailModel {
             update(try await client.save(commentID: comment.id, optimistic.isSaved))
         } catch {
             update(comment)
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -157,7 +157,7 @@ final class PostDetailModel {
             collapsed.remove(comment.id)
             rebuildTree()
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -187,7 +187,7 @@ final class PostDetailModel {
             }
             update(locked)
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -196,7 +196,7 @@ final class PostDetailModel {
         do {
             update(try await client.distinguish(commentID: comment.id, !comment.isDistinguished))
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 
@@ -224,7 +224,7 @@ final class PostDetailModel {
                 update(try await client.deleteComment(id: comment.id, true))
             }
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
     }
 

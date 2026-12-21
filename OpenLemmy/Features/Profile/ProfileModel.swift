@@ -42,7 +42,7 @@ final class ProfileModel {
         do {
             profile = try await fresh
         } catch {
-            self.error = error.localizedDescription
+            self.error = error.shownMessage
         }
         // Awaited after a failure too: leaving early would cancel the posts, and the page
         // would say "cancelled" where the real reason belongs.

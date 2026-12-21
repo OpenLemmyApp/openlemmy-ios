@@ -132,7 +132,7 @@ struct InvitesView: View {
                 try await client.revokeInvite(invite.token)
                 invites?.removeAll { $0.id == invite.id }
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
                 await load()
             }
         }
@@ -197,7 +197,7 @@ private struct NewInviteView: View {
                     expires: days == 0 ? nil : Date.now.addingTimeInterval(Double(days) * 86_400)))
                 dismiss()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
             }
         }
     }

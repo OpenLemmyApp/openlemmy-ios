@@ -189,7 +189,7 @@ private struct TwoFactorSetupView: View {
             qrCode = Self.qrCode(for: setup.url.absoluteString)
             self.setup = setup
         } catch {
-            loadError = error.localizedDescription
+            loadError = error.shownMessage
         }
     }
 
@@ -204,7 +204,7 @@ private struct TwoFactorSetupView: View {
                 onDone()
                 dismiss()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
                 code = ""
             }
         }
@@ -277,7 +277,7 @@ private struct TwoFactorOffView: View {
                 onDone()
                 dismiss()
             } catch {
-                self.error = error.localizedDescription
+                self.error = error.shownMessage
                 code = ""
             }
         }
