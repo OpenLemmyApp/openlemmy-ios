@@ -112,17 +112,10 @@
   .lede { font-size: clamp(18px, 2.2vw, 22px); color: #c9d0dc; max-width: 40ch; margin: 0 0 30px; }
 
   .cta { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-  .store {
-    display: inline-flex; align-items: center; gap: 12px;
-    background: #fff; color: #000; text-decoration: none;
-    padding: 12px 22px 12px 18px; border-radius: 14px;
-    font-weight: 600; line-height: 1.1;
-    transition: transform .15s ease, box-shadow .15s ease;
-  }
-  .store:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(255,255,255,.12); }
-  .store small { display: block; font-weight: 500; font-size: 12px; opacity: .7; }
-  .store span { font-size: 19px; }
-  .store svg { width: 26px; height: 26px; }
+  /* Apple's official badge, unchanged (Apple's marketing guidelines: no edits, at least 40 px tall). */
+  .store { display: inline-block; line-height: 0; border-radius: 10px; transition: transform .15s ease; }
+  .store:hover { transform: translateY(-1px); }
+  .store img { height: 54px; width: auto; display: block; }
   .ghost {
     display: inline-flex; align-items: center; gap: 10px;
     padding: 14px 20px; border-radius: 14px; text-decoration: none;
@@ -228,9 +221,8 @@
     </p>
 
     <div class="cta">
-      <a class="store" id="store" href="https://github.com/OpenLemmyApp/openlemmy-ios" aria-label="Download on the App Store">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2c.6 0 1 .3 1.3.8l8.1 14a1.5 1.5 0 0 1-1.3 2.3H3.9a1.5 1.5 0 0 1-1.3-2.3l8.1-14c.3-.5.7-.8 1.3-.8Zm0 4.6L6.7 16h10.6L12 6.8Z"/></svg>
-        <div><small>Download on the</small><span>App Store</span></div>
+      <a class="store" id="store" href="https://github.com/OpenLemmyApp/openlemmy-ios">
+        <img src="app-store-badge.svg" alt="Download on the App Store" width="162" height="54">
       </a>
       <a class="ghost" href="https://github.com/OpenLemmyApp/openlemmy-ios">
         <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
@@ -370,6 +362,7 @@
   <div>
     <div>OpenLemmy is an independent project, not made by the Lemmy developers.</div>
     <div>The lemming is based on the Lemmy logo by Andy Cuccaro, CC BY-SA 4.0.</div>
+    <div>Apple, the Apple logo and App Store are trademarks of Apple Inc., registered in the U.S. and other countries.</div>
   </div>
   <div class="links">
     <a href="https://github.com/OpenLemmyApp/openlemmy-ios/blob/main/PRIVACY.md">Privacy</a>

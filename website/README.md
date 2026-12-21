@@ -21,6 +21,8 @@ the GitHub repository), and use the same address as the Marketing URL in App Sto
 - `lemmings/` — the changing heads, drawn by `python3 design/make_lemming.py web`
 - `shots/` — two app screenshots (made-up data, see `store/screenshots`)
 - `logo.svg`, `favicon.svg` — from `design/logo`
+- `app-store-badge.svg` — Apple's official "Download on the App Store" badge, from
+  Apple's Marketing Resources; use it unchanged, as Apple's guidelines ask
 
 The lemming artwork is CC BY-SA 4.0 (based on the Lemmy logo by Andy Cuccaro); see
 `ACKNOWLEDGEMENTS.md`.
