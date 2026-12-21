@@ -331,7 +331,8 @@ MOUTHS = ["smile", "cat", "grin", "tongue", "o", "flat"]
 
 
 def app_layers():
-    """Every layer the app stacks, as a vector PDF in the asset catalog."""
+    """Every layer the app stacks, as a vector PDF in the asset catalog. Backgrounds are
+    left out: the app paints them, with the same colours as BACKGROUNDS."""
     import json, shutil, tempfile
     wanted = {}
     def add(spec):
@@ -354,11 +355,12 @@ def app_layers():
         add({"glasses": g})
     for h in ("beanie", "cap", "crown", "party", "santa"):
         add({"hat": h})
-    for b in BACKGROUNDS:
-        add({"bg": b})
     work = tempfile.mkdtemp()
     paths = []
     for name, (defs, body, placed) in wanted.items():
+        # The app draws the card's backgrounds and textures itself (MyLemmingView).
+        if name.startswith("bg-"):
+            continue
         g = f'<g transform="{PLACE}">{body}</g>' if placed else body
         path = os.path.join(work, f"Lemming-{name}.svg")
         with open(path, "w") as f:

@@ -14,7 +14,10 @@ public struct LemmingLook: Codable, Sendable, Hashable {
     public enum Cheeks: String, Codable, Sendable, CaseIterable { case none, blush, freckles }
     public enum Glasses: String, Codable, Sendable, CaseIterable { case none, round, sun, nerd, monocle }
     public enum Hat: String, Codable, Sendable, CaseIterable { case none, beanie, cap, crown, party, santa }
+    /// The shared card's background. `none` is a dark one.
     public enum Background: String, Codable, Sendable, CaseIterable { case blue, sunset, mint, night, none }
+    /// A light pattern over a background.
+    public enum Texture: String, Codable, Sendable, CaseIterable { case none, dots, grid }
 
     public var name: String
     public var fur: Fur
@@ -25,9 +28,12 @@ public struct LemmingLook: Codable, Sendable, Hashable {
     public var glasses: Glasses
     public var hat: Hat
     public var background: Background
+    /// The pattern on the shared card.
+    public var texture: Texture
 
     public init(name: String = "", fur: Fur = .white, gel: Gel = .blue, eyes: Eyes = .normal, mouth: Mouth = .classic,
-                cheeks: Cheeks = .none, glasses: Glasses = .none, hat: Hat = .none, background: Background = .blue) {
+                cheeks: Cheeks = .none, glasses: Glasses = .none, hat: Hat = .none, background: Background = .blue,
+                texture: Texture = .none) {
         self.name = name
         self.fur = fur
         self.gel = gel
@@ -37,6 +43,28 @@ public struct LemmingLook: Codable, Sendable, Hashable {
         self.glasses = glasses
         self.hat = hat
         self.background = background
+        self.texture = texture
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case name, fur, gel, eyes, mouth, cheeks, glasses, hat, background, texture
+    }
+
+    /// Parts saved before a part existed take its default, so a lemming is never lost
+    /// to an update.
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let base = LemmingLook()
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? base.name
+        fur = try c.decodeIfPresent(Fur.self, forKey: .fur) ?? base.fur
+        gel = try c.decodeIfPresent(Gel.self, forKey: .gel) ?? base.gel
+        eyes = try c.decodeIfPresent(Eyes.self, forKey: .eyes) ?? base.eyes
+        mouth = try c.decodeIfPresent(Mouth.self, forKey: .mouth) ?? base.mouth
+        cheeks = try c.decodeIfPresent(Cheeks.self, forKey: .cheeks) ?? base.cheeks
+        glasses = try c.decodeIfPresent(Glasses.self, forKey: .glasses) ?? base.glasses
+        hat = try c.decodeIfPresent(Hat.self, forKey: .hat) ?? base.hat
+        background = try c.decodeIfPresent(Background.self, forKey: .background) ?? base.background
+        texture = try c.decodeIfPresent(Texture.self, forKey: .texture) ?? base.texture
     }
 
     /// Names may be up to this long.
@@ -45,13 +73,14 @@ public struct LemmingLook: Codable, Sendable, Hashable {
     /// True when the eyes are open, so they can blink.
     public var canBlink: Bool { [.normal, .surprised, .angry].contains(eyes) }
 
-    /// Asset names to stack, back to front. `blinking` shows the eyes shut.
-    public func layers(blinking: Bool = false) -> [String] {
+    /// Asset names to stack, back to front: the head alone, as the app shows it on a dark
+    /// page; the background is painted under it. `blinking` shows the eyes shut.
+    /// `softWhiskers` greys a white lemming's whiskers, for a picture with nothing behind
+    /// it, where white ones could vanish.
+    public func layers(blinking: Bool = false, softWhiskers: Bool = false) -> [String] {
         var names: [String] = []
-        if background != .none { names.append("bg-\(background.rawValue)") }
         names.append("fur-\(fur.rawValue)")
-        // White whiskers would vanish on a white lemming with nothing behind it.
-        names.append(fur == .white && background == .none ? "whiskers-soft" : "whiskers")
+        names.append(softWhiskers && fur == .white ? "whiskers-soft" : "whiskers")
         if cheeks != .none { names.append("cheeks-\(cheeks.rawValue)") }
         switch eyes {
         case .hearts, .stars: names.append("eyes-\(eyes.rawValue)")
@@ -79,7 +108,8 @@ public struct LemmingLook: Codable, Sendable, Hashable {
         look.cheeks = Bool.random(using: &generator) ? .none : Cheeks.allCases.randomElement(using: &generator)!
         look.glasses = Int.random(in: 0..<3, using: &generator) == 0 ? Glasses.allCases.randomElement(using: &generator)! : .none
         look.hat = Bool.random(using: &generator) ? Hat.allCases.randomElement(using: &generator)! : .none
-        look.background = Background.allCases.filter { $0 != .none }.randomElement(using: &generator)!
+        look.background = Background.allCases.randomElement(using: &generator)!
+        look.texture = Texture.allCases.randomElement(using: &generator)!
         return look
     }
 

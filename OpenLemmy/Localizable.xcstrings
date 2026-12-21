@@ -15356,12 +15356,82 @@
         }
       }
     },
-    "Transparent": {
+    "Background texture": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şeffaf"
+            "value": "Arka plan dokusu"
+          }
+        }
+      }
+    },
+    "Pattern": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desen"
+          }
+        }
+      }
+    },
+    "Dots": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noktalı"
+          }
+        }
+      }
+    },
+    "Grid": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izgara"
+          }
+        }
+      }
+    },
+    "Page": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sayfa"
+          }
+        }
+      }
+    },
+    "Only on this page. The shared card's background and texture are chosen in Edit.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca bu sayfada görünür. Paylaşılan kartın arka planı ve dokusu Düzenle'den seçilir."
+          }
+        }
+      }
+    },
+    "Texture": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doku"
+          }
+        }
+      }
+    },
+    "Only on the shared card. In the app, your lemming stays on black.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca paylaşılan kartta görünür. Uygulamada lemming'in siyah zeminde kalır."
           }
         }
       }

@@ -2,52 +2,152 @@ import SwiftUI
 import UniformTypeIdentifiers
 import OpenLemmyKit
 
-/// Where the user's lemming is kept: on this device only.
+/// Where the user's lemming and the page's look are kept: on this device only.
 enum LemmingPrefs {
     static let key = "myLemming.look"
+    static let pageTextureOn = "myLemming.pageTextureOn"
+    static let pageTexture = "myLemming.pageTexture"
 }
 
-/// The lemming's parts stacked into one square picture.
+/// The lemming's head: its parts stacked into one square picture, with nothing behind.
 struct LemmingImage: View {
     let look: LemmingLook
     var blinking = false
+    /// Grey whiskers on a white lemming, for a picture that may land on white.
+    var softWhiskers = false
 
     var body: some View {
         ZStack {
-            ForEach(look.layers(blinking: blinking), id: \.self) { name in
+            ForEach(look.layers(blinking: blinking, softWhiskers: softWhiskers), id: \.self) { name in
                 Image(name).resizable().scaledToFit()
             }
         }
         .aspectRatio(1, contentMode: .fit)
-        .modifier(SquircleClip(active: look.background != .none))
         .accessibilityElement()
         .accessibilityLabel(look.name.isEmpty ? Text("Your lemming") : Text(verbatim: look.name))
     }
 }
 
-/// Rounds the corners in proportion to the size, like an app icon.
-private struct SquircleClip: ViewModifier {
-    let active: Bool
+/// A light pattern of dots or lines, laid over a background.
+struct LemmingTextureView: View {
+    let texture: LemmingLook.Texture
+    /// The distance between dots or lines.
+    var spacing: CGFloat = 22
+    /// A dot's radius, or a line's width.
+    var mark: CGFloat = 1.4
 
-    func body(content: Content) -> some View {
-        if active {
-            content.mask {
-                GeometryReader { proxy in
-                    RoundedRectangle(cornerRadius: proxy.size.width * 0.2, style: .continuous)
+    var body: some View {
+        Canvas { context, size in
+            switch texture {
+            case .none:
+                break
+            case .dots:
+                var y = spacing / 2
+                while y < size.height {
+                    var x = spacing / 2
+                    while x < size.width {
+                        context.fill(Path(ellipseIn: CGRect(x: x - mark, y: y - mark, width: mark * 2, height: mark * 2)),
+                                     with: .color(.white.opacity(0.2)))
+                        x += spacing
+                    }
+                    y += spacing
                 }
+            case .grid:
+                var lines = Path()
+                var x = spacing / 2
+                while x < size.width {
+                    lines.move(to: CGPoint(x: x, y: 0))
+                    lines.addLine(to: CGPoint(x: x, y: size.height))
+                    x += spacing
+                }
+                var y = spacing / 2
+                while y < size.height {
+                    lines.move(to: CGPoint(x: 0, y: y))
+                    lines.addLine(to: CGPoint(x: size.width, y: y))
+                    y += spacing
+                }
+                context.stroke(lines, with: .color(.white.opacity(0.12)), lineWidth: mark * 0.6)
             }
-        } else {
-            content
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The shared card's background, with its texture. The colours match
+/// BACKGROUNDS in design/make_lemming.py.
+struct LemmingBackdrop: View {
+    let background: LemmingLook.Background
+    let texture: LemmingLook.Texture
+    var spacing: CGFloat = 22
+    var mark: CGFloat = 1.4
+
+    var body: some View {
+        ZStack {
+            fill
+            LemmingTextureView(texture: texture, spacing: spacing, mark: mark)
+        }
+    }
+
+    @ViewBuilder
+    private var fill: some View {
+        switch background {
+        case .blue:
+            LinearGradient(colors: [Color(hex: 0x2E90FF), Color(hex: 0x0060E6)], startPoint: .top, endPoint: .bottom)
+        case .sunset:
+            LinearGradient(stops: [.init(color: Color(hex: 0xFFB25B), location: 0),
+                                   .init(color: Color(hex: 0xFF6A6A), location: 0.55),
+                                   .init(color: Color(hex: 0xE5408F), location: 1)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+        case .mint:
+            LinearGradient(colors: [Color(hex: 0x4EDBA3), Color(hex: 0x16A06A)], startPoint: .top, endPoint: .bottom)
+        case .night:
+            Color(hex: 0x1B1E28)
+        case .none:
+            LinearGradient(colors: [Color(hex: 0x22262F), Color(hex: 0x0D0F17)], startPoint: .top, endPoint: .bottom)
         }
     }
 }
 
-/// My Lemming: your own lemming, big, with ways to share and change it.
+private extension Color {
+    init(hex: UInt32) {
+        self.init(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255,
+                  blue: Double(hex & 0xFF) / 255)
+    }
+}
+
+/// A rounded square with the head on black, or on the card's background.
+struct LemmingTile: View {
+    let look: LemmingLook
+    var showsCard = false
+
+    var body: some View {
+        GeometryReader { proxy in
+            let side = proxy.size.width
+            ZStack {
+                if showsCard {
+                    LemmingBackdrop(background: look.background, texture: look.texture,
+                                    spacing: side / 9, mark: max(side / 140, 0.8))
+                } else {
+                    Color.black
+                }
+                LemmingImage(look: look)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: side * 0.2, style: .continuous))
+        }
+        .aspectRatio(1, contentMode: .fit)
+    }
+}
+
+/// My Lemming: your own lemming, big on a black page, with ways to share and change it.
 struct MyLemmingView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(LemmingPrefs.key) private var lookData = Data()
+    @AppStorage(LemmingPrefs.pageTextureOn) private var pageTextureOn = false
+    @AppStorage(LemmingPrefs.pageTexture) private var pageTexture = LemmingLook.Texture.dots
     @State private var isEditing = false
+    @State private var isShowingSettings = false
     @State private var blinking = false
     /// Small pictures for the share sheet, drawn when the look changes.
     @State private var previews: (card: Image, lemming: Image)?
@@ -69,13 +169,21 @@ struct MyLemmingView: View {
                 }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+            ZStack {
+                Color.black
+                if pageTextureOn { LemmingTextureView(texture: pageTexture) }
+            }
+            .ignoresSafeArea()
+        }
+        .environment(\.colorScheme, .dark)
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .navigationTitle("My Lemming")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if look != nil {
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Edit", systemImage: "pencil") { isEditing = true }
-                }
+            ToolbarItem(placement: .primaryAction) {
+                Button("Settings", systemImage: "gearshape") { isShowingSettings = true }
             }
         }
         .sheet(isPresented: $isEditing) {
@@ -83,16 +191,20 @@ struct MyLemmingView: View {
                 lookData = saved?.encoded() ?? Data()
             }
         }
+        .sheet(isPresented: $isShowingSettings) {
+            LemmingPageSettings()
+        }
     }
 
     private func content(_ look: LemmingLook) -> some View {
         ScrollView {
             VStack(spacing: 20) {
                 LemmingImage(look: look, blinking: blinking)
-                    .frame(maxWidth: 360)
-                    .shadow(color: .black.opacity(0.18), radius: 18, y: 8)
+                    .frame(maxWidth: 380)
                     .padding(.top, 12)
                     .onTapGesture { blink() }
+                    // The face sits high in its square; bring the name up to it.
+                    .padding(.bottom, -40)
 
                 Text(look.name.isEmpty ? String(localized: "Your lemming") : look.name)
                     .font(.largeTitle.bold())
@@ -159,10 +271,46 @@ struct MyLemmingView: View {
         }
     }
 
-    /// "name@host" for the card, when signed in.
+    /// "u/name@host" for the card, as Lemmy writes a user, when signed in.
     private var accountLine: String? {
         guard let account = app.activeAccount, !account.isGuest, let name = account.username else { return nil }
-        return "@\(name)@\(account.host)"
+        return "u/\(name)@\(account.host)"
+    }
+}
+
+/// How the My Lemming page looks. The shared card is set in the editor.
+struct LemmingPageSettings: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(LemmingPrefs.pageTextureOn) private var textureOn = false
+    @AppStorage(LemmingPrefs.pageTexture) private var texture = LemmingLook.Texture.dots
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Toggle("Background texture", isOn: $textureOn.animation())
+                    if textureOn {
+                        Picker("Pattern", selection: $texture.animation()) {
+                            Text("Dots").tag(LemmingLook.Texture.dots)
+                            Text("Grid").tag(LemmingLook.Texture.grid)
+                        }
+                        .pickerStyle(.segmented)
+                    }
+                } header: {
+                    Text("Page")
+                } footer: {
+                    Text("Only on this page. The shared card's background and texture are chosen in Edit.")
+                }
+            }
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium])
     }
 }
 
@@ -171,7 +319,7 @@ struct MyLemmingView: View {
 /// The lemming as a PNG, drawn when the share sheet asks for it.
 struct LemmingPicture: Transferable {
     enum Kind: Sendable {
-        /// The lemming alone, its background included (or none).
+        /// The head alone, with nothing behind it.
         case lemming
         /// A card with the lemming, its name, the account and the app's name.
         case card(account: String?)
@@ -205,7 +353,8 @@ struct LemmingPicture: Transferable {
         let renderer: ImageRenderer<AnyView>
         switch kind {
         case .lemming:
-            renderer = ImageRenderer(content: AnyView(LemmingImage(look: look).frame(width: 1024, height: 1024)))
+            renderer = ImageRenderer(content: AnyView(
+                LemmingImage(look: look, softWhiskers: true).frame(width: 1024, height: 1024)))
         case let .card(account):
             renderer = ImageRenderer(content: AnyView(LemmingCard(look: look, account: account)))
         }
@@ -222,23 +371,15 @@ struct LemmingCard: View {
     let account: String?
 
     var body: some View {
-        var bare = look
-        bare.background = .none
-        return ZStack {
-            background
+        ZStack {
+            LemmingBackdrop(background: look.background, texture: look.texture, spacing: 54, mark: 4.5)
             VStack(spacing: 28) {
                 Spacer(minLength: 0)
-                // Without its square, so the lemming stands on the card itself; white
-                // whiskers stay white there.
-                ZStack {
-                    ForEach(bare.layers().map { $0 == "Lemming-whiskers-soft" ? "Lemming-whiskers" : $0 }, id: \.self) {
-                        Image($0).resizable().scaledToFit()
-                    }
-                }
-                .frame(width: 860, height: 860)
-                .shadow(color: .black.opacity(0.22), radius: 30, y: 16)
-                // The face sits high in its square; pull the name up to it.
-                .padding(.bottom, -120)
+                LemmingImage(look: look)
+                    .frame(width: 860, height: 860)
+                    .shadow(color: .black.opacity(0.22), radius: 30, y: 16)
+                    // The face sits high in its square; pull the name up to it.
+                    .padding(.bottom, -120)
                 VStack(spacing: 10) {
                     Text(look.name.isEmpty ? String(localized: "My lemming") : look.name)
                         .font(.system(size: 88, weight: .bold, design: .rounded))
@@ -269,20 +410,6 @@ struct LemmingCard: View {
         .frame(width: 1080, height: 1350)
         .environment(\.colorScheme, .dark)
     }
-
-    @ViewBuilder
-    private var background: some View {
-        if look.background == .none {
-            LinearGradient(colors: [Color(red: 0.13, green: 0.15, blue: 0.2), Color(red: 0.05, green: 0.06, blue: 0.09)],
-                           startPoint: .top, endPoint: .bottom)
-        } else {
-            Image("Lemming-bg-\(look.background.rawValue)")
-                .resizable()
-                .scaledToFill()
-                .frame(width: 1080, height: 1350)
-                .clipped()
-        }
-    }
 }
 
 // MARK: Editing
@@ -304,7 +431,10 @@ struct LemmingEditor: View {
     }
 
     enum Part: CaseIterable, Hashable {
-        case fur, gel, eyes, mouth, cheeks, glasses, hat, background
+        case fur, gel, eyes, mouth, cheeks, glasses, hat, background, texture
+
+        /// Parts only the shared card shows.
+        var isCardOnly: Bool { self == .background || self == .texture }
 
         var title: String {
             switch self {
@@ -316,6 +446,7 @@ struct LemmingEditor: View {
             case .glasses: String(localized: "Glasses")
             case .hat: String(localized: "Hat")
             case .background: String(localized: "Background")
+            case .texture: String(localized: "Texture")
             }
         }
     }
@@ -323,7 +454,7 @@ struct LemmingEditor: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                LemmingImage(look: draft)
+                LemmingTile(look: draft, showsCard: part.isCardOnly)
                     .frame(width: 190, height: 190)
                     .padding(.top, 8)
                     .animation(.snappy, value: draft)
@@ -346,6 +477,15 @@ struct LemmingEditor: View {
                         options
                     }
                     .padding(16)
+
+                    if part.isCardOnly {
+                        Text("Only on the shared card. In the app, your lemming stays on black.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 24)
+                            .padding(.bottom, 16)
+                    }
 
                     if original != nil {
                         Button("Delete lemming", role: .destructive) { isConfirmingDelete = true }
@@ -423,6 +563,7 @@ struct LemmingEditor: View {
         case .glasses: choices(LemmingLook.Glasses.allCases, \.glasses)
         case .hat: choices(LemmingLook.Hat.allCases, \.hat)
         case .background: choices(LemmingLook.Background.allCases, \.background)
+        case .texture: choices(LemmingLook.Texture.allCases, \.texture)
         }
     }
 
@@ -433,7 +574,7 @@ struct LemmingEditor: View {
                 withAnimation(.snappy) { draft[keyPath: path] = value }
             } label: {
                 VStack(spacing: 6) {
-                    LemmingImage(look: draft.with(path, value))
+                    LemmingTile(look: draft.with(path, value), showsCard: part.isCardOnly)
                         .padding(3)
                         .overlay {
                             RoundedRectangle(cornerRadius: 22, style: .continuous)
@@ -569,7 +710,17 @@ extension LemmingLook.Background: LemmingPart {
         case .sunset: String(localized: "Sunset")
         case .mint: String(localized: "Mint")
         case .night: String(localized: "Night")
-        case .none: String(localized: "Transparent")
+        case .none: String(localized: "Dark")
+        }
+    }
+}
+
+extension LemmingLook.Texture: LemmingPart {
+    var title: String {
+        switch self {
+        case .none: String(localized: "None")
+        case .dots: String(localized: "Dots")
+        case .grid: String(localized: "Grid")
         }
     }
 }

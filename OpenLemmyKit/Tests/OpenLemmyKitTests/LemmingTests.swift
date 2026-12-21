@@ -13,9 +13,7 @@ struct LemmingTests {
     private static var looks: [LemmingLook] {
         var all: [LemmingLook] = []
         for fur in LemmingLook.Fur.allCases {
-            for background in LemmingLook.Background.allCases {
-                all.append(LemmingLook(fur: fur, eyes: .sleepy, background: background))
-            }
+            all.append(LemmingLook(fur: fur, eyes: .sleepy))
         }
         for gel in LemmingLook.Gel.allCases {
             for eyes in LemmingLook.Eyes.allCases {
@@ -33,7 +31,7 @@ struct LemmingTests {
     @Test func everyLayerIsInTheCatalog() {
         var missing = Set<String>()
         for look in Self.looks {
-            for name in look.layers() + look.layers(blinking: true) {
+            for name in look.layers() + look.layers(blinking: true) + look.layers(softWhiskers: true) {
                 let file = Self.catalog.appending(path: "\(name).imageset/\(name).pdf")
                 if !FileManager.default.fileExists(atPath: file.path()) { missing.insert(name) }
             }
@@ -45,14 +43,17 @@ struct LemmingTests {
         let look = LemmingLook(fur: .sand, gel: .red, eyes: .sleepy, mouth: .grin, cheeks: .blush,
                                glasses: .round, hat: .crown, background: .mint)
         #expect(look.layers() == [
-            "Lemming-bg-mint", "Lemming-fur-sand", "Lemming-whiskers", "Lemming-cheeks-blush",
+            "Lemming-fur-sand", "Lemming-whiskers", "Lemming-cheeks-blush",
             "Lemming-eyes-sleepy-red", "Lemming-lids-sand", "Lemming-glasses-round",
             "Lemming-nose-small-red", "Lemming-mouth-grin", "Lemming-hat-crown",
         ])
         // The logo's own face: no mouth, the big nose.
-        #expect(LemmingLook().layers() == ["Lemming-bg-blue", "Lemming-fur-white", "Lemming-whiskers",
+        #expect(LemmingLook().layers() == ["Lemming-fur-white", "Lemming-whiskers",
                                            "Lemming-eyes-normal-blue", "Lemming-nose-classic-blue"])
-        #expect(LemmingLook(background: .none).layers().contains("Lemming-whiskers-soft"))
+        // The background is the card's alone, never a layer.
+        #expect(!LemmingLook(background: .mint).layers().contains { $0.contains("bg") })
+        #expect(LemmingLook().layers(softWhiskers: true).contains("Lemming-whiskers-soft"))
+        #expect(LemmingLook(fur: .grey).layers(softWhiskers: true).contains("Lemming-whiskers"))
     }
 
     @Test func blinksOnlyOpenEyes() {
@@ -66,6 +67,10 @@ struct LemmingTests {
         #expect(LemmingLook.decode(look.encoded()) == look)
         #expect(LemmingLook.decode(Data()) == nil)
         #expect(LemmingLook.decode(Data("{\"fur\":\"plaid\"}".utf8)) == nil)
+        // Saved before textures existed: kept, with no texture.
+        let old = Data(#"{"name":"çınar","fur":"white","gel":"graphite","eyes":"angry","mouth":"tongue","cheeks":"freckles","glasses":"sun","hat":"cap","background":"none"}"#.utf8)
+        let kept = try #require(LemmingLook.decode(old))
+        #expect(kept.name == "çınar" && kept.hat == .cap && kept.texture == .none)
         var long = look
         long.name = String(repeating: "a", count: 100)
         #expect(LemmingLook.decode(long.encoded())?.name.count == LemmingLook.nameLimit)
@@ -76,7 +81,6 @@ struct LemmingTests {
         for _ in 0..<50 {
             let look = LemmingLook(name: "Pip").shuffled(using: &generator)
             #expect(look.name == "Pip")
-            #expect(look.background != .none)
             if look.fur == .charcoal { #expect(look.gel == .ice) }
         }
     }
