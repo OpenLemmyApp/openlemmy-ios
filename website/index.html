@@ -48,6 +48,9 @@
     z-index: 0;
   }
   main, header, footer { position: relative; z-index: 1; }
+  /* With JavaScript, the dots and grid are drawn on a canvas that bulges under the pointer. */
+  html.field body { background-image: none; background-color: transparent; }
+  #field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
   a { color: inherit; }
 
   header {
@@ -58,7 +61,8 @@
     color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px;
   }
   header nav a:hover { color: var(--fg); }
-  .wordmark { height: 34px; display: block; }
+  .wordmark { height: 50px; display: block; }
+  @media (max-width: 560px) { .wordmark { height: 40px; } header nav a { margin-left: 14px; } }
 
   .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
 
@@ -73,6 +77,11 @@
     box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08);
   }
   .phone img { display: block; width: 100%; }
+  /* The Dynamic Island: screenshots don't include it, the real phone does. */
+  .phone::before {
+    content: ""; position: absolute; top: 8px; left: 50%; translate: -50% 0;
+    width: 31%; height: 25px; border-radius: 20px; background: #000; z-index: 1;
+  }
   .phone.back { right: 0; top: 70px; transform: rotate(6deg); opacity: .9; }
   .phone.front { left: 10px; top: 0; transform: rotate(-4deg); }
   .stage {
@@ -158,7 +167,14 @@
     border: 1px solid rgba(160, 110, 255, .28);
     background: linear-gradient(135deg, rgba(125, 70, 255, .14), rgba(0,0,0,.4));
     border-radius: 28px; padding: 38px;
+    position: relative; overflow: hidden;
   }
+  .tor > * { position: relative; }
+  .tor .onion {
+    position: absolute; width: 380px; height: 380px; right: -70px; top: 50%; translate: 0 -50%;
+    color: #c9b2ff; opacity: .13; pointer-events: none;
+  }
+  .tor h2 .mark { width: 34px; height: 34px; vertical-align: -4px; margin-right: 10px; color: #c9b2ff; opacity: .75; }
   @media (max-width: 820px) { .tor { grid-template-columns: 1fr; padding: 26px; } }
   .tor ul { margin: 0; padding: 0; list-style: none; }
   .tor li { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.07); color: #d5dae4; }
@@ -174,6 +190,9 @@
     display: inline-block; font-weight: 700; font-size: 14px; letter-spacing: .04em;
     text-transform: uppercase; color: #6ee7a8; margin-bottom: 10px;
   }
+  .nodata { display: grid; grid-template-columns: 1fr auto; gap: 30px; align-items: center; }
+  .nodata .lock { width: 190px; height: auto; margin-right: 18px; filter: drop-shadow(0 12px 30px rgba(52, 207, 120, .25)); }
+  @media (max-width: 760px) { .nodata { grid-template-columns: 1fr; } .nodata .lock { width: 110px; order: -1; } }
   .nodata h2 { max-width: 20ch; }
   .nodata p { color: #c9d0dc; max-width: 62ch; }
 
@@ -198,12 +217,15 @@
 </style>
 </head>
 <body>
+<canvas id="field" aria-hidden="true"></canvas>
 
 <header>
   <a href="#" aria-label="OpenLemmy"><img class="wordmark" src="logo.svg" alt="OpenLemmy"></a>
   <nav>
     <a href="#features">Features</a>
     <a href="#privacy">Privacy</a>
+    <a href="https://github.com/OpenLemmyApp/openlemmy-ios/wiki">Wiki</a>
+    <a href="https://github.com/OpenLemmyApp/openlemmy-ios/discussions">Discussions</a>
     <a href="https://github.com/OpenLemmyApp/openlemmy-ios">GitHub</a>
   </nav>
 </header>
@@ -260,6 +282,7 @@
 
   <section id="privacy" aria-labelledby="nodata-title">
     <div class="nodata">
+      <div>
       <span class="label">App Store privacy label: Data Not Collected</span>
       <h2 id="nodata-title">We don't collect your data. We don't even have a server.</h2>
       <p>
@@ -269,13 +292,30 @@
         archive stay on your phone, and your sign-in tokens live in the iOS Keychain.
       </p>
       <p><a href="https://github.com/OpenLemmyApp/openlemmy-ios/blob/main/PRIVACY.md">Read the privacy policy →</a></p>
+      </div>
+      <svg class="lock" viewBox="0 0 200 240" aria-hidden="true">
+        <defs>
+          <linearGradient id="lockBody" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#5BE39A"/><stop offset="1" stop-color="#14914E"/>
+          </linearGradient>
+          <linearGradient id="lockShackle" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#A6F5C6"/><stop offset="1" stop-color="#34CF78"/>
+          </linearGradient>
+        </defs>
+        <path d="M58 112 V76 a42 42 0 0 1 84 0 V112" fill="none" stroke="url(#lockShackle)" stroke-width="20" stroke-linecap="round"/>
+        <rect x="26" y="102" width="148" height="126" rx="30" fill="url(#lockBody)"/>
+        <rect x="34" y="110" width="132" height="34" rx="17" fill="#fff" opacity=".18"/>
+        <circle cx="100" cy="158" r="16" fill="#0A3D22"/>
+        <rect x="93" y="160" width="14" height="36" rx="7" fill="#0A3D22"/>
+      </svg>
     </div>
   </section>
 
   <section aria-labelledby="tor-title">
     <div class="tor">
+      <svg class="onion" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.4 A10.6 10.6 0 1 1 11.99 1.4 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 1.4 A10.6 10.6 0 0 0 12 22.6 Z" fill="currentColor"/><path d="M12 4.6 A7.4 7.4 0 0 1 12 19.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 8.1 A3.9 3.9 0 0 1 12 15.9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 10.3 A1.7 1.7 0 0 1 12 13.7 Z" fill="currentColor"/></svg>
       <div>
-        <h2 id="tor-title">Tor, built right in.</h2>
+        <h2 id="tor-title"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.4 A10.6 10.6 0 1 1 11.99 1.4 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 1.4 A10.6 10.6 0 0 0 12 22.6 Z" fill="currentColor"/><path d="M12 4.6 A7.4 7.4 0 0 1 12 19.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 8.1 A3.9 3.9 0 0 1 12 15.9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 10.3 A1.7 1.7 0 0 1 12 13.7 Z" fill="currentColor"/></svg>Tor, built right in.</h2>
         <p class="sub" style="margin-bottom:0">
           One switch routes everything through the Tor network: posts, pictures, videos,
           even the weather. No second app, no setup. We build Tor from the Tor Project's
@@ -381,7 +421,7 @@
     <a href="https://github.com/OpenLemmyApp/openlemmy-ios/blob/main/PRIVACY.md">Privacy</a>
     <a href="https://github.com/OpenLemmyApp/openlemmy-ios/blob/main/TERMS.md">Terms</a>
     <a href="https://github.com/OpenLemmyApp/openlemmy-ios/blob/main/ACKNOWLEDGEMENTS.md">Licences</a>
-    <a href="https://github.com/OpenLemmyApp/openlemmy-ios/discussions">Support</a>
+    <a href="https://github.com/OpenLemmyApp/openlemmy-ios/discussions">Discussions</a>
   </div>
 </footer>
 
@@ -404,6 +444,81 @@
     setTimeout(() => old.classList.remove("off"), 600);
     heads[now].classList.add("on");
   }, still ? 4000 : 2000);
+
+  // The dot and grid background, with a magnifying lens that follows the pointer.
+  (() => {
+    const canvas = document.getElementById("field");
+    const ctx = canvas.getContext && canvas.getContext("2d");
+    if (!ctx) return;
+    document.documentElement.classList.add("field");
+    const DOT = 24, GRID = 96, R = 170, POWER = 0.55;
+    let w = 0, h = 0, dpr = 1;
+    const target = { x: -9999, y: -9999 }, lens = { x: -9999, y: -9999, s: 0 };
+    let goal = 0, frame = 0;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = innerWidth; h = innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+    // Pushes a point away from the lens centre, most near the middle: a fisheye bulge.
+    function warp(x, y) {
+      const dx = x - lens.x, dy = y - lens.y, d = Math.hypot(dx, dy);
+      if (lens.s <= 0 || d >= R) return [x, y, 0];
+      const t = 1 - d / R, k = 1 + POWER * lens.s * t * t;
+      return [lens.x + dx * k, lens.y + dy * k, t * lens.s];
+    }
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(255,255,255,0.07)";
+      ctx.beginPath();
+      for (let x = 0; x <= w + GRID; x += GRID) {
+        for (let y = 0; y <= h; y += 8) {
+          const [px, py] = warp(x, y);
+          y === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+      }
+      for (let y = 0; y <= h + GRID; y += GRID) {
+        for (let x = 0; x <= w; x += 8) {
+          const [px, py] = warp(x, y);
+          x === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+      }
+      ctx.stroke();
+      for (let x = 0; x <= w + DOT; x += DOT) {
+        for (let y = 0; y <= h + DOT; y += DOT) {
+          const [px, py, t] = warp(x, y);
+          ctx.fillStyle = t > 0 ? `rgba(160,200,255,${0.16 + 0.5 * t})` : "rgba(255,255,255,0.16)";
+          ctx.beginPath();
+          ctx.arc(px, py, 1.4 + 1.8 * t, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    // Eases the lens towards the pointer, and in or out of view.
+    function tick() {
+      lens.x += (target.x - lens.x) * 0.18;
+      lens.y += (target.y - lens.y) * 0.18;
+      lens.s += (goal - lens.s) * 0.12;
+      draw();
+      const moving = Math.abs(target.x - lens.x) > 0.3 || Math.abs(target.y - lens.y) > 0.3 || Math.abs(goal - lens.s) > 0.01;
+      frame = moving ? requestAnimationFrame(tick) : 0;
+    }
+    function kick() { if (!frame) frame = requestAnimationFrame(tick); }
+
+    addEventListener("resize", resize);
+    if (!still && matchMedia("(hover: hover)").matches) {
+      addEventListener("pointermove", e => {
+        if (lens.s < 0.01) { lens.x = e.clientX; lens.y = e.clientY; }
+        target.x = e.clientX; target.y = e.clientY; goal = 1; kick();
+      }, { passive: true });
+      document.addEventListener("pointerleave", () => { goal = 0; kick(); });
+    }
+    resize();
+  })();
 </script>
 </body>
 </html>
