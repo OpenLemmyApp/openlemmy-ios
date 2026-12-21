@@ -212,7 +212,20 @@
 
   <section class="hero" aria-labelledby="title">
     <div>
-    <div class="stage bob" id="stage" role="img" aria-label="A lemming that keeps changing its look"></div>
+    <div class="stage bob" id="stage" role="img" aria-label="A lemming that keeps changing its look">
+      <img src="lemmings/lemming-00.svg" alt="" class="on">
+      <img src="lemmings/lemming-01.svg" alt="">
+      <img src="lemmings/lemming-02.svg" alt="">
+      <img src="lemmings/lemming-03.svg" alt="">
+      <img src="lemmings/lemming-04.svg" alt="">
+      <img src="lemmings/lemming-05.svg" alt="">
+      <img src="lemmings/lemming-06.svg" alt="">
+      <img src="lemmings/lemming-07.svg" alt="">
+      <img src="lemmings/lemming-08.svg" alt="">
+      <img src="lemmings/lemming-09.svg" alt="">
+      <img src="lemmings/lemming-10.svg" alt="">
+      <img src="lemmings/lemming-11.svg" alt="">
+    </div>
 
     <h1 id="title">Lemmy, in your pocket. <span class="soft">Nobody watching.</span></h1>
     <p class="lede">
@@ -378,18 +391,10 @@
   if (APP_STORE_URL) document.getElementById("store").href = APP_STORE_URL;
 
   // The lemming in the corner changes its look every 2 seconds.
-  const COUNT = 12;
-  const stage = document.getElementById("stage");
-  const heads = Array.from({ length: COUNT }, (_, i) => {
-    const img = new Image();
-    img.src = `lemmings/lemming-${String(i).padStart(2, "0")}.svg`;
-    img.alt = "";
-    img.decoding = "async";
-    stage.appendChild(img);
-    return img;
-  });
+  // The heads are in the page itself, so they show however it is opened.
+  const heads = Array.from(document.querySelectorAll("#stage img"));
+  const COUNT = heads.length;
   let now = 0;
-  heads[0].classList.add("on");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   setInterval(() => {
     if (document.hidden) return;
