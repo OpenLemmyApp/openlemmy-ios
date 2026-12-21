@@ -55,7 +55,7 @@
 
   header {
     display: flex; align-items: center; justify-content: space-between;
-    max-width: 1180px; margin: 0 auto; padding: 22px 28px;
+    max-width: 1180px; margin: 0 auto; padding: min(22px, 2svh) 28px;
   }
   header nav a {
     color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px;
@@ -67,26 +67,30 @@
   .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
 
   /* ---- Hero: the lemming in the top left, words under it; the app beside them on wide screens ---- */
-  .hero { padding: 24px 0 72px; display: grid; gap: 40px; grid-template-columns: 1fr; align-items: center; }
+  /* The whole first screen (head, words, buttons, phones) fits any window height. */
+  .hero {
+    padding: 0 0 4svh; display: grid; gap: 40px; grid-template-columns: 1fr; align-items: center;
+    min-height: calc(100svh - 84px); align-content: center;
+  }
   @media (min-width: 980px) { .hero { grid-template-columns: 1.15fr 1fr; } }
-  .phones { position: relative; height: 640px; display: none; }
+  .phones { position: relative; height: min(640px, 74svh); display: none; }
   @media (min-width: 980px) { .phones { display: block; } }
   .phone {
-    position: absolute; width: 290px; border-radius: 46px; overflow: hidden;
-    border: 10px solid #1a1c22; background: #000;
+    position: absolute; width: min(290px, 33svh); border-radius: min(46px, 5.2svh); overflow: hidden;
+    border: min(10px, 1.1svh) solid #1a1c22; background: #000;
     box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08);
   }
   .phone img { display: block; width: 100%; }
   /* The Dynamic Island: screenshots don't include it, the real phone does. */
   .phone::before {
     content: ""; position: absolute; top: 8px; left: 50%; translate: -50% 0;
-    width: 31%; height: 25px; border-radius: 20px; background: #000; z-index: 1;
+    width: 31%; aspect-ratio: 3.4; border-radius: 99px; background: #000; z-index: 1;
   }
-  .phone.back { right: 0; top: 70px; transform: rotate(6deg); opacity: .9; }
+  .phone.back { right: 0; top: 11%; transform: rotate(6deg); opacity: .9; }
   .phone.front { left: 10px; top: 0; transform: rotate(-4deg); }
   .stage {
     position: relative;
-    width: min(440px, 78vw);
+    width: min(440px, 78vw, 26svh);
     aspect-ratio: 1;
     margin-left: -18px;
   }
@@ -113,12 +117,12 @@
   @keyframes bob { 50% { translate: 0 -8px; } }
 
   h1 {
-    font-size: clamp(40px, 7vw, 78px);
+    font-size: clamp(32px, min(7vw, 7.2svh), 78px);
     line-height: 1.02; letter-spacing: -0.035em;
-    margin: 8px 0 18px; max-width: 14ch;
+    margin: 0.6svh 0 1.8svh; max-width: 14ch;
   }
   h1 .soft { color: var(--muted); }
-  .lede { font-size: clamp(18px, 2.2vw, 22px); color: #c9d0dc; max-width: 40ch; margin: 0 0 30px; }
+  .lede { font-size: clamp(16px, min(2.2vw, 2.5svh), 22px); color: #c9d0dc; max-width: 40ch; margin: 0 0 3svh; }
 
   .cta { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
   /* Apple's official badge, unchanged (Apple's marketing guidelines: no edits, at least 40 px tall). */
@@ -132,74 +136,57 @@
     font-weight: 600;
   }
   .ghost:hover { border-color: rgba(255,255,255,.25); }
-  .badges { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .badges { margin-top: 2.2svh; display: flex; flex-wrap: wrap; gap: 8px; }
   .badges li {
     list-style: none; font-size: 13.5px; color: #c9d0dc;
     padding: 6px 12px; border-radius: 999px;
     border: 1px solid var(--card-line); background: rgba(0,0,0,.5);
   }
   .badges { padding: 0; }
+  @media (max-height: 720px) and (min-width: 980px) { .lede { font-size: 16px; margin-bottom: 2svh; } .badges li { padding: 4px 10px; font-size: 12.5px; } }
 
   /* ---- Sections ---- */
   section { padding: 64px 0; }
   h2 { font-size: clamp(28px, 4vw, 42px); letter-spacing: -0.025em; margin: 0 0 10px; }
   .sub { color: var(--muted); margin: 0 0 34px; max-width: 60ch; }
-  .grid {
-    display: grid; gap: 16px;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  }
-  .card {
-    background: var(--card); border: 1px solid var(--card-line);
-    border-radius: 20px; padding: 22px 22px 20px;
-    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-  }
-  .card h3 { margin: 12px 0 6px; font-size: 19px; letter-spacing: -0.01em; }
-  .card p { margin: 0; color: #b4bccb; font-size: 15.5px; }
-  .icon {
-    width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
-    background: rgba(46, 144, 255, .14); color: #7cb8ff; font-size: 20px;
-  }
-  .card.big { grid-column: span 2; }
-  @media (max-width: 640px) { .card.big { grid-column: auto; } }
 
-  .tor {
-    display: grid; gap: 28px; grid-template-columns: 1.1fr 1fr; align-items: center;
-    border: 1px solid rgba(160, 110, 255, .28);
-    background: linear-gradient(135deg, rgba(125, 70, 255, .14), rgba(0,0,0,.4));
-    border-radius: 28px; padding: 38px;
-    position: relative; overflow: hidden;
+  /* Privacy and Tor: quiet panels, each with its mark large and faint, running off the edge. */
+  .panel {
+    position: relative; overflow: hidden; border-radius: 28px; padding: 42px;
+    border: 1px solid rgba(255, 255, 255, .09);
+    background: linear-gradient(135deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .01));
   }
-  .tor > * { position: relative; }
-  .tor .onion {
+  .panel > * { position: relative; }
+  .panel > .mark {
     position: absolute; width: 380px; height: 380px; right: -70px; top: 50%; translate: 0 -50%;
-    color: #c9b2ff; opacity: .13; pointer-events: none;
+    opacity: .12; pointer-events: none;
   }
-  .tor h2 .mark { width: 34px; height: 34px; vertical-align: -4px; margin-right: 10px; color: #c9b2ff; opacity: .75; }
-  @media (max-width: 820px) { .tor { grid-template-columns: 1fr; padding: 26px; } }
+  .panel.privacy > .mark { color: #9fe7bd; }
+  .panel.tor > .mark { color: #c9b2ff; }
+  .panel h2 { max-width: 20ch; }
+  .panel p { color: #c9d0dc; max-width: 62ch; }
+  .tor { display: grid; gap: 28px; grid-template-columns: 1.1fr 1fr; align-items: center; }
+  @media (max-width: 820px) { .tor { grid-template-columns: 1fr; } .panel { padding: 28px; } .panel > .mark { width: 260px; height: 260px; right: -80px; } }
   .tor ul { margin: 0; padding: 0; list-style: none; }
   .tor li { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.07); color: #d5dae4; }
   .tor li:last-child { border: 0; }
   .tor li b { color: #fff; }
 
-  .nodata {
-    text-align: left; border-radius: 28px; padding: 38px;
-    border: 1px solid rgba(52, 207, 120, .3);
-    background: linear-gradient(135deg, rgba(52, 207, 120, .12), rgba(0,0,0,.4));
-  }
-  .nodata .label {
-    display: inline-block; font-weight: 700; font-size: 14px; letter-spacing: .04em;
-    text-transform: uppercase; color: #6ee7a8; margin-bottom: 10px;
-  }
-  .nodata { display: grid; grid-template-columns: 1fr auto; gap: 30px; align-items: center; }
-  .nodata .lock { width: 190px; height: auto; margin-right: 18px; filter: drop-shadow(0 12px 30px rgba(52, 207, 120, .25)); }
-  @media (max-width: 760px) { .nodata { grid-template-columns: 1fr; } .nodata .lock { width: 110px; order: -1; } }
-  .nodata h2 { max-width: 20ch; }
-  .nodata p { color: #c9d0dc; max-width: 62ch; }
+  /* Features: no cards, a calm three-column list with line icons. */
+  .features { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0 48px; }
+  .feature { padding: 26px 0 28px; border-top: 1px solid rgba(255, 255, 255, .09); }
+  .feature svg { width: 26px; height: 26px; color: #8fc2ff; }
+  .feature h3 { margin: 14px 0 6px; font-size: 19px; letter-spacing: -0.01em; }
+  .feature p { margin: 0; color: #aab3c2; font-size: 15.5px; }
 
-  .compare { width: 100%; border-collapse: collapse; font-size: 15.5px; }
-  .compare th, .compare td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); }
-  .compare th { color: var(--muted); font-weight: 600; }
-  .compare td:last-child { color: #6ee7a8; font-weight: 600; }
+  /* Made to be yours: three columns of short lines. */
+  .yours { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px 48px; }
+  .yours h3 { margin: 0 0 12px; font-size: 20px; display: flex; gap: 10px; align-items: center; }
+  .yours h3 svg { width: 24px; height: 24px; color: #8fc2ff; }
+  .yours ul { margin: 0; padding: 0; list-style: none; }
+  .yours li { padding: 11px 0; border-top: 1px solid rgba(255, 255, 255, .08); color: #c9d0dc; font-size: 15.5px; }
+  .yours li b { color: #fff; font-weight: 600; }
+
 
   footer {
     max-width: 1180px; margin: 40px auto 0; padding: 34px 28px 50px;
@@ -280,11 +267,10 @@
     </div>
   </section>
 
-  <section id="privacy" aria-labelledby="nodata-title">
-    <div class="nodata">
-      <div>
-      <span class="label">App Store privacy label: Data Not Collected</span>
-      <h2 id="nodata-title">We don't collect your data. We don't even have a server.</h2>
+  <section id="privacy" aria-labelledby="privacy-title">
+    <div class="panel privacy">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 10.4V7.6a4.8 4.8 0 0 1 9.6 0v2.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path fill="currentColor" fill-rule="evenodd" d="M6.4 10h11.2a2.4 2.4 0 0 1 2.4 2.4v7.2a2.4 2.4 0 0 1-2.4 2.4H6.4A2.4 2.4 0 0 1 4 19.6v-7.2A2.4 2.4 0 0 1 6.4 10Zm5.6 3.4a1.7 1.7 0 0 0-.8 3.2v2.1a.8.8 0 0 0 1.6 0v-2.1a1.7 1.7 0 0 0-.8-3.2Z"/></svg>
+      <h2 id="privacy-title">We don't collect your data. We don't even have a server.</h2>
       <p>
         OpenLemmy is only an app. It talks straight to the Lemmy instance you pick, and to
         nobody else unless you ask it to (like the weather for My Town). No analytics, no crash
@@ -292,30 +278,14 @@
         archive stay on your phone, and your sign-in tokens live in the iOS Keychain.
       </p>
       <p><a href="https://github.com/OpenLemmyApp/openlemmy-ios/blob/main/PRIVACY.md">Read the privacy policy →</a></p>
-      </div>
-      <svg class="lock" viewBox="0 0 200 240" aria-hidden="true">
-        <defs>
-          <linearGradient id="lockBody" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#5BE39A"/><stop offset="1" stop-color="#14914E"/>
-          </linearGradient>
-          <linearGradient id="lockShackle" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#A6F5C6"/><stop offset="1" stop-color="#34CF78"/>
-          </linearGradient>
-        </defs>
-        <path d="M58 112 V76 a42 42 0 0 1 84 0 V112" fill="none" stroke="url(#lockShackle)" stroke-width="20" stroke-linecap="round"/>
-        <rect x="26" y="102" width="148" height="126" rx="30" fill="url(#lockBody)"/>
-        <rect x="34" y="110" width="132" height="34" rx="17" fill="#fff" opacity=".18"/>
-        <circle cx="100" cy="158" r="16" fill="#0A3D22"/>
-        <rect x="93" y="160" width="14" height="36" rx="7" fill="#0A3D22"/>
-      </svg>
     </div>
   </section>
 
   <section aria-labelledby="tor-title">
-    <div class="tor">
-      <svg class="onion" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.4 A10.6 10.6 0 1 1 11.99 1.4 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 1.4 A10.6 10.6 0 0 0 12 22.6 Z" fill="currentColor"/><path d="M12 4.6 A7.4 7.4 0 0 1 12 19.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 8.1 A3.9 3.9 0 0 1 12 15.9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 10.3 A1.7 1.7 0 0 1 12 13.7 Z" fill="currentColor"/></svg>
+    <div class="panel tor">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.4 A10.6 10.6 0 1 1 11.99 1.4 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 1.4 A10.6 10.6 0 0 0 12 22.6 Z" fill="currentColor"/><path d="M12 4.6 A7.4 7.4 0 0 1 12 19.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 8.1 A3.9 3.9 0 0 1 12 15.9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 10.3 A1.7 1.7 0 0 1 12 13.7 Z" fill="currentColor"/></svg>
       <div>
-        <h2 id="tor-title"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.4 A10.6 10.6 0 1 1 11.99 1.4 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 1.4 A10.6 10.6 0 0 0 12 22.6 Z" fill="currentColor"/><path d="M12 4.6 A7.4 7.4 0 0 1 12 19.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 8.1 A3.9 3.9 0 0 1 12 15.9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 10.3 A1.7 1.7 0 0 1 12 13.7 Z" fill="currentColor"/></svg>Tor, built right in.</h2>
+        <h2 id="tor-title">Tor, built right in.</h2>
         <p class="sub" style="margin-bottom:0">
           One switch routes everything through the Tor network: posts, pictures, videos,
           even the weather. No second app, no setup. We build Tor from the Tor Project's
@@ -334,79 +304,108 @@
     <h2 id="features-title">Everything Lemmy can do. And a little more.</h2>
     <p class="sub">A native iPhone app with a layout you already know from Reddit, and the whole of Lemmy behind it.</p>
 
-    <div class="grid">
-      <div class="card big">
-        <div class="icon">✦</div>
+    <div class="features">
+      <div class="feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9h17M8 13h8M8 16.5h5"/></svg>
         <h3>Feels like home</h3>
-        <p>Feeds, sorting and cards you already know. Tap a post to read it with its comments right
-          below; tap a picture to see it big, swipe sideways for the next one and swipe up to join
-          the conversation. Liquid Glass on iOS 26.</p>
+        <p>Feeds, sorting and cards you already know. Tap a post to read it with its comments right below; tap a picture to see it big, swipe sideways for the next one and up to join the conversation.</p>
       </div>
-      <div class="card">
-        <div class="icon">⇄</div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="16.5" cy="7.5" r="2.6"/><path d="M16 12.6c2.4 0 4 1.4 4.6 4"/></svg>
         <h3>Many accounts</h3>
         <p>Accounts on different instances, side by side. Hold the You tab and slide to switch.</p>
       </div>
-      <div class="card">
-        <div class="icon">✉︎</div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 4v-4h0A2 2 0 0 1 4 14Z"/></svg>
         <h3>Private messages, your way</h3>
         <p>A Messages tab with folders, pins and stars. Hide or lock single chats; the archive is encrypted on your phone.</p>
       </div>
-      <div class="card">
-        <div class="icon">🔒</div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
         <h3>App lock</h3>
         <p>Face ID, Touch ID or your passcode, and a blurred app switcher.</p>
       </div>
-      <div class="card">
-        <div class="icon">✂︎</div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/><path d="M4 4l16 16"/></svg>
         <h3>No tracking tags</h3>
         <p>utm_, fbclid and friends are stripped from links you open and share. Photo location is removed before upload.</p>
       </div>
-      <div class="card">
-        <div class="icon">◉</div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="8" r="3"/><circle cx="17.5" cy="8" r="3"/><ellipse cx="12" cy="13.5" rx="6.5" ry="6"/><circle cx="12" cy="15" r="1.4"/></svg>
         <h3>My Lemming</h3>
         <p>Design your own lemming (like the one above), share its card, or make it your profile picture.</p>
       </div>
-      <div class="card">
-        <div class="icon">☼</div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v13.5H6.5A2 2 0 0 1 4.5 17.5V5a.5.5 0 0 1 .5-.5Z"/><path d="M17.5 9h2v9a1.5 1.5 0 0 1-3 0"/><path d="M8 8.5h6M8 12h6M8 15.5h4"/></svg>
         <h3>News &amp; My Town</h3>
         <p>The day's posts from hand-picked communities by topic, and your town's weather and local news.</p>
       </div>
-      <div class="card">
-        <div class="icon">⚖︎</div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 19 6v5.5c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>
         <h3>For moderators and admins</h3>
         <p>Reports, removals, bans, community and instance settings, applications, tags and more.</p>
       </div>
-      <div class="card">
-        <div class="icon">▶︎</div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.8v6.4l5-3.2Z"/></svg>
         <h3>Media that just plays</h3>
         <p>GIFs and videos play inside the post, muted at first. Save to Photos without giving the app access to your library.</p>
       </div>
-      <div class="card">
-        <div class="icon">👀</div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
         <h3>Look around first</h3>
         <p>Browse as a guest, no sign-up. When you're ready, sign up or sign in, with two-factor codes too.</p>
       </div>
-      <div class="card">
-        <div class="icon">⟲</div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5"/><path d="m7.5 10 4.5 4.5 4.5-4.5"/><path d="M4.5 15.5v2A2.5 2.5 0 0 0 7 20h10a2.5 2.5 0 0 0 2.5-2.5v-2"/></svg>
         <h3>Backup, your file</h3>
         <p>Save settings, follows, saved posts and blocks to a file, and bring them to any account.</p>
+      </div>
+      <div class="feature">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5h10M3.5 12h7M3.5 17.5h10"/><path d="M16.5 9.5 20.5 12l-4 2.5Z"/></svg>
+        <h3>Lemmy 0.19 and 1.0</h3>
+        <p>Works with both, found out per instance. Post tags, private communities, notes about people and more on Lemmy 1.0.</p>
       </div>
     </div>
   </section>
 
-  <section aria-labelledby="cmp-title">
-    <h2 id="cmp-title">What we don't do</h2>
-    <p class="sub">Some things are easier to promise when they simply don't exist.</p>
-    <table class="compare">
-      <tr><th>Things many apps do</th><th>OpenLemmy</th></tr>
-      <tr><td>Ads</td><td>None</td></tr>
-      <tr><td>Analytics and tracking</td><td>None</td></tr>
-      <tr><td>Their own servers in the middle</td><td>None</td></tr>
-      <tr><td>Third-party SDKs</td><td>None</td></tr>
-      <tr><td>Closed source</td><td>GPL-3.0, every line public</td></tr>
-      <tr><td>Paywalled features</td><td>Free, all of it</td></tr>
-    </table>
+  <section aria-labelledby="yours-title">
+    <h2 id="yours-title">Private, yours, and fun to scroll.</h2>
+    <p class="sub">The things you can switch on, turn off and make your own.</p>
+    <div class="yours">
+      <div>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 19 6v5.5c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6Z"/></svg>Privacy and security</h3>
+        <ul>
+        <li><b>Tor, built in.</b> One switch, and nothing is sent until it's connected.</li>
+        <li><b>Bridges.</b> Snowflake, obfs4, or your own, where Tor is blocked.</li>
+        <li><b>App lock.</b> Face ID, Touch ID or passcode, and a hidden app switcher.</li>
+        <li><b>Pictures from other sites</b> only after a tap, if you like.</li>
+        <li><b>Locked and hidden chats,</b> in an encrypted archive on your phone.</li>
+        <li><b>Clean links and photos:</b> tracking tags and location data removed.</li>
+        </ul>
+      </div>
+      <div>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor" stroke="none"/></svg>Make it yours</h3>
+        <ul>
+        <li><b>Theme and accent colour,</b> light, dark or following the phone.</li>
+        <li><b>Fourteen app icons:</b> colours, pride, wink, sleepy, terminal and more.</li>
+        <li><b>Swipe actions</b> on posts and comments, or none at all.</li>
+        <li><b>Your feed, your sort:</b> Subscribed, Local or All, every sort and Top window.</li>
+        <li><b>Hide what you don't want:</b> vote counts, profile pictures, bots, read posts.</li>
+        <li><b>English and Türkçe,</b> or whatever your phone speaks of the two.</li>
+        </ul>
+      </div>
+      <div>
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M10.5 9.5v5l4-2.5Z"/></svg>Pictures and video</h3>
+        <ul>
+        <li><b>GIFs play in place,</b> videos inside the post, muted at first.</li>
+        <li><b>Imgur and RedGifs:</b> .gifv plays as video; RedGifs if you turn it on.</li>
+        <li><b>Full screen with zoom,</b> from a post, its text or any comment.</li>
+        <li><b>Swipe through pictures</b> sideways, and up for the comments.</li>
+        <li><b>Save to Photos</b> without letting the app read your library.</li>
+        <li><b>NSFW blurred</b> until you tap, if your account shows it at all.</li>
+        </ul>
+      </div>
+    </div>
   </section>
 
 </main>
