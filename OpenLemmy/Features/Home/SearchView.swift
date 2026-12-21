@@ -252,7 +252,7 @@ struct SearchView: View {
     private func search(_ key: SearchKey) async {
         guard key.term.count >= 2, let client = app.client else { return }
         // Wait for typing to pause so every keystroke does not hit the server.
-        try? await Task.sleep(for: .milliseconds(400))
+        try? await Task.sleep(for: .milliseconds(300))
         guard !Task.isCancelled else { return }
         isSearching = true
         error = nil
@@ -298,11 +298,14 @@ struct SearchView: View {
             return SearchResults(people: try await client.searchPeople(key.term, limit: 30))
         case .media:
             // Pictures and videos are picked out of ordinary post pages, so one page can hold
-            // few. Read on a little until there is a screenful.
+            // few. Ask for the largest page Lemmy gives: it takes the server about as long as
+            // a small one (measured on lemmy.world, December 2026), where reading on page by
+            // page waited for each in turn. A second page only if that one held almost none.
             var found = SearchResults()
             var next = cursor
-            for _ in 0..<4 {
-                let page = try await client.search(SearchQuery(term: key.term, kind: .media, communityID: community?.id, cursor: next))
+            for _ in 0..<2 {
+                let page = try await client.search(SearchQuery(
+                    term: key.term, kind: .media, communityID: community?.id, cursor: next, limit: 50))
                 found.posts += page.posts.filter { post in !found.posts.contains { $0.id == post.id } }
                 next = page.nextCursor
                 if found.posts.count >= 12 || next == nil { break }
