@@ -25,6 +25,12 @@ PNGs with `swift design/svg_to_png.swift 2 design/logo/*.svg`.
 The name is set in Inter (© The Inter Project Authors, SIL Open Font License 1.1, see
 `design/fonts/OFL.txt`) and turned into outlines, so the files don't need the font.
 
+## Lemmy menu mark (`Assets.xcassets/LemmyMark`)
+
+The Lemmy logo by Andy Cuccaro (CC BY-SA 4.0), redrawn in one colour with thicker lines
+so it sits beside SF Symbols in the side menu. CC BY-SA 4.0 as well. Built by
+`design/make_menu_mark.py`; the SVG is `design/logo/lemmy-menu-mark.svg`.
+
 ## GitHub mark
 
 `Assets.xcassets/GitHubMark` is `mark-github-24.svg` from GitHub's Octicons

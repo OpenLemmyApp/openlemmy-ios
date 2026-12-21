@@ -22,7 +22,23 @@ struct SideMenu: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                accountHeader
+                VStack(alignment: .leading, spacing: 8) {
+                    accountHeader
+                    menuRow {
+                        home.open(.myLemming)
+                    } label: {
+                        Label {
+                            Text("My Lemming")
+                        } icon: {
+                            // The Lemmy logo, drawn in lines like the symbols beside it.
+                            Image("LemmyMark")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 26, height: 26)
+                        }
+                        Spacer()
+                    }
+                }
 
                 section("Feeds") {
                     ForEach(listings, id: \.self) { listing in
@@ -89,12 +105,6 @@ struct SideMenu: View {
                         home.open(.myTown)
                     } label: {
                         Label("My Town", systemImage: "building.2")
-                        Spacer()
-                    }
-                    menuRow {
-                        home.open(.myLemming)
-                    } label: {
-                        Label("My Lemming", systemImage: "face.smiling")
                         Spacer()
                     }
                 }

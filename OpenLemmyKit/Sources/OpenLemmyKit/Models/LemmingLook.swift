@@ -15,7 +15,7 @@ public struct LemmingLook: Codable, Sendable, Hashable {
     public enum Glasses: String, Codable, Sendable, CaseIterable { case none, round, sun, nerd, monocle }
     public enum Hat: String, Codable, Sendable, CaseIterable { case none, beanie, cap, crown, party, santa }
     /// The shared card's background. `none` is a dark one.
-    public enum Background: String, Codable, Sendable, CaseIterable { case blue, sunset, mint, night, none }
+    public enum Background: String, Codable, Sendable, CaseIterable { case blue, sunset, mint, night, black, none }
     /// A light pattern over a background.
     public enum Texture: String, Codable, Sendable, CaseIterable { case none, dots, grid }
 

@@ -103,6 +103,8 @@ struct LemmingBackdrop: View {
             LinearGradient(colors: [Color(hex: 0x4EDBA3), Color(hex: 0x16A06A)], startPoint: .top, endPoint: .bottom)
         case .night:
             Color(hex: 0x1B1E28)
+        case .black:
+            Color.black
         case .none:
             LinearGradient(colors: [Color(hex: 0x22262F), Color(hex: 0x0D0F17)], startPoint: .top, endPoint: .bottom)
         }
@@ -491,6 +493,8 @@ struct LemmingEditor: View {
                         Button("Delete lemming", role: .destructive) { isConfirmingDelete = true }
                             .padding(.bottom, 24)
                     }
+                    // Room to scroll clear of the dice floating at the bottom.
+                    Color.clear.frame(height: 72)
                 }
             }
             .navigationTitle(original == nil ? "New lemming" : "Edit lemming")
@@ -710,6 +714,7 @@ extension LemmingLook.Background: LemmingPart {
         case .sunset: String(localized: "Sunset")
         case .mint: String(localized: "Mint")
         case .night: String(localized: "Night")
+        case .black: String(localized: "Black")
         case .none: String(localized: "Dark")
         }
     }
