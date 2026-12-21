@@ -190,9 +190,12 @@ struct AccountsSheet: View {
                     }
                     .tint(.primary)
                     .swipeActions {
-                        Button("Remove", role: .destructive) {
+                        // Red by its own tint: the row's white tint would otherwise turn
+                        // the button white, its label with it.
+                        Button("Remove", systemImage: "trash", role: .destructive) {
                             Task { await app.signOut(account) }
                         }
+                        .tint(.red)
                     }
                 }
                 Button {
