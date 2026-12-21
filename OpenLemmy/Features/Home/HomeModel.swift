@@ -24,6 +24,10 @@ enum HomeRoute: Hashable {
     case link(URL)
     case multiCommunity(MultiCommunity)
     case multiCommunities
+    /// Well-known news communities by topic, in one feed each.
+    case news(NewsTopic?)
+    /// The user's town: its clock, weather and communities.
+    case myTown
     case people
     case instances
     /// The moderation log, of one community or the whole instance.

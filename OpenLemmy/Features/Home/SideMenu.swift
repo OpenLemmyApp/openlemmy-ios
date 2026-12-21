@@ -78,6 +78,21 @@ struct SideMenu: View {
                     }
                 }
 
+                section("Daily") {
+                    menuRow {
+                        home.open(.news(nil))
+                    } label: {
+                        Label("News", systemImage: "newspaper")
+                        Spacer()
+                    }
+                    menuRow {
+                        home.open(.myTown)
+                    } label: {
+                        Label("My Town", systemImage: "building.2")
+                        Spacer()
+                    }
+                }
+
                 section("Discover") {
                     menuRow {
                         home.open(.exploreCommunities)

@@ -21,10 +21,14 @@ final class FeedModel {
     /// Replaces the normal post listing, for example with a person's posts or saved posts.
     typealias Loader = @MainActor (any LemmyClient, String?) async throws -> Page<Post>
     private let loader: Loader?
+    /// For a loader that makes a feed of its own (News): the feed rules apply as if it
+    /// were one shown here, instead of showing everything like a saved-posts list.
+    private let feedPlace: FeedPlace?
     /// True for the home and community feeds, false for profiles and saved posts.
     var isNormalListing: Bool { loader == nil && community == nil }
     /// Where these posts are shown, for the NSFW rules.
     var place: FeedPlace {
+        if let feedPlace { return feedPlace }
         if loader != nil { return .list }
         return community == nil && multiCommunityID == nil ? .frontPage : .chosen
     }
@@ -37,13 +41,15 @@ final class FeedModel {
         self.community = community
         self.multiCommunityID = multiCommunityID
         self.loader = nil
+        self.feedPlace = nil
     }
 
-    init(loader: @escaping Loader) {
+    init(loader: @escaping Loader, filteredAs feedPlace: FeedPlace? = nil) {
         self.listing = .all
         self.community = nil
         self.multiCommunityID = nil
         self.loader = loader
+        self.feedPlace = feedPlace
     }
 
     /// A list that already has its first posts, such as search results, and goes on from
@@ -66,7 +72,7 @@ final class FeedModel {
     /// show everything they are given.
     private func shows(_ post: Post, policy: NSFWPolicy) -> Bool {
         if post.isDeleted { return false }
-        guard loader == nil else { return true }
+        guard loader == nil || feedPlace != nil else { return true }
         if post.isHidden { return false }
         if post.isRead, UserDefaults.standard.bool(forKey: Self.hideReadKey) { return false }
         return policy.allows(post, in: place)
@@ -193,7 +199,7 @@ final class FeedModel {
     /// under your thumb.
     func replace(_ post: Post) {
         guard let index = posts.firstIndex(where: { $0.id == post.id }) else { return }
-        if post.isDeleted || (post.isHidden && loader == nil) {
+        if post.isDeleted || (post.isHidden && (loader == nil || feedPlace != nil)) {
             posts.remove(at: index)
         } else {
             posts[index] = post

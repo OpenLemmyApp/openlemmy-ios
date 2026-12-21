@@ -96,6 +96,7 @@ final class RequestLog: @unchecked Sendable {
     private var items: [URLRequest] = []
     func add(_ request: URLRequest) { lock.withLock { items.append(request) } }
     var paths: [String] { lock.withLock { items.compactMap { $0.url?.path() } } }
+    var requests: [URLRequest] { lock.withLock { items } }
 }
 
 /// Answers each session's requests with its own handler, so tests can run in parallel.

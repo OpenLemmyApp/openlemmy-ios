@@ -91,6 +91,10 @@ private struct HomeRouteView: View {
             MultiCommunityView(multi: multi)
         case .multiCommunities:
             MultiCommunitiesView()
+        case let .news(topic):
+            NewsView(startingTopic: topic)
+        case .myTown:
+            MyTownView()
         case .people:
             PeopleView()
         case .instances:

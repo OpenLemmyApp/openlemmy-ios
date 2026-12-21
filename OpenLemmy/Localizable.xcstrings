@@ -14285,6 +14285,496 @@
           }
         }
       }
+    },
+    "Daily": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günlük"
+          }
+        }
+      }
+    },
+    "News": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haberler"
+          }
+        }
+      }
+    },
+    "My Town": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şehrim"
+          }
+        }
+      }
+    },
+    "No news yet": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz haber yok"
+          }
+        }
+      }
+    },
+    "Order": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sıralama"
+          }
+        }
+      }
+    },
+    "Not reachable": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ulaşılamıyor"
+          }
+        }
+      }
+    },
+    "Communities marked %@ couldn't be read through %@. It may not know them yet, or not connect to their instance.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ işaretli topluluklar %@ üzerinden okunamadı. Sunucun onları henüz tanımıyor ya da sunucularına bağlanmıyor olabilir."
+          }
+        }
+      }
+    },
+    "From %lld communities": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld topluluktan"
+          }
+        }
+      }
+    },
+    "No news communities known here": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burası için bilinen haber topluluğu yok"
+          }
+        }
+      }
+    },
+    "OpenLemmy doesn't know news communities for your country yet. Pick your town in My Town, or look for communities and start one.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenLemmy ülken için henüz haber topluluğu bilmiyor. Şehrim'den şehrini seç ya da toplulukları keşfet, istersen bir tane aç."
+          }
+        }
+      }
+    },
+    "World": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dünya"
+          }
+        }
+      }
+    },
+    "Science": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilim"
+          }
+        }
+      }
+    },
+    "Business": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekonomi"
+          }
+        }
+      }
+    },
+    "Sports": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spor"
+          }
+        }
+      }
+    },
+    "Gaming": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oyun"
+          }
+        }
+      }
+    },
+    "Entertainment": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eğlence"
+          }
+        }
+      }
+    },
+    "Good news": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İyi haberler"
+          }
+        }
+      }
+    },
+    "My country": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ülkem"
+          }
+        }
+      }
+    },
+    "Latest": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En yeni"
+          }
+        }
+      }
+    },
+    "Top today": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugünün en iyileri"
+          }
+        }
+      }
+    },
+    "Pick your town": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şehrini seç"
+          }
+        }
+      }
+    },
+    "See its time to the second, its weather and the Lemmy communities about it. The town is kept on this device only.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saatini saniyesine kadar, hava durumunu ve onunla ilgili Lemmy topluluklarını gör. Şehir yalnızca bu cihazda saklanır."
+          }
+        }
+      }
+    },
+    "Choose town": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şehir seç"
+          }
+        }
+      }
+    },
+    "Change town": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şehri değiştir"
+          }
+        }
+      }
+    },
+    "Remove town": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şehri kaldır"
+          }
+        }
+      }
+    },
+    "Town": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şehir"
+          }
+        }
+      }
+    },
+    "Weather data by Open-Meteo.com": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hava durumu verisi: Open-Meteo.com"
+          }
+        }
+      }
+    },
+    "No communities about %@ yet. You could start one.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ile ilgili henüz topluluk yok. İlkini sen açabilirsin."
+          }
+        }
+      }
+    },
+    "Communities about %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ toplulukları"
+          }
+        }
+      }
+    },
+    "News from %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ haberleri"
+          }
+        }
+      }
+    },
+    "Feels %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hissedilen %@"
+          }
+        }
+      }
+    },
+    "Today": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün"
+          }
+        }
+      }
+    },
+    "Same time as you": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seninle aynı saat"
+          }
+        }
+      }
+    },
+    "%@ ahead of you": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senden %@ ileride"
+          }
+        }
+      }
+    },
+    "%@ behind you": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senden %@ geride"
+          }
+        }
+      }
+    },
+    "No towns found": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şehir bulunamadı"
+          }
+        }
+      }
+    },
+    "The name you type is sent to open-meteo.com to find the town; its weather is then asked for with the town's location. Nothing else about you is sent. With Tor on, it goes through Tor.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yazdığın ad, şehri bulmak için open-meteo.com'a gönderilir; ardından hava durumu şehrin konumuyla istenir. Senin hakkında başka hiçbir şey gönderilmez. Tor açıksa istekler Tor'dan geçer."
+          }
+        }
+      }
+    },
+    "Town or city": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şehir veya kasaba"
+          }
+        }
+      }
+    },
+    "Partly cloudy": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parçalı bulutlu"
+          }
+        }
+      }
+    },
+    "Cloudy": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulutlu"
+          }
+        }
+      }
+    },
+    "Fog": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sisli"
+          }
+        }
+      }
+    },
+    "Drizzle": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çisenti"
+          }
+        }
+      }
+    },
+    "Rain": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yağmurlu"
+          }
+        }
+      }
+    },
+    "Freezing rain": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Donan yağmur"
+          }
+        }
+      }
+    },
+    "Snow": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karlı"
+          }
+        }
+      }
+    },
+    "Showers": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağanak"
+          }
+        }
+      }
+    },
+    "Snow showers": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kar sağanağı"
+          }
+        }
+      }
+    },
+    "Thunderstorm": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gök gürültülü fırtına"
+          }
+        }
+      }
+    },
+    "Clear sky": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açık"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
