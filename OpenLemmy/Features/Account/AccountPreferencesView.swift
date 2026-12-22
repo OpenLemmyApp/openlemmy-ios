@@ -260,7 +260,7 @@ struct AccountPreferencesView: View {
             Section {
                 Toggle("Always erase when deleting", isOn: $alwaysErase)
             } footer: {
-                Text("Lemmy keeps what you delete so it can be restored. With this on, Delete first replaces the text with “\(Erased.placeholder)”, so nothing readable is kept. Erased posts can't be restored.")
+                Text("Lemmy keeps what you delete so it can be restored. With this on, Delete first replaces the text with “\(Erased.placeholder)”, so nothing readable is kept. The erased text can't be brought back.")
             }
             fromInstance { settings in
                 messagesSection(settings)

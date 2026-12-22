@@ -401,6 +401,8 @@ final class AppModel {
         guard let client else { throw LemmyError.notLoggedIn }
         try await client.block(communityID: community.id, true)
         if me?.blockedCommunityIDs.contains(community.id) == false { me?.blockedCommunities.append(community) }
+        // Lemmy leaves a community when you block it.
+        me?.follows.removeAll { $0.id == community.id }
     }
 
     /// Joins or leaves a community, and keeps the side menu's list in step.

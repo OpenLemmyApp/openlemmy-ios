@@ -5884,12 +5884,12 @@
         }
       }
     },
-    "Lemmy keeps what you delete so it can be restored. With this on, Delete first replaces the text with “%@”, so nothing readable is kept. Erased posts can't be restored.": {
+    "Lemmy keeps what you delete so it can be restored. With this on, Delete first replaces the text with “%@”, so nothing readable is kept. The erased text can't be brought back.": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lemmy, sildiklerini geri yüklenebilsin diye saklar. Bu açıkken Sil önce metni “%@” ile değiştirir, böylece okunabilir hiçbir şey kalmaz. Temizlenen gönderiler geri yüklenemez."
+            "value": "Lemmy, sildiklerini geri yüklenebilsin diye saklar. Bu açıkken Sil önce metni “%@” ile değiştirir, böylece okunabilir hiçbir şey kalmaz. Temizlenen metin geri getirilemez."
           }
         }
       }

@@ -61,6 +61,8 @@ struct CommunityView: View {
         .onChange(of: home.updatedPost) { _, post in if let post { model.feed.replace(post) } }
         .onChange(of: home.updatedBan) { _, ban in if let ban { model.feed.apply(ban) } }
         .onChange(of: home.communityChanges) { Task { await model.loadDetails(using: app.client) } }
+        // Blocking also leaves the community: show the new member count and Join button.
+        .onChange(of: isBlocked) { Task { await model.loadDetails(using: app.client) } }
         .sheet(isPresented: $isComposing) {
             PostComposer(community: shown) { _ in Task { await model.feed.reload(using: app.client) } }
         }
