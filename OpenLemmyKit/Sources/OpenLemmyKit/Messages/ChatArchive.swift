@@ -163,6 +163,18 @@ public struct ChatArchive: Sendable {
         }
     }
 
+    /// Empties the kept messages of these accounts, keeping their pins, folders, hidden
+    /// and locked chats: the "keep on this phone" setting and its delete button are for
+    /// every account, not only the one in use.
+    public static func dropMessages(of accountIDs: [String], folder: URL = ChatArchive.folder,
+                                    keys: any SecretStore = KeychainSecretStore()) {
+        for id in accountIDs {
+            let archive = ChatArchive(accountID: id, folder: folder, keys: keys)
+            guard let contents = archive.load(), !contents.messages.isEmpty else { continue }
+            try? archive.save(ChatArchiveContents(messages: [], organisation: contents.organisation))
+        }
+    }
+
     public static var folder: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appending(path: "Chats", directoryHint: .isDirectory)

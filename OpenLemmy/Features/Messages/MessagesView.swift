@@ -230,6 +230,8 @@ struct MessagesView: View {
         Button(o.hidden.contains(id) ? "Unhide" : "Hide", systemImage: o.hidden.contains(id) ? "eye" : "eye.slash") {
             if o.hidden.contains(id) {
                 chats.change { $0.hidden.remove(id) }
+                // The last hidden chat came back: the Hidden list would show nothing.
+                if filter == .hidden, chats.organisation.hidden.isEmpty { filter = .all }
             } else if chats.hasSecretWord {
                 chats.change { $0.hidden.insert(id) }
             } else {

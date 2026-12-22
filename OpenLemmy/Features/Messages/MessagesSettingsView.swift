@@ -5,6 +5,7 @@ import OpenLemmyKit
 /// says plainly what it does and what it doesn't.
 struct MessagesSettingsView: View {
     @Environment(ChatsModel.self) private var chats
+    @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     @AppStorage(MessagesPrefs.lockKey) private var locksTab = false
     @AppStorage(MessagesPrefs.keepKey) private var keepsOnDevice = true
@@ -57,6 +58,7 @@ struct MessagesSettingsView: View {
             .confirmationDialog("Delete downloaded messages?", isPresented: $confirmsDeletingMessages, titleVisibility: .visible) {
                 Button("Delete from this phone", role: .destructive) {
                     chats.deleteDownloaded()
+                    dropOtherAccountsMessages()
                     measure()
                 }
             } message: {
@@ -114,6 +116,7 @@ struct MessagesSettingsView: View {
             Toggle("Keep messages on this phone", isOn: $keepsOnDevice)
                 .onChange(of: keepsOnDevice) {
                     chats.storageChoiceChanged()
+                    if !keepsOnDevice { dropOtherAccountsMessages() }
                     measure()
                 }
             LabeledContent("Downloaded messages", value: messagesSize.formatted(.byteCount(style: .file)))
@@ -138,6 +141,13 @@ struct MessagesSettingsView: View {
         }
         .font(.subheadline)
         .foregroundStyle(.secondary)
+    }
+
+    /// The setting and the size shown cover every account on this phone, so the other
+    /// accounts' kept messages go too, not only those of the one in use.
+    private func dropOtherAccountsMessages() {
+        let others = app.accounts.accounts.map(\.id).filter { $0 != app.activeAccount?.id }
+        ChatArchive.dropMessages(of: others)
     }
 
     private func measure() {

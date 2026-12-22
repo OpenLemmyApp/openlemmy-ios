@@ -18,6 +18,27 @@ struct ChatArchiveTests {
                          published: message.published, readKey: .notification(id * 10))
     }
 
+    @Test func droppingMessagesKeepsOrganisation() throws {
+        let keys = MemorySecretStore()
+        let place = folder()
+        var organisation = ChatOrganisation()
+        organisation.locked = [2]
+        organisation.folders = [ChatFolder(name: "Work", members: [2])]
+        let messages = [item(id: 1, from: 2, to: 1)].compactMap(StoredMessage.init)
+        for id in ["me@a.example", "you@b.example"] {
+            try ChatArchive(accountID: id, folder: place, keys: keys)
+                .save(ChatArchiveContents(messages: messages, organisation: organisation))
+        }
+        ChatArchive.dropMessages(of: ["me@a.example", "you@b.example", "never@c.example"], folder: place, keys: keys)
+        for id in ["me@a.example", "you@b.example"] {
+            let loaded = try #require(ChatArchive(accountID: id, folder: place, keys: keys).load())
+            #expect(loaded.messages.isEmpty)
+            #expect(loaded.organisation == organisation)
+        }
+        // An account with nothing kept gets no file.
+        #expect(!FileManager.default.fileExists(atPath: ChatArchive(accountID: "never@c.example", folder: place, keys: keys).file.path))
+    }
+
     @Test func roundTripsEncrypted() throws {
         let keys = MemorySecretStore()
         let archive = ChatArchive(accountID: "me@a.example", folder: folder(), keys: keys)
