@@ -34,6 +34,29 @@ public enum Markdown {
         text.replacing(/!\[[^\]]*\]\([^)\s]*(?:\s+"[^"]*")?\)/, with: "")
     }
 
+    /// The text with each spoiler reduced to its title, for previews and quotes that would
+    /// otherwise show what the spoiler hides.
+    public static func hidingSpoilers(in text: String) -> String {
+        let lines = text
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+            .components(separatedBy: "\n")
+        var kept: [String] = []
+        var depth = 0
+        for line in lines {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if let title = spoilerTitle(trimmed) {
+                if depth == 0 { kept.append(title) }
+                depth += 1
+            } else if depth > 0 {
+                if trimmed == ":::" { depth -= 1 }
+            } else {
+                kept.append(line)
+            }
+        }
+        return kept.joined(separator: "\n")
+    }
+
     public static func blocks(from text: String) -> [MarkdownBlock] {
         let lines = text
             .replacingOccurrences(of: "\r\n", with: "\n")

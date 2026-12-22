@@ -43,7 +43,8 @@ extension String {
 
     /// One line of plain text for previews: no headings, quotes, list marks, links or emphasis.
     var markdownPreview: String {
-        let lines = Markdown.removingImages(from: self).components(separatedBy: .newlines).compactMap { line -> String? in
+        let shown = Markdown.hidingSpoilers(in: Markdown.removingImages(from: self))
+        let lines = shown.components(separatedBy: .newlines).compactMap { line -> String? in
             var line = line.trimmingCharacters(in: .whitespaces)
             if line.hasPrefix("```") || line.hasPrefix(":::") || line.allSatisfy({ "-*_=".contains($0) }) { return nil }
             while let first = line.first, "#>".contains(first) { line.removeFirst(); line = line.trimmingCharacters(in: .whitespaces) }

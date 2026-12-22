@@ -33,6 +33,14 @@ struct MarkdownTests {
         #expect(Markdown.removingImages(from: "[a link](https://x.y)") == "[a link](https://x.y)")
     }
 
+    @Test func spoilersHiddenInPreviews() {
+        let text = "Before\n::: spoiler Ending\nthe secret\n::: spoiler Deeper\nmore\n:::\nstill hidden\n:::\nAfter"
+        #expect(Markdown.hidingSpoilers(in: text) == "Before\nEnding\nAfter")
+        // Unclosed: everything after the opening stays hidden.
+        #expect(Markdown.hidingSpoilers(in: "A\n:::spoiler\nsecret") == "A\nSpoiler")
+        #expect(Markdown.hidingSpoilers(in: "No spoiler ::: here") == "No spoiler ::: here")
+    }
+
     @Test func paragraphsSplitOnBlankLines() {
         let blocks = Markdown.blocks(from: "First line\nsame paragraph\n\nSecond paragraph\n\n\n")
         #expect(blocks == [.paragraph("First line\nsame paragraph"), .paragraph("Second paragraph")])

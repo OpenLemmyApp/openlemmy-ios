@@ -28,7 +28,7 @@ enum CommentComposerTarget: Identifiable {
     var draftContext: String {
         switch self {
         case let .replyToPost(post): post.title
-        case let .replyToComment(comment): String(comment.content.prefix(200))
+        case let .replyToComment(comment): String(comment.content.markdownPreview.prefix(200))
         case .edit: ""
         }
     }
@@ -175,7 +175,8 @@ struct CommentComposer: View {
         case let .replyToComment(comment):
             VStack(alignment: .leading, spacing: 4) {
                 Text(comment.creator.shownName).font(.caption.weight(.semibold))
-                Text(comment.content)
+                // Plain, with spoilers closed: the raw text would give away what they hide.
+                Text(comment.content.markdownPreview)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(6)
