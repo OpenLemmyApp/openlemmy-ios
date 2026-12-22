@@ -16015,6 +16015,36 @@
           }
         }
       }
+    },
+    "Report a bug": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hata bildir"
+          }
+        }
+      }
+    },
+    "Ideas and questions": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fikirler ve sorular"
+          }
+        }
+      }
+    },
+    "These open on GitHub, where everything is public. Leave out passwords and anything private.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunlar GitHub'da açılır ve oradaki her şey herkese açıktır. Şifre ve özel bilgi yazma."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

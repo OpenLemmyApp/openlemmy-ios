@@ -39,7 +39,8 @@ is not a list of account controls (decided 2026-12-13).
 | --- | --- |
 | Your stuff | Saved, Activity (history), Recently deleted, Drafts, My uploads, Edit profile |
 | Settings | Content, Account, Notifications, Privacy, Tor, App |
-| About | About OpenLemmy (version, licences, privacy policy, terms, acknowledgements), GitHub |
+| About | About OpenLemmy (version, licences, privacy policy, terms, acknowledgements) |
+| Feedback | Report a bug, Ideas and questions, then the GitHub mark |
 
 ### Settings pages
 
@@ -106,8 +107,18 @@ accent may be white.
 
 ## About
 
-`AboutView` shows the version, the source on GitHub, and **bundled licences**
+`AboutView` shows the version, the licence, credits, a link to join-lemmy.org, and **bundled licences**
 (`Resources/Licenses`): Tor, OpenSSL, libevent, and lyrebird with Go and the modules linked
 with it (`bridges.txt`, written by `build-bridges.sh`). Their licences require shipping these texts. The privacy policy, terms and
 acknowledgements are read from the repository (`ProjectDocuments`), so they are never built
 into the app and can change without an update.
+
+## Feedback
+
+Below About, **Report a bug** opens GitHub's bug form (`.github/ISSUE_TEMPLATE/bug_report.yml`)
+and **Ideas and questions** opens the repository's Discussions. `AppLinks.bugReport` fills in
+only the app version, build and iOS version through the form's field ids (`app-version`,
+`ios-version`); nothing about the user or their accounts goes into the link. Both open in the
+browser through `browserLinks`, so with Tor on the app asks first, as for any link that leaves
+Lemmy. The footer reminds that GitHub is public. If a field id in the form changes, change it in
+`AppLinks` too, or the prefill silently stops.

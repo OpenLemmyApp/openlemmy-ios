@@ -104,6 +104,20 @@ struct SettingsMenu: View {
                 }
                 Section {
                     Button {
+                        browserLink = AppLinks.bugReport
+                    } label: {
+                        Label("Report a bug", systemImage: "ladybug")
+                    }
+                    Button {
+                        browserLink = AppLinks.discussions
+                    } label: {
+                        Label("Ideas and questions", systemImage: "bubble.left.and.bubble.right")
+                    }
+                } footer: {
+                    Text("These open on GitHub, where everything is public. Leave out passwords and anything private.")
+                }
+                Section {
+                    Button {
                         browserLink = AppLinks.github
                     } label: {
                         Image("GitHubMark")

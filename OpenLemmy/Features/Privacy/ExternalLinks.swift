@@ -32,6 +32,21 @@ extension View {
 /// The app's own pages on the web.
 enum AppLinks {
     static let github = URL(string: "https://github.com/OpenLemmyApp")!
+    static let discussions = ProjectDocuments.repository.appending(path: "discussions")
+
+    /// GitHub's bug report form (.github/ISSUE_TEMPLATE/bug_report.yml) with the app and
+    /// iOS versions filled in. Nothing about the user or their accounts goes into the link.
+    static var bugReport: URL {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        let os = ProcessInfo.processInfo.operatingSystemVersion
+        return ProjectDocuments.repository.appending(path: "issues/new").appending(queryItems: [
+            URLQueryItem(name: "template", value: "bug_report.yml"),
+            URLQueryItem(name: "app-version", value: "\(version) (\(build))"),
+            URLQueryItem(name: "ios-version", value: "\(os.majorVersion).\(os.minorVersion).\(os.patchVersion)"),
+        ])
+    }
 }
 
 private struct ExternalLinkModifier: ViewModifier {
