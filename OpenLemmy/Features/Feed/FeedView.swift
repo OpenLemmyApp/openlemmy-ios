@@ -77,6 +77,9 @@ struct PostListView<Header: View>: View {
                         .buttonStyle(.accentProminent)
                     }
                     .listRowSeparator(.hidden)
+                } else if feed.leftOutRead {
+                    NoUnreadPostsView()
+                        .listRowSeparator(.hidden)
                 } else {
                     ContentUnavailableView(emptyTitle, systemImage: emptyImage)
                         .listRowSeparator(.hidden)
@@ -222,6 +225,17 @@ extension TopWindow {
         case .nineMonths: String(localized: "Top: 9 months")
         case .year: String(localized: "Top: this year")
         case .all: String(localized: "Top: all time")
+        }
+    }
+}
+
+/// An empty feed whose posts were all read, with "Hide read posts" on.
+struct NoUnreadPostsView: View {
+    var body: some View {
+        ContentUnavailableView {
+            Label("No unread posts", systemImage: "checkmark.circle")
+        } description: {
+            Text("Posts you've read are hidden. You can show them again under Settings → Content.")
         }
     }
 }

@@ -69,14 +69,23 @@ struct PostThreadView: View {
                     HStack(spacing: 6) {
                         AvatarView(url: model.post.community.iconURL, name: model.post.community.name, size: 22)
                             .accessibilityHidden(true)
-                        Text(verbatim: "c/\(model.post.community.name)")
-                            .font(.subheadline.weight(.semibold))
-                            .lineLimit(1)
+                        // A long name drops its "c/" and shrinks a little; if it still doesn't
+                        // fit, its middle goes, so both ends stay readable.
+                        ViewThatFits(in: .horizontal) {
+                            Text(verbatim: "c/\(model.post.community.name)")
+                            Text(verbatim: model.post.community.name)
+                                .minimumScaleFactor(0.85)
+                                .truncationMode(.middle)
+                        }
                     }
                     .padding(.leading, 6)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
                     .padding(.trailing, 12)
                     .frame(height: 44)
                     .contentShape(Capsule())
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: "c/\(model.post.community.name)"))
                 }
                 .buttonStyle(.plain)
                 .glassBackground(in: Capsule())

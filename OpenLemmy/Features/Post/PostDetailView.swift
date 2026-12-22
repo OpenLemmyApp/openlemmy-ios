@@ -505,6 +505,8 @@ private struct CommunityTitle: View {
                 Text("c/\(community.name)")
                     .font(.headline)
                     .foregroundStyle(.primary)
+                    // Long names shrink a little before they are cut off.
+                    .minimumScaleFactor(0.75)
                 if let host = community.host {
                     Text(host)
                         .font(.caption2)

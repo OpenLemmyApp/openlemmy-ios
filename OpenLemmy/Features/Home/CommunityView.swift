@@ -271,8 +271,13 @@ struct CommunityView: View {
                 }
                 .listRowSeparator(.hidden)
             } else if feed.posts.isEmpty, feed.reachedEnd {
-                ContentUnavailableView("No posts yet", systemImage: "text.page")
-                    .listRowSeparator(.hidden)
+                if feed.leftOutRead {
+                    NoUnreadPostsView()
+                        .listRowSeparator(.hidden)
+                } else {
+                    ContentUnavailableView("No posts yet", systemImage: "text.page")
+                        .listRowSeparator(.hidden)
+                }
             }
         }
     }

@@ -82,6 +82,16 @@
         }
       }
     },
+    "No unread posts": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okunmamış gönderi yok"
+          }
+        }
+      }
+    },
     "Pick a name you use nowhere else. The dice makes one up.": {
       "localizations": {
         "tr": {
@@ -108,6 +118,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gönderilerin geldiği yer"
+          }
+        }
+      }
+    },
+    "Posts you've read are hidden. You can show them again under Settings → Content.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okuduğun gönderiler gizli. Ayarlar → İçerik bölümünden yeniden gösterebilirsin."
           }
         }
       }

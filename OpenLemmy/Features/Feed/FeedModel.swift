@@ -10,6 +10,8 @@ final class FeedModel {
     private(set) var isLoading = false
     private(set) var error: String?
     private(set) var reachedEnd = false
+    /// Read posts were left out of what is shown, so an empty feed may not be empty.
+    private(set) var leftOutRead = false
     var listing: ListingType
     var sort: PostSort = AppPrefs.postSort
     /// Set for a single community's feed.
@@ -78,6 +80,11 @@ final class FeedModel {
         return policy.allows(post, in: place)
     }
 
+    private func leftOutForBeingRead(_ post: Post) -> Bool {
+        loader == nil && post.isRead && !post.isDeleted && !post.isHidden
+            && UserDefaults.standard.bool(forKey: Self.hideReadKey)
+    }
+
     func reload(using client: (any LemmyClient)?) async {
         generation += 1
         cursor = nil
@@ -108,6 +115,7 @@ final class FeedModel {
             // when the setting asks for it.
             let policy = Self.nsfwPolicySource()
             var visible = page.items.filter { shows($0, policy: policy) }
+            var sawRead = page.items.contains(where: leftOutForBeingRead)
             // A page of nothing but left-out posts would leave nothing to scroll to, and
             // so nothing to ask for the next page. Fetch on, a few pages at most.
             var extraPages = 0
@@ -116,12 +124,15 @@ final class FeedModel {
                 cursor = next
                 page = try await fetch(using: client)
                 visible += page.items.filter { shows($0, policy: policy) }
+                sawRead = sawRead || page.items.contains(where: leftOutForBeingRead)
                 extraPages += 1
             }
             guard started == generation else { return }
             if replacing {
                 posts = visible
+                leftOutRead = sawRead
             } else {
+                leftOutRead = leftOutRead || sawRead
                 let known = Set(posts.map(\.id))
                 posts.append(contentsOf: visible.filter { !known.contains($0.id) })
             }
