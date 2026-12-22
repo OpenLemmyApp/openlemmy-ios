@@ -35,6 +35,8 @@ public struct Account: Codable, Identifiable, Hashable, Sendable {
 public protocol TokenStore: Sendable {
     func token(for accountID: String) -> String?
     func setToken(_ token: String?, for accountID: String) throws
+    /// Every account that has a token stored, so tokens left behind can be found.
+    func storedAccountIDs() -> [String]
 }
 
 /// The list of accounts and which one is active, kept in `UserDefaults`.

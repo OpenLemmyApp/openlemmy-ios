@@ -54,6 +54,19 @@ final class AppModel {
         self.nsfwPrefsByAccount = NSFWPrefs.load(from: defaults)
         FeedModel.nsfwPolicySource = { [weak self] in self?.nsfw ?? .signedOut }
         tor.onNetworkChange = { [weak self] network in self?.networkChanged(to: network) }
+        forgetRemovedAccounts()
+    }
+
+    /// Deletes logins and kept messages of accounts that are no longer on this phone: left
+    /// by an older version, or by an app that was closed while signing out. Does nothing
+    /// when the list of accounts is empty, so a list that couldn't be read costs no logins.
+    private func forgetRemovedAccounts() {
+        let ids = accounts.accounts.map(\.id)
+        guard !ids.isEmpty else { return }
+        for id in tokens.storedAccountIDs() where !ids.contains(id) {
+            try? tokens.setToken(nil, for: id)
+        }
+        ChatArchive.removeAll(except: ids)
     }
 
     var activeAccount: Account? { accounts.active }
@@ -295,6 +308,8 @@ final class AppModel {
         }
         drafts.removeAll(accountID: account.id)
         try? tokens.setToken(nil, for: account.id)
+        // Its messages, their key and the secret word for hidden chats.
+        ChatArchive(accountID: account.id).remove()
         ErasedComments.forget(accountID: account.id, in: defaults)
         nsfwPrefsByAccount[account.id] = nil
         NSFWPrefs.save(nsfwPrefsByAccount, to: defaults)
@@ -316,6 +331,7 @@ final class AppModel {
         guard let account = activeAccount, let client else { throw LemmyError.notLoggedIn }
         try await client.deleteAccount(password: password, deleteContent: deleteContent)
         try? tokens.setToken(nil, for: account.id)
+        ChatArchive(accountID: account.id).remove()
         nsfwPrefsByAccount[account.id] = nil
         NSFWPrefs.save(nsfwPrefsByAccount, to: defaults)
         accounts.remove(id: account.id)

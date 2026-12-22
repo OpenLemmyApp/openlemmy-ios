@@ -180,14 +180,12 @@ struct InboxView: View {
     private func markAllRead() {
         Task {
             do {
-                // The server's "mark all read" would mark private messages read too, so the
-                // notifications shown here are marked one by one instead.
-                let unread = model.items.filter { !$0.isRead && $0.message == nil }.map(\.id)
-                let change = try await model.setRead(unread, true, using: app.client)
+                let change = try await model.markNotificationsRead(using: app.client)
                 if change > 0 { app.noteRead(change) }
                 await app.refreshUnread()
             } catch {
                 self.error = error.shownMessage
+                await app.refreshUnread()
             }
         }
     }

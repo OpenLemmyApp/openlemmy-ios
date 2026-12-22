@@ -57,6 +57,42 @@ struct ChatArchiveTests {
         #expect(!FileManager.default.fileExists(atPath: archive.file.path()))
     }
 
+    @Test func removingAlsoForgetsTheSecretWord() throws {
+        let keys = MemorySecretStore()
+        let archive = ChatArchive(accountID: "me", folder: folder(), keys: keys)
+        try archive.save(ChatArchiveContents())
+        try keys.set("record", for: archive.secretName)
+        archive.remove()
+        #expect(keys.names().isEmpty)
+    }
+
+    @Test func removesWhatRemovedAccountsLeft() throws {
+        let place = folder()
+        let keys = MemorySecretStore()
+        let kept = ChatArchive(accountID: "kept@a.example", folder: place, keys: keys)
+        let gone = ChatArchive(accountID: "gone@a.example", folder: place, keys: keys)
+        try kept.save(ChatArchiveContents())
+        try gone.save(ChatArchiveContents())
+        try keys.set("record", for: kept.secretName)
+        try keys.set("record", for: gone.secretName)
+        // A key whose file is already gone, and a stranger that isn't ours to delete.
+        try keys.set("key", for: "chats.key.0123456789abcdef0123456789abcdef")
+        try keys.set("other", for: "something.else")
+        let stranger = place.appending(path: "notes.txt")
+        try Data("x".utf8).write(to: stranger)
+
+        ChatArchive.removeAll(except: ["kept@a.example"], folder: place, keys: keys)
+
+        #expect(kept.load() != nil)
+        #expect(keys.value(for: kept.secretName) != nil)
+        #expect(!FileManager.default.fileExists(atPath: gone.file.path()))
+        #expect(keys.value(for: gone.secretName) == nil)
+        #expect(keys.value(for: "chats.key.0123456789abcdef0123456789abcdef") == nil)
+        #expect(keys.value(for: "something.else") == "other")
+        #expect(FileManager.default.fileExists(atPath: stranger.path()))
+        #expect(gone.load() == nil)
+    }
+
     @Test func anotherKeyCannotRead() throws {
         let place = folder()
         try ChatArchive(accountID: "me", folder: place, keys: MemorySecretStore()).save(ChatArchiveContents())

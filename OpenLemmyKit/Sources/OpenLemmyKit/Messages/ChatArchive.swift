@@ -128,13 +128,39 @@ public struct ChatArchive: Sendable {
     public let file: URL
     private let keys: any SecretStore
     private let keyName: String
+    /// Where the secret word for this account's hidden chats is kept.
+    public let secretName: String
 
     public init(accountID: String, folder: URL = ChatArchive.folder, keys: any SecretStore = KeychainSecretStore()) {
         // The account id holds the user name; the file is named by its hash instead.
-        let digest = SHA256.hash(data: Data(accountID.utf8)).map { String(format: "%02x", $0) }.joined()
-        file = folder.appending(path: "\(digest.prefix(32)).chats")
+        let stem = Self.stem(for: accountID)
+        file = folder.appending(path: "\(stem).chats")
         self.keys = keys
-        keyName = "chats.key.\(digest.prefix(32))"
+        keyName = Self.keyPrefix + stem
+        secretName = Self.secretPrefix + stem
+    }
+
+    private static let keyPrefix = "chats.key."
+    private static let secretPrefix = "secret."
+
+    private static func stem(for accountID: String) -> String {
+        String(SHA256.hash(data: Data(accountID.utf8)).map { String(format: "%02x", $0) }.joined().prefix(32))
+    }
+
+    /// Deletes the archives, keys and secret words of every account not in `accountIDs`:
+    /// what signing out left behind, or what an older version didn't delete.
+    public static func removeAll(except accountIDs: [String], folder: URL = ChatArchive.folder,
+                                 keys: any SecretStore = KeychainSecretStore()) {
+        let kept = Set(accountIDs.map(stem(for:)))
+        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        for file in files where file.pathExtension == "chats" && !kept.contains(file.deletingPathExtension().lastPathComponent) {
+            try? FileManager.default.removeItem(at: file)
+        }
+        for name in keys.names() {
+            for prefix in [keyPrefix, secretPrefix] where name.hasPrefix(prefix) {
+                if !kept.contains(String(name.dropFirst(prefix.count))) { try? keys.set(nil, for: name) }
+            }
+        }
     }
 
     public static var folder: URL {
@@ -172,10 +198,11 @@ public struct ChatArchive: Sendable {
         Int64((try? file.resourceValues(forKeys: [.totalFileAllocatedSizeKey]).totalFileAllocatedSize) ?? 0)
     }
 
-    /// Deletes the file and its key.
+    /// Deletes the file, its key and the secret word for hidden chats.
     public func remove() {
         try? FileManager.default.removeItem(at: file)
         try? keys.set(nil, for: keyName)
+        try? keys.set(nil, for: secretName)
     }
 
     /// Bytes every account's archive takes on this phone.
@@ -247,6 +274,8 @@ public enum SecretWord {
 public protocol SecretStore: Sendable {
     func value(for name: String) -> String?
     func set(_ value: String?, for name: String) throws
+    /// Every name a value is kept under.
+    func names() -> [String]
 }
 
 /// The phone's Keychain, readable only on this device while it is unlocked.
@@ -282,6 +311,10 @@ public struct KeychainSecretStore: SecretStore {
         let status = SecItemAdd(item as CFDictionary, nil)
         guard status == errSecSuccess else { throw NSError(domain: NSOSStatusErrorDomain, code: Int(status)) }
     }
+
+    public func names() -> [String] {
+        storedNames(service: service)
+    }
 }
 
 /// Keeps secrets in memory, for tests.
@@ -297,5 +330,9 @@ public final class MemorySecretStore: SecretStore, @unchecked Sendable {
 
     public func set(_ value: String?, for name: String) throws {
         lock.withLock { values[name] = value }
+    }
+
+    public func names() -> [String] {
+        lock.withLock { Array(values.keys) }
     }
 }

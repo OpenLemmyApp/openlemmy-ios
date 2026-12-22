@@ -77,17 +77,29 @@ final class InboxModel {
         return read ? changing.count : -changing.count
     }
 
-    func markAllRead(using client: (any LemmyClient)?) async throws {
-        guard let client else { return }
-        let before = items
-        for index in items.indices { items[index].isRead = true }
-        do {
-            try await client.markAllRead()
-        } catch {
-            items = before
-            throw error
+    /// Marks every unread notification in this list read, not only the pages loaded so far,
+    /// and leaves private messages alone: the server's own "mark all read" would mark those
+    /// too. Returns how many changed, for the badge.
+    func markNotificationsRead(using client: (any LemmyClient)?) async throws -> Int {
+        guard let client else { return 0 }
+        var keys: [InboxReadKey] = []
+        var next: String?
+        // Gather first, then mark: marking while paging through "unread only" would move the
+        // pages under the cursor. Twenty pages is far more than anyone leaves unread.
+        for _ in 0..<20 {
+            let page = try await client.inbox(filter, unreadOnly: true, cursor: next)
+            keys += page.items.filter { $0.message == nil && !$0.isRead }.map(\.id)
+            next = page.nextCursor
+            if next == nil || page.items.isEmpty { break }
         }
-        if unreadOnly { items = [] }
+        var marked = 0
+        for key in Set(keys) {
+            try await client.markRead(key, true)
+            marked += 1
+            if let index = items.firstIndex(where: { $0.id == key }) { items[index].isRead = true }
+        }
+        if unreadOnly { items.removeAll { $0.isRead } }
+        return marked
     }
 
     /// The chat screen marks incoming messages from this person read; mirror that here

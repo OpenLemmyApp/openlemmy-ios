@@ -40,6 +40,10 @@ public struct KeychainTokenStore: TokenStore {
         }
     }
 
+    public func storedAccountIDs() -> [String] {
+        storedNames(service: service)
+    }
+
     public struct KeychainError: Error, LocalizedError {
         public let status: OSStatus
         public var errorDescription: String? {
@@ -62,4 +66,22 @@ public final class InMemoryTokenStore: TokenStore, @unchecked Sendable {
     public func setToken(_ token: String?, for accountID: String) throws {
         lock.withLock { tokens[accountID] = token }
     }
+
+    public func storedAccountIDs() -> [String] {
+        lock.withLock { Array(tokens.keys) }
+    }
+}
+
+/// The account names of every generic password kept under `service`.
+func storedNames(service: String) -> [String] {
+    let query: [String: Any] = [
+        kSecClass as String: kSecClassGenericPassword,
+        kSecAttrService as String: service,
+        kSecReturnAttributes as String: true,
+        kSecMatchLimit as String: kSecMatchLimitAll,
+    ]
+    var result: AnyObject?
+    guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
+          let items = result as? [[String: Any]] else { return [] }
+    return items.compactMap { $0[kSecAttrAccount as String] as? String }
 }

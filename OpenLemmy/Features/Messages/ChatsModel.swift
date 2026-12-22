@@ -217,9 +217,7 @@ final class ChatsModel {
     // MARK: Hidden chats
 
     /// Named after the archive file, which is a hash of the account, not its name.
-    private var secretName: String? {
-        archive.map { "secret." + $0.file.deletingPathExtension().lastPathComponent }
-    }
+    private var secretName: String? { archive?.secretName }
 
     var hasSecretWord: Bool {
         guard let secretName else { return false }
