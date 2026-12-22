@@ -45,6 +45,13 @@ public struct NetworkConfiguration: Sendable, Hashable {
         // right after signing in, and one account's data could show up in another.
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         config.urlCache = nil
+        // No cookies either. Lemmy signs in with the token, not a cookie, but a shield in
+        // front of an instance (Cloudflare and the like) sets its own; the shared cookie
+        // store would keep them on disk and send them with and without Tor and for every
+        // account, which would tie those together.
+        config.httpCookieAcceptPolicy = .never
+        config.httpShouldSetCookies = false
+        config.httpCookieStorage = nil
         applyProxy(to: config)
         return URLSession(configuration: config)
     }

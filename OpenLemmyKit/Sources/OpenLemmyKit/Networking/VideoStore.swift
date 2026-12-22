@@ -100,7 +100,8 @@ public final class VideoStore: @unchecked Sendable {
     }
 
     private func download(_ url: URL, progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
-        guard let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http", url.host() != nil else {
+        guard let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http", url.host() != nil,
+              !LocalAddress.isLocal(url) else {
             throw Failure.unsupportedAddress
         }
         let watcher = DownloadWatcher(limit: limit, progress: progress)
@@ -169,6 +170,13 @@ private final class DownloadWatcher: NSObject, URLSessionDownloadDelegate, @unch
         if totalBytesExpectedToWrite > 0 {
             progress(Double(totalBytesWritten) / Double(totalBytesExpectedToWrite))
         }
+    }
+
+    /// Like the picture downloads: never on to an address on the phone or the home network.
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest) async -> URLRequest? {
+        guard let url = request.url, !LocalAddress.isLocal(url) else { return nil }
+        return request
     }
 
     // The async `download(from:delegate:)` call hands over the file itself.

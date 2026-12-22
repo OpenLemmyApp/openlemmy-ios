@@ -138,10 +138,11 @@ public final class ImagePipeline: @unchecked Sendable {
     }
 
     private static func download(_ url: URL, with session: URLSession) async throws -> Data {
-        guard let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http", url.host() != nil else {
+        guard let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http", url.host() != nil,
+              !LocalAddress.isLocal(url) else {
             throw Failure.unsupportedAddress
         }
-        let (data, response) = try await session.data(from: url)
+        let (data, response) = try await session.data(from: url, delegate: MediaRedirectGuard.shared)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             throw Failure.http(http.statusCode)
         }
