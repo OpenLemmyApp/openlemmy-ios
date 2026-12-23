@@ -31,9 +31,9 @@ targets:
         # Only the onion-services exception for App Transport Security; the rest is generated.
         INFOPLIST_FILE: OpenLemmy/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: OpenLemmy
-        # Must be answered properly before the first App Store upload: Tor ships its own
-        # encryption beyond HTTPS (see docs/TOR.md, "App Store export compliance").
-        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        # YES: Tor and OpenSSL bring standard encryption besides the system's own (see
+        # docs/TOR.md, "App Store export compliance").
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight

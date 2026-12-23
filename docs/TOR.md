@@ -117,10 +117,14 @@ from keys.openpgp.org, check the fingerprint, and replace the file in `scripts/t
   only `TorService.swift` and the build script should need to change.
 - **App size.** Tor + OpenSSL + libevent add about 8.6 MB to the app binary (measured 2026-12-19: 28.3 → 36.9 MB). Keep an eye on it
   when updating.
-- **App Store export compliance.** `ITSAppUsesNonExemptEncryption` is still `NO` in
-  `project.yml`. With Tor inside, the app ships its own encryption beyond HTTPS. Before the
-  first App Store upload this has to be answered properly (most likely "yes", under the
-  mass-market exemption, with Apple's yearly self-classification report). Apple does allow
+- **App Store export compliance.** `ITSAppUsesNonExemptEncryption` is `YES` in
+  `project.yml`: Tor and OpenSSL are standard algorithms, but not the ones inside iOS. In App
+  Store Connect answer "standard encryption algorithms instead of, or in addition to, Apple's".
+  Apple asks for a French encryption declaration if the app is sold on the App Store in France;
+  until there is one, leave France out of the countries. US rules (15 CFR 742.15(b)) leave out
+  publicly available source code with standard cryptography, with no notification, so a yearly
+  report is probably not needed. That text speaks of source code; that the built app is covered
+  too has not been confirmed. Checked 2026-12-23; not legal advice. Apple does allow
   Tor apps (Onion Browser is on the App Store).
 
 ## Behaviour to know about (not bugs to fix)
