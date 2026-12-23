@@ -105,7 +105,10 @@ addresses before anything is sent, because looking them up would leak them to th
 | check.torproject.org | Only on "Check connection" in Tor settings | To prove the app is really on Tor |
 
 All of them go through the same network setting. There is no analytics, no crash reporter and
-no push service. The privacy manifest declares no collected data.
+no push service. The privacy manifest declares no collected data, and
+the reasons for the system calls Apple asks about: UserDefaults, file sizes and dates, and the
+system clock (the last two mostly for Tor). When Tor or a bridge is updated, check the built
+app's symbols (`nm -u`) for new ones, such as `statfs`.
 
 ## Privacy switches on the phone
 
