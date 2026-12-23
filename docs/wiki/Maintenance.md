@@ -129,8 +129,8 @@ instance when the picker opens, so the list only needs hosts. Every few months:
 
 ## App Store
 
-- **Export compliance.** `ITSAppUsesNonExemptEncryption` is `YES`: Tor and OpenSSL are standard
-  encryption that is not part of iOS. Selling in France needs a French encryption declaration, so
+- **Export compliance.** `ITSAppUsesNonExemptEncryption` is left out, so answer the question in
+  App Store Connect for each build: Tor and OpenSSL are standard encryption that is not part of iOS. Selling in France needs a French encryption declaration, so
   leave France out until there is one. The yearly US report is probably not needed for open source
   with standard cryptography; what was and wasn't confirmed is in
   [docs/TOR.md](https://github.com/OpenLemmyApp/openlemmy-ios/blob/main/docs/TOR.md).

@@ -40,8 +40,8 @@ xcodebuild -project OpenLemmy.xcodeproj -scheme OpenLemmy -configuration Debug \
   Everything else is generated.
 - `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES` lists the alternate icons, which must match
   `AppIconChoice`.
-- **`ITSAppUsesNonExemptEncryption: YES`**, because Tor and OpenSSL are built in. App Store
-  Connect then asks about encryption: the answer is standard algorithms in addition to Apple's.
+- **`ITSAppUsesNonExemptEncryption` is left out on purpose.** Tor and OpenSSL are built in, so
+  App Store Connect has to ask about encryption for each build (`YES` is refused without a code from Apple): the answer is standard algorithms in addition to Apple's.
   France needs its own declaration. Details are in
   [docs/TOR.md](https://github.com/OpenLemmyApp/openlemmy-ios/blob/main/docs/TOR.md) and [[Maintenance]].
 - The lowest OS versions are set in three places: `project.yml`, `OpenLemmyKit/Package.swift`

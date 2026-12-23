@@ -117,9 +117,11 @@ from keys.openpgp.org, check the fingerprint, and replace the file in `scripts/t
   only `TorService.swift` and the build script should need to change.
 - **App size.** Tor + OpenSSL + libevent add about 8.6 MB to the app binary (measured 2026-12-19: 28.3 → 36.9 MB). Keep an eye on it
   when updating.
-- **App Store export compliance.** `ITSAppUsesNonExemptEncryption` is `YES` in
-  `project.yml`: Tor and OpenSSL are standard algorithms, but not the ones inside iOS. In App
-  Store Connect answer "standard encryption algorithms instead of, or in addition to, Apple's".
+- **App Store export compliance.** `ITSAppUsesNonExemptEncryption` is left out
+  of `project.yml`, so App Store Connect asks about encryption for each build. `YES` was refused
+  at upload on 2026-12-23 ("Invalid Export Compliance Code"): it needs a code that Apple gives
+  only after approving documents. `NO` would skip the question, though Tor and OpenSSL are
+  standard algorithms that are not the ones inside iOS. In App Store Connect answer "standard encryption algorithms instead of, or in addition to, Apple's".
   Apple asks for a French encryption declaration if the app is sold on the App Store in France;
   until there is one, leave France out of the countries. US rules (15 CFR 742.15(b)) leave out
   publicly available source code with standard cryptography, with no notification, so a yearly
