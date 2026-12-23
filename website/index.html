@@ -11,7 +11,11 @@
 <meta property="og:url" content="https://openlemmy.com/">
 <meta property="og:title" content="OpenLemmy">
 <meta property="og:description" content="Lemmy for iPhone. Built-in Tor. No tracking. Nothing collected. Open source.">
-<meta property="og:image" content="lemmings/lemming-00.svg">
+<meta property="og:image" content="https://openlemmy.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenLemmy: Lemmy, in your pocket. Nobody watching.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
   :root {
@@ -129,6 +133,11 @@
 
   .cta { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
   /* Apple's official badge, unchanged (Apple's marketing guidelines: no edits, at least 40 px tall). */
+  .soon {
+    display: inline-flex; align-items: center; min-height: 54px; padding: 0 20px;
+    border-radius: 10px; border: 1px dashed rgba(255,255,255,.28); color: var(--muted); font-weight: 600;
+  }
+  .soon[hidden], .store[hidden] { display: none; }
   .store { display: inline-block; line-height: 0; border-radius: 10px; transition: transform .15s ease; }
   .store:hover { transform: translateY(-1px); }
   .store img { height: 54px; width: auto; display: block; }
@@ -246,7 +255,8 @@
     </p>
 
     <div class="cta">
-      <a class="store" id="store" href="https://github.com/OpenLemmyApp/openlemmy-ios">
+      <span class="soon" id="soon">Coming soon to the App Store</span>
+      <a class="store" id="store" href="https://apps.apple.com/" hidden>
         <img src="app-store-badge.svg" alt="Download on the App Store" width="162" height="54">
       </a>
       <a class="ghost" href="https://github.com/OpenLemmyApp/openlemmy-ios">
@@ -430,7 +440,12 @@
 <script>
   // The App Store link: put the real one here once the app is live.
   const APP_STORE_URL = "";
-  if (APP_STORE_URL) document.getElementById("store").href = APP_STORE_URL;
+  if (APP_STORE_URL) {
+    const store = document.getElementById("store");
+    store.href = APP_STORE_URL;
+    store.hidden = false;
+    document.getElementById("soon").hidden = true;
+  }
 
   // The lemming in the corner changes its look every 2 seconds.
   // The heads are in the page itself, so they show however it is opened.

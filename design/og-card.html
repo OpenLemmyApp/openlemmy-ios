@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- The website's share picture (website/og.png). Render it with design/make_og.sh. -->
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    width: 1200px; height: 630px; overflow: hidden; position: relative; color: #f5f7fb;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif; background-color: #000;
+    background-image:
+      radial-gradient(circle at center, rgba(255,255,255,.16) 1.3px, transparent 1.6px),
+      linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+    background-size: 24px 24px, 96px 96px, 96px 96px;
+  }
+  .logo { position: absolute; left: 72px; top: 64px; height: 84px; }
+  h1 { position: absolute; left: 72px; top: 212px; width: 680px; font-size: 84px; line-height: 1.04; letter-spacing: -.035em; }
+  h1 span { color: #9aa3b2; }
+  p { position: absolute; left: 72px; bottom: 64px; font-size: 30px; color: #c3cad6; }
+  .phone { position: absolute; left: 800px; top: 70px; width: 320px; border-radius: 46px; border: 9px solid #1b1d22; overflow: hidden; transform: rotate(5deg); }
+  .phone img { display: block; width: 100%; }
+</style>
+<img class="logo" src="../website/logo.svg">
+<h1>Lemmy, in your pocket. <span>Nobody watching.</span></h1>
+<p>Free and open source for iPhone · openlemmy.com</p>
+<div class="phone"><img src="../website/shots/feed.png"></div>

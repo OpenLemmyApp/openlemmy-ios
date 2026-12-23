@@ -23,14 +23,16 @@ open http://127.0.0.1:8000.
 
 ## When the app is on the App Store
 
-Put its link in `APP_STORE_URL` at the bottom of `index.html` (until then the button opens
-the GitHub repository), and use the same address as the Marketing URL in App Store Connect.
+Put its link in `APP_STORE_URL` at the bottom of `index.html` (until then the page says
+"Coming soon to the App Store" instead of showing the badge), and use the same address as the Marketing URL in App Store Connect.
 
 ## Files
 
 - `lemmings/` — the changing heads, drawn by `python3 design/make_lemming.py web`
 - `shots/` — two app screenshots (made-up data, see `store/screenshots`)
 - `logo.svg`, `favicon.svg` — from `design/logo`
+- `og.png` — the picture shown when the link is shared, 1200×630, made from
+  `design/og-card.html` with `sh design/make_og.sh`
 - `app-store-badge.svg` — Apple's official "Download on the App Store" badge, from
   Apple's Marketing Resources; use it unchanged, as Apple's guidelines ask
 
