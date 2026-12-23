@@ -456,42 +456,9 @@ def sheet():
     print("wrote", os.path.join(OUT, "parts-sheet.png"))
 
 
-# --- Heads for the website ---------------------------------------------------------
-
-WEB = os.path.join(HERE, "..", "website", "lemmings")
-WEB_LOOKS = [
-    {},
-    {"fur": "orange", "gel": "blue", "eyes": "happy", "mouth": "smile", "cheeks": "blush"},
-    {"fur": "charcoal", "gel": "gold", "eyes": "normal", "mouth": "cat", "glasses": "sun"},
-    {"fur": "pink", "gel": "purple", "eyes": "hearts", "mouth": "grin", "cheeks": "blush"},
-    {"fur": "sand", "gel": "green", "eyes": "wink", "mouth": "tongue", "hat": "cap"},
-    {"fur": "grey", "gel": "teal", "eyes": "normal", "mouth": "smile", "glasses": "nerd"},
-    {"fur": "white", "gel": "red", "eyes": "stars", "mouth": "o", "hat": "party"},
-    {"fur": "orange", "gel": "graphite", "eyes": "sleepy", "mouth": "flat", "hat": "beanie"},
-    {"fur": "charcoal", "gel": "ice", "eyes": "surprised", "mouth": "o", "cheeks": "freckles"},
-    {"fur": "sand", "gel": "pink", "eyes": "happy", "mouth": "cat", "hat": "crown"},
-    {"fur": "white", "gel": "orange", "eyes": "angry", "mouth": "flat", "glasses": "monocle"},
-    {"fur": "pink", "gel": "blue", "eyes": "closed", "mouth": "smile", "cheeks": "blush", "hat": "santa"},
-]
-
-
-def web_heads():
-    """Heads with nothing behind them, one SVG each, for the website's changing lemming."""
-    os.makedirs(WEB, exist_ok=True)
-    for i, look in enumerate(WEB_LOOKS):
-        spec = dict(look, bg="none")
-        path = os.path.join(WEB, f"lemming-{i:02}.svg")
-        with open(path, "w") as f:
-            f.write('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">'
-                    f'{lemming(spec, f"l{i}")}</svg>')
-    print("wrote", len(WEB_LOOKS), "heads to", os.path.normpath(WEB))
-
-
 if __name__ == "__main__":
     import sys
     if len(sys.argv) > 1 and sys.argv[1] == "app":
         app_layers()
-    elif len(sys.argv) > 1 and sys.argv[1] == "web":
-        web_heads()
     else:
         sheet()

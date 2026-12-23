@@ -47,9 +47,9 @@ The README covers building and the feature list. This wiki goes one level deeper
 - [[News, My Town and My Lemming|News-Town-Lemming]]
 
 **Working on the project**
-- [[Testing]]: kit tests, the network path guard, the local test server, live tests
+- [[Testing]]: kit tests, the network path guard, the local test server, tests that use the network
 - [[Building and releasing|Building-and-Releasing]]: XcodeGen, Tor build, design scripts,
-  App Store, website
+  App Store
 - [[Localization]]
 - [[Decisions]]: the reasons behind choices that come up again and again
 - [[Maintenance]]: everything that needs a look now and then, with how to do it

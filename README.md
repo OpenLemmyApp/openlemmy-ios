@@ -57,12 +57,11 @@ The minimum iOS version is 18. Liquid Glass styling appears automatically on iOS
 
 ### Tests
 
-The networking and model layer lives in the `OpenLemmyKit` Swift package and is tested with Swift Testing on macOS:
+The networking and model layer lives in the `OpenLemmyKit` Swift package and is tested with Swift Testing on macOS. Anything that needs a Lemmy server is tried on the local one in [scripts/testserver](scripts/testserver/README.md), never on other people's instances:
 
 ```sh
 cd OpenLemmyKit
 swift test                       # offline tests against recorded fixtures
-OPENLEMMY_LIVE=1 swift test      # also hits lemmy.world (v3) and voyager.lemmy.ml (v4), read-only
 OPENLEMMY_TOR_LIVE=1 swift test --filter "Tor live"   # starts the real Tor client and checks it
 OPENLEMMY_TOR_BRIDGES_LIVE=1 swift test --filter "Tor bridges live"   # Tor through Snowflake, then obfs4
 OPENLEMMY_REDGIFS_LIVE=1 swift test --filter "RedGifs"  # asks RedGifs' API for a video (add OPENLEMMY_TOR_LIVE=1 where it is blocked)
@@ -108,13 +107,17 @@ The UI only sees the `LemmyClient` protocol. Each API version has its own wire t
 
 - Login tokens live in the Keychain (this device only, never synced) and are only sent to the instance they belong to; redirects to another host or to plain HTTP are refused.
 - Links in posts and comments open only if they are web or email links, so content cannot trigger calls, other apps' deep links or local files.
-- No analytics, no tracking, no servers of our own. The privacy manifest declares no collected data.
+- No analytics, no tracking, no server of ours behind the app. The privacy manifest declares no collected data.
 - Photos are redrawn before upload, so GPS position, camera model and other metadata never leave the device. Large photos are scaled to 2560 px.
 - Uploads only go to the account's own instance. An image you remove, or leave behind by closing the composer, is deleted from the instance again.
 - Images in posts are loaded from wherever the post points, which shows your IP address to that host, unless Tor is on.
 - Web links open in a Safari view inside the app, with its own cookies and history apart from Safari's (can be turned off). With Tor on they don't: the app asks first, since neither the Safari view nor the browser uses Tor.
 - Instances' onion addresses work with Tor on (plain HTTP is allowed only to `.onion`, which Tor encrypts itself); without Tor they are refused before anything goes out.
 - With Tor on, every request (API, pictures, videos) goes through Tor, or fails while Tor isn't connected; it never falls back to a direct connection. Tor resolves host names, so the phone's DNS sees nothing. Sign-in through another service (a web page) is turned off, and links that leave the app ask first. How Tor is built and kept up to date: [docs/TOR.md](docs/TOR.md).
+
+## Website
+
+[openlemmy.com](https://openlemmy.com) lives in [openlemmy-website](https://github.com/OpenLemmyApp/openlemmy-website). Its privacy, terms and licence pages are made from the files in this repository.
 
 ## Roadmap
 

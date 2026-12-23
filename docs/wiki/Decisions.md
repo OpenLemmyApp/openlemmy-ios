@@ -88,8 +88,7 @@ made.
 
 ## Testing
 
-- **Real accounts are touched last and carefully.** Features were built first, then tested on
-  local test servers, then on real accounts only with explicit test content, cleaned up
-  afterwards.
+- **No tests on real instances.** Automated test actions look like spam to an instance and
+  cost its admins time, so features are tested on the local test servers only.
 - **OAuth was never tried with a real provider**, at the owner's request. It was tested against
   a fake OIDC server on the local test instance.

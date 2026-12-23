@@ -1,7 +1,11 @@
 # Testing
 
-There are three layers: fast kit tests, opt-in live tests, and manual tests in the simulator
-and on a phone against local test servers and, carefully, real accounts.
+There are three layers: fast kit tests, opt-in tests that use the network, and manual tests in
+the simulator against local test servers.
+
+**Don't test on other people's instances.** No test posts, votes, messages, uploads or
+sign-ins there, by hand or by script, not even with your own account: it looks like spam, can
+get the account banned, and costs volunteer admins time. Use the local test server below.
 
 ## Kit tests (Swift Testing, macOS)
 
@@ -36,10 +40,9 @@ There are about 300 tests in 60 suites, and they run in seconds. They cover:
 
 The app target has no unit tests. Anything worth testing is moved into the kit.
 
-## Live tests (opt-in, read-only)
+## Tests that use the network (opt-in, read-only)
 
 ```sh
-OPENLEMMY_LIVE=1 swift test                                   # lemmy.world (v3), voyager.lemmy.ml (v4)
 OPENLEMMY_TOR_LIVE=1 swift test --filter "Tor live"           # starts the real Tor client
 OPENLEMMY_TOR_BRIDGES_LIVE=1 swift test --filter "Tor bridges live"
 OPENLEMMY_REDGIFS_LIVE=1 swift test --filter "RedGifs"
@@ -52,7 +55,10 @@ The Tor live test checks four things:
 - an instance and a picture load;
 - "network off" really makes requests fail.
 
-Run it after every Tor update (see [[Maintenance]]).
+Run it after every Tor update (see [[Maintenance]]). It only reads, signed out.
+
+The suites behind `OPENLEMMY_LIVE=1` read from public instances. They are off by default and
+not part of any routine: use the fixtures and the local test server instead.
 
 ## The local test server
 
@@ -77,20 +83,9 @@ scripts/testserver/down.sh
 - Known server quirks that look like app bugs are listed in its README: the slow x86 image under
   Rosetta, the 1.0-beta.3 captcha 404, no admin-report badge on 1.0, and so on.
 
-## Manual and live tests with real accounts
+## On a real phone
 
-The owner's rules for testing with their two real accounts:
-
-- Messages between the two accounts are fine, as long as they are clearly test messages.
-  Pictures marked "test" and a test PDF may be attached.
-- Votes and saves are allowed in the owner's test community; clean them up afterwards. Posts
-  there are marked as tests, then deleted.
-- No messages or comments to other people. No reports on real instances. Avoid opening real
-  posts or chats, which changes read state.
-- Never type the real password, change the real profile picture without asking, solve a
-  captcha, or remove the accounts from the simulator.
-
-The checklist of what was tested where is kept outside the repository. Things that only a real phone can show remain the owner's to test:
+Some things only show on a real phone, in normal use:
 
 - Face ID;
 - the app lock after a real background;

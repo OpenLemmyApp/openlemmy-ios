@@ -71,7 +71,6 @@ which itself comes from the Lemmy logo (CC BY-SA 4.0).
 
 - `python3 design/make_lemming.py app` writes the layers into
   `OpenLemmy/Resources/Assets.xcassets/Lemming`.
-- `… web` writes the heads for the website.
 - With no argument it draws a sample sheet (`design/lemming/parts-sheet.png`).
 
 The card's background colours match `BACKGROUNDS` in that script. See

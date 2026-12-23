@@ -94,7 +94,7 @@ instance when the picker opens, so the list only needs hosts. Every few months:
 
 ## Lemmy releases
 
-- **A new 0.19.x** usually needs nothing. Run the live tests.
+- **A new 0.19.x** usually needs nothing. Try it on the local test server (see [[Testing]]).
 - **1.0 final and later.** `docs/API_COVERAGE.md` was built against lemmy-js-client `main`
   in December 2026, and the test server runs `1.0.0-beta.3`. When 1.0 is released:
   - move `scripts/testserver/docker-compose.yml` to the release image;

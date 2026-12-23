@@ -64,7 +64,7 @@ See `design/ATTRIBUTION.md`.
 | Script | Writes |
 | --- | --- |
 | `make_icon.py` | `OpenLemmy/Resources/AppIcon.icon`, every alternate icon in `Resources/AlternateIcons`, and their previews. **It overwrites changes made in Icon Composer** |
-| `make_lemming.py app` / `web` / (none) | My Lemming's layers into `Assets.xcassets/Lemming`, heads for the website, or a parts sheet |
+| `make_lemming.py app` / (none) | My Lemming's layers into `Assets.xcassets/Lemming`, or a parts sheet |
 | `make_logo.py` | `design/logo/`: horizontal and stacked logos, SVG and PNG, with the text in Inter turned into outlines |
 | `make_menu_mark.py` | `Assets.xcassets/LemmyMark`: the Lemmy logo as a one-colour template PDF for the side menu |
 | `svg_to_pdf.swift`, `svg_to_png.swift`, `text_to_path.swift` | Helpers the scripts call |
@@ -85,11 +85,14 @@ notes for App Review.
 
 ## Website
 
-`website/` is a static page with no build step, frameworks, trackers, cookies or third-party
-requests, deployed on Vercel with `website` as the root directory, at https://openlemmy.com
-(`robots.txt` and `sitemap.xml` name that address). When the app is on the
-App Store, put its link in `APP_STORE_URL` at the bottom of `index.html`. The page links to this
-wiki. See `website/README.md`.
+https://openlemmy.com has its own repository, [openlemmy-website](https://github.com/OpenLemmyApp/openlemmy-website),
+with its setup in the README. Three things there depend on this repository:
+
+- **Texts:** `/privacy`, `/terms` and `/acknowledgements` are made from `PRIVACY.md`,
+  `TERMS.md` and `ACKNOWLEDGEMENTS.md` here when the site is built. After changing one,
+  redeploy the site. Don't move or rename the files: the site's build and the app read them.
+- **Links:** the App Store listing points to `/privacy` and `/support` there.
+- **Artwork:** its lemming heads are drawn with `design/make_lemming.py`.
 
 ## Release checklist
 
@@ -101,3 +104,4 @@ wiki. See `website/README.md`.
 4. Check that the translations are complete (see [[Localization]]).
 5. Answer export compliance (above).
 6. Archive in Xcode, upload, and fill in "What's New" from `store/APP_STORE.md`.
+7. After the first release, put the App Store link on the website (see its README).

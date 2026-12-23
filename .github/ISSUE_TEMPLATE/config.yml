@@ -3,3 +3,6 @@ contact_links:
   - name: Ideas and questions
     url: https://github.com/OpenLemmyApp/openlemmy-ios/discussions
     about: Ask how something works, or suggest something new.
+  - name: Write to us without a GitHub account
+    url: https://openlemmy.com/support
+    about: Not public. Good for anything with private details in it.

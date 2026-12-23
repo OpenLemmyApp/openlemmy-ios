@@ -203,7 +203,7 @@ Notifications (bell): replies, mentions and moderator notes only. Each tab has i
   first open (up to 100 pages), then only the newest page.
 - **Notifications "mark all read"** marks the shown notifications one by one, because the
   server's call would also mark private messages read.
-- **To test with real accounts later:** full download on an account with many messages, the
+- **Shows only in daily use:** full download on an account with many messages, the
   badge after a new message arrives, Face ID lock on a real phone, v4 unread counts, and
   that opening a chat updates the badge.
 
