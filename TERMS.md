@@ -1,6 +1,6 @@
 # Terms of Use
 
-_Last updated: 21 December 2026_
+_Last updated: 23 December 2026_
 
 These terms cover your use of the OpenLemmy app ("the app"). By using it you agree to
 them. If you don't, please don't use the app.
@@ -84,4 +84,5 @@ These terms may change. The current version is always in the repository at
 
 ## 11. Contact
 
-Open a discussion at <https://github.com/OpenLemmyApp/openlemmy-ios/discussions>.
+Write to us at <https://openlemmy.com/support>, or open a public discussion at
+<https://github.com/OpenLemmyApp/openlemmy-ios/discussions>.

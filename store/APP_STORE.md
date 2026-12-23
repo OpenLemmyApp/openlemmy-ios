@@ -14,8 +14,8 @@ Apple's; each text here fits them (character counts in brackets).
 | Secondary category | News |
 | Price | Free, no in-app purchases |
 | Licence | GPL-3.0 (open source) |
-| Privacy Policy URL | https://github.com/OpenLemmyApp/openlemmy-ios/blob/main/PRIVACY.md |
-| Support URL | https://github.com/OpenLemmyApp/openlemmy-ios/discussions |
+| Privacy Policy URL | https://openlemmy.com/privacy |
+| Support URL | https://openlemmy.com/support |
 | Marketing URL | https://openlemmy.com |
 | Copyright | 2026 OpenLemmy contributors |
 
@@ -95,10 +95,10 @@ Free. Open source. Yours.
 ### Keywords (100)
 
 ```
-lemmy,fediverse,reddit,federated,tor,privacy,forum,community,news,open source,activitypub,client
+lemmy,fediverse,federated,tor,privacy,forum,community,news,open source,activitypub,client
 ```
 
-[96]
+[89] No names of other companies: Apple can refuse them here (Guideline 2.3.7).
 
 ### What's New (first release)
 
@@ -170,10 +170,10 @@ OpenLemmy bağımsız bir projedir, Lemmy geliştiricileri tarafından yapılmam
 ### Keywords (100)
 
 ```
-lemmy,fediverse,reddit,tor,gizlilik,forum,topluluk,haber,açık kaynak,federe,sosyal,activitypub
+lemmy,fediverse,tor,gizlilik,forum,topluluk,haber,açık kaynak,federe,sosyal,activitypub
 ```
 
-[94]
+[87]
 
 ### What's New
 

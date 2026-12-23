@@ -1,20 +1,23 @@
 # Privacy Policy
 
-_Last updated: 21 December 2026_
+_Last updated: 23 December 2026_
 
 OpenLemmy is a free, open-source iOS app for reading and taking part in
 [Lemmy](https://join-lemmy.org), a federated network of communities. This page says
-plainly what happens to your information when you use it.
+plainly what happens to your information when you use it. The website, openlemmy.com, has its
+own section below.
 
 ## The short version
 
-- **We have no servers.** OpenLemmy is only an app. There is no OpenLemmy account, no
-  OpenLemmy backend and no OpenLemmy database.
-- **We collect nothing.** No analytics, no tracking, no advertising, no crash-reporting
+- **The app has no server behind it.** There is no OpenLemmy account, and the app sends us
+  nothing.
+- **The app collects nothing.** No analytics, no tracking, no advertising, no crash-reporting
   SDKs, no third-party SDKs of any kind. The developer receives no data from the app.
 - **We are not a data controller for your Lemmy data.** What you post, vote on or send
   goes from your phone straight to the Lemmy instance you chose. That instance's own
   privacy policy applies to it.
+- **If you write to us** through the form on our website, we keep what you typed for up to
+  90 days, to help you. That is the only information we hold.
 - **What stays on your phone stays on your phone.** Settings, drafts, your lemming, your
   saved message archive and your sign-in tokens are kept on the device only.
 
@@ -88,6 +91,27 @@ open or post.
 The app does not use your location, contacts, microphone, camera, advertising identifier
 or any tracking.
 
+## Website and support
+
+This part is about openlemmy.com, not the app.
+
+- **Reading the site:** no analytics, no tracking and no cookies. The site is hosted by
+  Vercel, which processes technical data such as your IP address to deliver the pages and
+  keep the service safe.
+- **The support form:** we receive only what you type: your message, and your name and email
+  address if you give them. We use it to answer you and to fix problems, and for nothing else.
+  Please don't send passwords or other people's private information.
+- **Where it is kept:** in a database hosted by Neon that only the developer reads. If we
+  answer you, the answer goes by email, so a copy stays in our mailbox and yours.
+- **How long:** messages are deleted from the database after 90 days, or sooner once they are
+  dealt with. The database provider's backups may hold them a little longer.
+- **Against spam:** to limit how many messages one sender can send in a day, we keep a
+  scrambled code made from the IP address, not the address itself. The code changes every day
+  and is deleted after a day.
+
+Your message is handled because you asked us to help you. You can ask for a copy of it or have
+it deleted earlier: write through the same form, from the same email address.
+
 ## Apple
 
 Apple runs the App Store and may collect information about downloads, and (if you have
@@ -102,7 +126,8 @@ shows it).
 
 ## Your rights
 
-Because we hold no data about you, there is nothing for us to give you, correct or delete.
+The app gives us no data about you, so for the app there is nothing for us to give you,
+correct or delete. For messages you sent through the website, see "Website and support".
 For data held by a Lemmy instance (your posts, comments, messages, profile), contact that
 instance's administrators or use its settings; the app also lets you delete your account
 on your instance from Settings.
@@ -114,5 +139,6 @@ history shows every change. The app always shows the current version.
 
 ## Contact
 
-Questions about this policy: open a discussion at
+Questions about this policy: write to us at <https://openlemmy.com/support>, no account
+needed, or open a public discussion at
 <https://github.com/OpenLemmyApp/openlemmy-ios/discussions>.
