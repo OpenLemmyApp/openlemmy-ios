@@ -30,7 +30,8 @@ xcodebuild -project OpenLemmy.xcodeproj -scheme OpenLemmy -configuration Debug \
 
 ## `project.yml`
 
-- Bundle id `me.arifcinartekin.openlemmy`, Swift 6, iOS 18.
+- Bundle id `com.openlemmy.app`, Swift 6, iOS 18. It was `me.arifcinartekin.openlemmy` until 2026-12-23, before the first
+  upload; once a build is in App Store Connect it can't change any more.
 - `INFOPLIST_FILE: OpenLemmy/Info.plist` holds only:
   - the App Transport Security exception for `.onion`;
   - the Photos *add-only* usage text;
@@ -85,7 +86,8 @@ notes for App Review.
 ## Website
 
 `website/` is a static page with no build step, frameworks, trackers, cookies or third-party
-requests, deployed on Vercel with `website` as the root directory. When the app is on the
+requests, deployed on Vercel with `website` as the root directory, at https://openlemmy.com
+(`robots.txt` and `sitemap.xml` name that address). When the app is on the
 App Store, put its link in `APP_STORE_URL` at the bottom of `index.html`. The page links to this
 wiki. See `website/README.md`.
 

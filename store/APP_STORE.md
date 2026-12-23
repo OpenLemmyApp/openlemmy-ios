@@ -16,7 +16,7 @@ Apple's; each text here fits them (character counts in brackets).
 | Licence | GPL-3.0 (open source) |
 | Privacy Policy URL | https://github.com/OpenLemmyApp/openlemmy-ios/blob/main/PRIVACY.md |
 | Support URL | https://github.com/OpenLemmyApp/openlemmy-ios/discussions |
-| Marketing URL | the website's address once it is live on Vercel |
+| Marketing URL | https://openlemmy.com |
 | Copyright | 2026 OpenLemmy contributors |
 
 ### Subtitle (30 characters)

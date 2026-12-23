@@ -9,7 +9,7 @@
 - The list and the active id live in UserDefaults (`AccountList`). Only hosts that are
   already clean are kept, because clients build URLs from them.
 - **Tokens never go into that list.** `KeychainTokenStore` keeps them as generic passwords
-  under the service `me.arifcinartekin.openlemmy.tokens`, with
+  under the service `com.openlemmy.app.tokens`, with
   `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`. They never sync to iCloud and never go
   to another device through a backup.
 - Several accounts can be signed in at once, also on the same instance. Switching is

@@ -7,7 +7,7 @@ uploaded or sent to a server of ours (there are none).
 | What | Where | Protection |
 | --- | --- | --- |
 | Account list (host, name, avatar URL, API version) | UserDefaults | App sandbox |
-| Login tokens | Keychain, service `me.arifcinartekin.openlemmy.tokens` | `AfterFirstUnlockThisDeviceOnly`, never synced or restored to another device |
+| Login tokens | Keychain, service `com.openlemmy.app.tokens` | `AfterFirstUnlockThisDeviceOnly`, never synced or restored to another device |
 | Kept private messages and chat organisation | `ChatArchive`: one `.chats` file per account | AES-GCM with a Keychain key (`WhenUnlockedThisDeviceOnly`), complete file protection, excluded from backups |
 | Secret word for hidden chats | Keychain | PBKDF2-SHA256, 200,000 rounds, random salt; only the hash is kept |
 | Drafts of posts and replies | `Application Support/Drafts.json` (`DraftStore`) | Complete file protection, excluded from backups |

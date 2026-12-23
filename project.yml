@@ -1,6 +1,6 @@
 name: OpenLemmy
 options:
-  bundleIdPrefix: me.arifcinartekin
+  bundleIdPrefix: com.openlemmy
   deploymentTarget:
     iOS: "18.0"
   developmentLanguage: en
@@ -26,7 +26,7 @@ targets:
     scheme: {}
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: me.arifcinartekin.openlemmy
+        PRODUCT_BUNDLE_IDENTIFIER: com.openlemmy.app
         GENERATE_INFOPLIST_FILE: YES
         # Only the onion-services exception for App Transport Security; the rest is generated.
         INFOPLIST_FILE: OpenLemmy/Info.plist

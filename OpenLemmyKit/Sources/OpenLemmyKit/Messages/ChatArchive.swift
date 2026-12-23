@@ -294,7 +294,7 @@ public protocol SecretStore: Sendable {
 public struct KeychainSecretStore: SecretStore {
     public let service: String
 
-    public init(service: String = "me.arifcinartekin.openlemmy.chats") {
+    public init(service: String = "com.openlemmy.app.chats") {
         self.service = service
     }
 

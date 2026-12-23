@@ -7,6 +7,16 @@ A static page: no build step, no frameworks, no trackers, no cookies, no third-p
 1. New Project → import the repository.
 2. **Root Directory:** `website`. **Framework Preset:** Other. Leave the build command empty.
 3. Deploy.
+4. **Settings → Domains:** add `openlemmy.com` as the main address and let
+   `www.openlemmy.com` redirect to it, not the other way round: `sitemap.xml`, `robots.txt` and
+   the page's canonical link all name the address without `www`.
+
+## Google Search Console
+
+Add `openlemmy.com` as a **Domain** property and put the TXT record it gives you in the
+domain's DNS; no file or tag is needed on the site. Then submit
+`https://openlemmy.com/sitemap.xml` under Sitemaps. When the page changes noticeably, update
+`<lastmod>` in `sitemap.xml`; a new page needs its own `<url>` there.
 
 To try it locally: `python3 -m http.server 8000 --bind 127.0.0.1` inside this folder, then
 open http://127.0.0.1:8000.

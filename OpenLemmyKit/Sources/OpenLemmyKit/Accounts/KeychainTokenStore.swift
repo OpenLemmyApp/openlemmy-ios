@@ -5,7 +5,7 @@ import Security
 public struct KeychainTokenStore: TokenStore {
     public let service: String
 
-    public init(service: String = "me.arifcinartekin.openlemmy.tokens") {
+    public init(service: String = "com.openlemmy.app.tokens") {
         self.service = service
     }
 
