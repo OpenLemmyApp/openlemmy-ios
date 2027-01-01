@@ -81,6 +81,9 @@ whoever publishes the app.
   appears.
 - App Review requirements the app meets: account deletion (5.1.1(v)); reporting, blocking and
   NSFW controls for user-generated content (1.2).
+  NSFW can only be turned on at the instance's website (see [[Feeds-and-Posts]]).
+- The app is iPhone only for now (`TARGETED_DEVICE_FAMILY` in `project.yml`), so no iPad
+  screenshots are needed.
 
 ## Website
 
