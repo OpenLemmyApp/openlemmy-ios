@@ -73,9 +73,8 @@ The Inter font (SIL OFL 1.1) is in `design/fonts` and is used only for the logos
 
 ## App Store
 
-`store/APP_STORE.md` holds the English and Turkish texts, keywords, the privacy label (no data
-collected), the age-rating answers (user-generated content with reporting and blocking) and
-notes for App Review.
+The listing texts, questionnaire answers and review notes are kept outside this repository, by
+whoever publishes the app.
 
 - **Screenshots** (`store/screenshots/iphone-6.9/`, 1320×2868): every name, post and picture
   in them is made up, served by a throwaway local mock server. No real person or account
@@ -103,5 +102,5 @@ with its setup in the README. Three things there depend on this repository:
    `xcodegen generate`.
 4. Check that the translations are complete (see [[Localization]]).
 5. Answer export compliance (above).
-6. Archive in Xcode, upload, and fill in "What's New" from `store/APP_STORE.md`.
+6. Archive in Xcode, upload, and fill in "What's New".
 7. After the first release, put the App Store link on the website (see its README).

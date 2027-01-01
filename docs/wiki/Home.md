@@ -63,6 +63,6 @@ The README covers building and the feature list. This wiki goes one level deeper
 | `docs/ROADMAP.md` | Non-API work: what was planned, decided and built |
 | `docs/API_COVERAGE.md` | Every Lemmy endpoint and whether the app uses it |
 | `scripts/testserver/README.md` | The local Lemmy 0.19 and 1.0 test servers |
-| `store/APP_STORE.md` | App Store texts, privacy label, notes for review |
+| `store/screenshots/` | App Store screenshots, with made-up content |
 | `PRIVACY.md`, `TERMS.md`, `ACKNOWLEDGEMENTS.md` | Read by the app from GitHub at run time |
 | `design/ATTRIBUTION.md` | Where the icon and logos come from, and their licence |

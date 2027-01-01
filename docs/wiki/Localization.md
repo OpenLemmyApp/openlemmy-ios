@@ -43,5 +43,5 @@ with `-AppleLanguages "(tr)"`.
 
 1. In Xcode, open the catalog and add the language.
 2. Translate every entry, including the manual kit entries.
-3. Translate `store/APP_STORE.md` for the store listing.
+3. Ask the maintainer for the store listing's texts if you want to translate those too.
 4. Check that long words fit, especially in the tab bar, chips and buttons.
