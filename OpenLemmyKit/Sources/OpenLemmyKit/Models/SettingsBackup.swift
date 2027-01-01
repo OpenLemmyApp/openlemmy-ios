@@ -173,6 +173,8 @@ public struct SettingsBackup: Sendable, Hashable {
     private func overlay(_ key: String, on current: [String: JSONValue], target: APIVersion) -> JSONValue {
         var result = current
         for (name, value) in fields[key]?.object ?? [:] where Self.restorable.contains(name) {
+            // A file can turn NSFW off, never on: that is done on the instance's website only.
+            if name == "show_nsfw", value == .bool(true) { continue }
             switch (value, current[name]) {
             case (.bool, .bool?): result[name] = value
             case (.string, .string?) where version == target: result[name] = value

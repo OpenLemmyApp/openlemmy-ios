@@ -29,7 +29,8 @@ final class ProfileModel {
         }
         comments = CommentPageModel { client, cursor in
             var page = try await client.personComments(id: personID, cursor: cursor)
-            page.items.removeAll(where: \.isDeleted)
+            let policy = FeedModel.nsfwPolicySource()
+            page.items.removeAll { $0.isDeleted || policy.hides($0) }
             return page
         }
     }

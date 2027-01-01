@@ -249,9 +249,20 @@ struct NSFWPolicyTests {
         let all = NSFWPolicy(accountShowsNSFW: true)
         #expect(all.allows(post(nsfw: true, community: 2), in: .frontPage))
 
-        // When the account hides NSFW the instance already leaves it out; nothing to add.
-        let accountOff = NSFWPolicy(accountShowsNSFW: false, showOnFrontPage: false)
-        #expect(accountOff.allows(post(nsfw: true, community: 2), in: .frontPage))
+    }
+
+    @Test func accountOffHidesEverywhere() {
+        let off = NSFWPolicy(accountShowsNSFW: false, ownPersonID: 7)
+        for place in [FeedPlace.frontPage, .list, .chosen] {
+            #expect(!off.allows(post(nsfw: true, community: 2), in: place))
+            #expect(!off.allows(post(nsfw: false, community: 2, communityNSFW: true), in: place))
+            #expect(off.allows(post(nsfw: false, community: 2), in: place))
+            // Yours stay, to edit or delete.
+            #expect(NSFWPolicy(accountShowsNSFW: false, ownPersonID: 1).allows(post(nsfw: true, community: 2), in: place))
+        }
+        #expect(off.hides(post(nsfw: false, community: 2, communityNSFW: true).community))
+        #expect(!off.hides(post(nsfw: true, community: 2).community))
+        #expect(!NSFWPolicy(accountShowsNSFW: true).hides(post(nsfw: true, community: 2)))
     }
 
     @Test func blur() {
@@ -271,9 +282,10 @@ struct NSFWPolicyTests {
         let nowhere = NSFWPolicy(accountShowsNSFW: true, blurScope: .nowhere)
         #expect(!nowhere.blurs(nsfw, in: .frontPage))
         #expect(NSFWPolicy.signedOut.blurs(nsfw, in: .chosen))
-        // Guests see no NSFW on All or Local, only where they open it on purpose.
+        // Guests see no NSFW at all.
         #expect(!NSFWPolicy.signedOut.allows(nsfw, in: .frontPage))
         #expect(NSFWPolicy.signedOut.allows(safe, in: .frontPage))
-        #expect(NSFWPolicy.signedOut.allows(nsfw, in: .chosen))
+        #expect(!NSFWPolicy.signedOut.allows(nsfw, in: .chosen))
+        #expect(NSFWPolicy.signedOut.hides(nsfw))
     }
 }

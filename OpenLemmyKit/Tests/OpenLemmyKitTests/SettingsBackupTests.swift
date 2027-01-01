@@ -58,10 +58,11 @@ struct SettingsBackupTests {
         #expect(body["bio"] == .string("My bio"))
         #expect(body["matrix_id"] == .string("@me:m.test"))
         #expect(body["settings"]?.object == [
-            "id": .int(8), "person_id": .int(9), "show_nsfw": .bool(true), "theme": .string("darkly"),
+            "id": .int(8), "person_id": .int(9), "show_nsfw": .bool(false), "theme": .string("darkly"),
             "default_sort_type": .string("New"), "default_listing_type": .string("All"),
             "admin": .bool(false), "new_field": .bool(true),
         ])
+        // The file has NSFW on; it can only be turned on at the instance's website.
         #expect(body["vote_display_mode_settings"]?.object == ["local_user_id": .int(8), "score": .bool(false), "upvotes": .bool(true)])
         #expect(body["followed_communities"] == .array([.string("https://a.test/c/one")]))
         #expect(body["blocked_instances"] == .array([.string("bad.test")]))
@@ -78,7 +79,7 @@ struct SettingsBackupTests {
         let all = Set(SettingsBackup.Part.allCases)
         let up = try #require(try SettingsBackup(file: v3File)
             .request(restoring: all, account: account(v4User, extra: #","keyword_blocks":["a","b"]"#), on: .v4).object)
-        #expect(up["settings"]?.object?["show_nsfw"] == .bool(true))
+        #expect(up["settings"]?.object?["show_nsfw"] == .bool(false))
         #expect(up["settings"]?.object?["default_listing_type"] == .string("local"), "spelled differently, so left alone")
         #expect(up["blocked_instances_communities"] == .array([.string("bad.test")]))
         #expect(up["blocked_instances"] == nil)

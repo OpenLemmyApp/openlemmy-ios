@@ -18,7 +18,7 @@ struct SignUpTests {
             FakeServer.respond(on: host, json: Data(#"{"registration_created":true,"verify_email_sent":true}"#.utf8))
             let result = try await client.signUp(SignUpForm(
                 username: "quiet_harbor_482", password: "correct horse", email: "a@b.test",
-                answer: "Hello", captchaID: "id", captchaAnswer: "AbC", showNSFW: true))
+                answer: "Hello", captchaID: "id", captchaAnswer: "AbC"))
             #expect(result == LoginResult(token: nil, registrationCreated: true, verifyEmailSent: true))
             let request = try #require(FakeServer.requests(on: host).first)
             #expect(request.method == "POST")
@@ -31,7 +31,7 @@ struct SignUpTests {
             #expect(sent["answer"] as? String == "Hello")
             #expect(sent["captcha_uuid"] as? String == "id")
             #expect(sent["captcha_answer"] as? String == "AbC")
-            #expect(sent["show_nsfw"] as? Bool == true)
+            #expect(sent["show_nsfw"] as? Bool == false)
         }
     }
 
@@ -43,7 +43,7 @@ struct SignUpTests {
             #expect(result.token == "new")
             let request = try #require(FakeServer.requests(on: host).first)
             let sent = try #require(try JSONSerialization.jsonObject(with: request.body) as? [String: Any])
-            #expect(Set(sent.keys).subtracting(["stay_logged_in"]) == ["username", "password", "password_verify"])
+            #expect(Set(sent.keys).subtracting(["stay_logged_in"]) == ["username", "password", "password_verify", "show_nsfw"])
         }
     }
 

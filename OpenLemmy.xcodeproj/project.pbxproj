@@ -59,6 +59,7 @@
 		56F99FC7304EDAF9CA103F5B /* tor.txt in Resources */ = {isa = PBXBuildFile; fileRef = C488B3DD8BF9F9BEBD71F246 /* tor.txt */; };
 		5864B74182D408C82BFC3149 /* ExternalLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A89D61A42A729BCB3B8F86 /* ExternalLinks.swift */; };
 		5BEC6178A0897E5D747D8353 /* MarkdownEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F752AD2976ED2A6B93E70A17 /* MarkdownEditor.swift */; };
+		5C20BB21A7D350609779190F /* NSFWHiddenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59738442146E60733360D9F3 /* NSFWHiddenView.swift */; };
 		5D9ED57EB7F54588136A3BD1 /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5213B3BAB925D1605180FA4 /* AccountView.swift */; };
 		5E9F362F0AB70F5CFC93D1C3 /* MediaSaver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3373BDF9E400745D812AE14B /* MediaSaver.swift */; };
 		61E084888AB7B24793C9728D /* OpenLemmyTor in Frameworks */ = {isa = PBXBuildFile; productRef = 4F316053A0DBB5BB9A424998 /* OpenLemmyTor */; };
@@ -195,6 +196,7 @@
 		53E1D86F284B49FB96203E3F /* OpenLemmy.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OpenLemmy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5548F3ED6F8E509F934EFDFB /* OpenLemmyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenLemmyApp.swift; sourceTree = "<group>"; };
 		558A0B3A64587C499A212A08 /* MessagesSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessagesSettingsView.swift; sourceTree = "<group>"; };
+		59738442146E60733360D9F3 /* NSFWHiddenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSFWHiddenView.swift; sourceTree = "<group>"; };
 		5C985E0038D4339577278074 /* AppIcon-Sleepy.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = "AppIcon-Sleepy.icon"; sourceTree = "<group>"; };
 		5DB4A63D11E8F5818BE8A817 /* DirectoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectoryViews.swift; sourceTree = "<group>"; };
 		633CBE5B99ABA662D9E34BFF /* MyLemmingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyLemmingView.swift; sourceTree = "<group>"; };
@@ -536,6 +538,7 @@
 			isa = PBXGroup;
 			children = (
 				17BEA279FCA26C0F841D5F9A /* BlockedView.swift */,
+				59738442146E60733360D9F3 /* NSFWHiddenView.swift */,
 				CB925FB95F919E3C744EA9FD /* PostMenu.swift */,
 				C530FBB1CFAA00BCEAD70C7E /* ReportSheet.swift */,
 			);
@@ -803,6 +806,7 @@
 				B4EDDA761B1045D600336506 /* MultiCommunityView.swift in Sources */,
 				C54A1D9E72E54DD0CC69EBF1 /* MyLemmingView.swift in Sources */,
 				4CB2C4C5D8BB79E65C5236F0 /* MyTownView.swift in Sources */,
+				5C20BB21A7D350609779190F /* NSFWHiddenView.swift in Sources */,
 				14650ADB7FCBA157DAE08D8F /* NSFWPrefs.swift in Sources */,
 				C20AEA681B361B0D9DE3315D /* NewChatView.swift in Sources */,
 				E1198D53DC7E0737ECC891F7 /* NewsView.swift in Sources */,
@@ -990,7 +994,6 @@
 				INFOPLIST_KEY_CFBundleDisplayName = OpenLemmy;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -999,7 +1002,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.openlemmy.app;
 				SDKROOT = iphoneos;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -1017,7 +1020,6 @@
 				INFOPLIST_KEY_CFBundleDisplayName = OpenLemmy;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1026,7 +1028,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.openlemmy.app;
 				SDKROOT = iphoneos;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};

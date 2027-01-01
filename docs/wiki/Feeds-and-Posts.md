@@ -104,7 +104,13 @@ an NSFW community should not meet NSFW on the front page. The design is in
 `App/NSFWPrefs.swift`.
 
 - **The account's own switches** live on the instance and apply on the web too:
-  - `show_nsfw` off means the instance sends no NSFW at all;
+  - `show_nsfw` off means no NSFW anywhere in the app. The instance leaves it out of lists, and
+    the app hides what comes another way, such as a link (`NSFWPolicy.hides`,
+    `NSFWHiddenView`). Your own posts stay visible to you.
+  - **The app turns `show_nsfw` off, never on.** App Review Guideline 1.2 allows NSFW from a web
+    service only when the user turned it on at the service's website. So Settings links to
+    `https://<instance>/settings`, sign-up always sends `false`, and restoring a settings backup
+    leaves it alone. Don't add a switch.
   - `blur_nsfw` turns blurring on or off.
 - **The app's finer choices**, per account and on this phone only (`NSFWPrefs`):
   - whether All, Local and Subscribed show NSFW at all, and from where: *everything* or
@@ -113,10 +119,9 @@ an NSFW community should not meet NSFW on the front page. The design is in
     saved) or *nowhere*. "Only in lists" leaves pages you opened on purpose, such as a
     community's page or a post, unblurred.
 - `FeedPlace` says where a post is shown: `frontPage`, a mixed list, or `chosen` (opened on
-  purpose). **Only the front page leaves anything out.** Other places keep the post but may
-  blur it.
-- **Guests** (`NSFWPolicy.signedOut`) see no NSFW on the front page and blurred media
-  everywhere else, as old Reddit did.
+  purpose). With `show_nsfw` on, **only the front page leaves anything
+  out.** Other places keep the post but may blur it.
+- **Guests** (`NSFWPolicy.signedOut`) see no NSFW at all.
 - Until an account's follows have loaded, the policy leaves out what *might* not belong and
   blurs everything, rather than show it for a moment.
 - The community directory leaves NSFW communities out unless asked for, even for accounts that

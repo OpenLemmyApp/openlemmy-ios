@@ -71,9 +71,9 @@ final class FeedModel {
 
     /// Feeds leave out deleted and hidden posts, read ones when the setting says so, and
     /// NSFW posts the NSFW settings leave out. Lists such as saved posts or your history
-    /// show everything they are given.
+    /// show everything they are given, except NSFW when the account doesn't show it.
     private func shows(_ post: Post, policy: NSFWPolicy) -> Bool {
-        if post.isDeleted { return false }
+        if post.isDeleted || policy.hides(post) { return false }
         guard loader == nil || feedPlace != nil else { return true }
         if post.isHidden { return false }
         if post.isRead, UserDefaults.standard.bool(forKey: Self.hideReadKey) { return false }

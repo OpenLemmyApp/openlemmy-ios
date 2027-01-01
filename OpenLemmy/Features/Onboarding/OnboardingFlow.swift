@@ -67,11 +67,50 @@ struct WelcomeView: View {
     @State private var showsTorInfo = false
     @State private var joiningAsGuest = false
     @State private var guestError: String?
+    @State private var document: ProjectDocuments.Document?
 
     /// Where "Look around" reads from: the largest instance, so All has the most in it.
     static let guestHost = "lemmy.world"
 
     var body: some View {
+        // Scrolls only where it doesn't fit: small phones and large text.
+        ViewThatFits(in: .vertical) {
+            content
+            ScrollView { content }
+        }
+        .sheet(item: $document) { document in
+            NavigationStack {
+                ProjectDocumentView(document: document)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Close") { self.document = nil }
+                        }
+                    }
+            }
+            .appAccent()
+        }
+        .alert("Can't reach \(Self.guestHost)", isPresented: Binding(
+            get: { guestError != nil }, set: { if !$0 { guestError = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(guestError ?? "")
+        }
+        .alert("Connect over Tor", isPresented: $showsTorInfo) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            TorExplanation()
+        }
+        .toolbar {
+            if let onFinish {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", action: onFinish)
+                }
+            }
+        }
+    }
+
+    private var content: some View {
         VStack(spacing: 24) {
             Spacer()
             Image("LemmingMark")
@@ -133,31 +172,24 @@ struct WelcomeView: View {
                     .accessibilityLabel("About Tor")
                 }
                 .padding(.top, 8)
+
+                // The links are caught below and never leave the app.
+                Text("By continuing you agree to the [terms of use](openlemmy-document:terms) and the [privacy policy](openlemmy-document:privacy).")
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
+                    .environment(\.openURL, OpenURLAction { url in
+                        document = url.absoluteString.hasSuffix("terms") ? .terms : .privacy
+                        return .handled
+                    })
             }
         }
         .padding(24)
-        .alert("Can't reach \(Self.guestHost)", isPresented: Binding(
-            get: { guestError != nil }, set: { if !$0 { guestError = nil } }
-        )) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(guestError ?? "")
-        }
-        .alert("Connect over Tor", isPresented: $showsTorInfo) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            TorExplanation()
-        }
-        .toolbar {
-            if let onFinish {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", action: onFinish)
-                }
-            }
-        }
     }
 
-    /// Reads All on a large instance as a guest. NSFW posts stay off the front page for guests.
+    /// Reads All on a large instance as a guest. Guests never see NSFW posts.
     private func lookAround() async {
         joiningAsGuest = true
         defer { joiningAsGuest = false }

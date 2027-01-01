@@ -30,6 +30,10 @@ struct CommunityView: View {
     private var instanceBlock: BlockedInstance? { app.me?.instanceBlock(hiding: shown) }
 
     var body: some View {
+        if app.hidesAsNSFW(shown) { NSFWHiddenView() } else { page }
+    }
+
+    private var page: some View {
         List {
             CommunityHeader(
                 community: shown,

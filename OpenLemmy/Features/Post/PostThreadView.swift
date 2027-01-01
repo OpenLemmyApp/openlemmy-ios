@@ -23,6 +23,10 @@ struct PostThreadView: View {
     }
 
     var body: some View {
+        if app.hidesAsNSFW(model.post) { NSFWHiddenView() } else { page }
+    }
+
+    private var page: some View {
         CommentThreadList(
             model: model,
             showsHome: !isInSheet,

@@ -62,8 +62,10 @@ made.
 ## NSFW
 
 - The adult audience is fully served, but someone who never joined an NSFW community should not
-  meet NSFW on the front page. Guests see none there. Pages opened on purpose (a community, a
-  post) never hide posts, only blur them if chosen. The design history is in
+  meet NSFW on the front page. Pages opened on purpose (a community, a post) then show
+  everything, blurred if chosen.
+- NSFW is turned on at the instance's website only, never in the app, and guests see none:
+  App Review Guideline 1.2 asks for it. The design history is in
   [docs/ROADMAP.md](https://github.com/OpenLemmyApp/openlemmy-ios/blob/main/docs/ROADMAP.md).
 
 ## Messages

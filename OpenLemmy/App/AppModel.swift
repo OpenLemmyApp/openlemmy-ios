@@ -362,7 +362,12 @@ final class AppModel {
     // MARK: Report and block
 
     /// Posts from people, communities and instances you blocked stay out of every list, at once.
-    func isHidden(_ post: Post) -> Bool { me?.hides(post) ?? false }
+    /// So do NSFW posts unless the account shows them.
+    func isHidden(_ post: Post) -> Bool { me?.hides(post) ?? false || hidesAsNSFW(post) }
+
+    /// NSFW, and the account doesn't show that (nobody's does when signed out).
+    func hidesAsNSFW(_ post: Post) -> Bool { post.needsNSFWGuard && nsfw.hides(post) }
+    func hidesAsNSFW(_ community: Community) -> Bool { community.isNSFW && nsfw.hides(community) }
 
     /// Whether a block hides what this person writes: their own, or one of their instance.
     func isHidden(_ person: Person) -> Bool { me?.hides(person) ?? false }
@@ -534,7 +539,7 @@ final class AppModel {
         return NSFWPolicy(
             accountShowsNSFW: me.showNSFW, showOnFrontPage: prefs.showOnFrontPage,
             frontPageScope: prefs.frontPageScope, blurScope: blur,
-            joinedCommunityIDs: Set(me.follows.map(\.id))
+            joinedCommunityIDs: Set(me.follows.map(\.id)), ownPersonID: me.person.id
         )
     }
 

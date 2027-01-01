@@ -25,7 +25,8 @@ instance picker.
 
 - **Welcome** offers the Tor switch *before any instance is contacted*, because even the
   instance list is a request. "Look around" reads All on lemmy.world as a guest, the largest
-  instance, so All has the most in it. Guests never get NSFW on the front page.
+  instance, so All has the most in it. Guests never see NSFW. Under the buttons it says that
+  continuing means agreeing to the terms and the privacy policy, with links to both.
 - **Instance picker.** `Instances/InstanceDirectory.swift` is a hand-picked list of hosts,
   each with a blurb, a category (general, tech, regional, interest) and its languages. The
   live numbers and sign-up mode come from each instance at display time

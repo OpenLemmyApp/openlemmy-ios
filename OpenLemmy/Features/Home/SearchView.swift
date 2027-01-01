@@ -17,6 +17,7 @@ struct SearchView: View {
     @FocusState private var fieldFocused: Bool
     @State private var results = SearchResults()
     @State private var isSearching = false
+    @State private var searchTask: Task<Void, Never>?
     @State private var isLoadingMore = false
     @State private var error: String?
     /// What the shown results belong to, so stale results are never shown for a new query.
@@ -30,39 +31,17 @@ struct SearchView: View {
             ? [.all, .posts, .media, .comments, .communities, .people, .links] : [.posts, .media, .comments]
     }
 
+    private var showsResults: Bool {
+        term.count >= 2 && !isSearching && searched == key && (error == nil || !results.isEmpty)
+    }
+
     var body: some View {
+        // Only results are rows. Hints and the spinner lie over the list: as rows, they
+        // changed it twice in a moment when an answer came fast, and it could stay blank.
         List {
-            if term.count < 2, let person {
-                ContentUnavailableView(
-                    "Search u/\(person.name)",
-                    systemImage: "magnifyingglass",
-                    description: Text("Find their posts and comments.")
-                )
-                .listRowSeparator(.hidden)
-            } else if term.count < 2, let community {
-                ContentUnavailableView(
-                    "Search c/\(community.name)",
-                    systemImage: "magnifyingglass",
-                    description: Text("Find posts and comments in this community.")
-                )
-                .listRowSeparator(.hidden)
-            } else if term.count < 2 {
-                ContentUnavailableView(
-                    "Search Lemmy",
-                    systemImage: "magnifyingglass",
-                    // Verbatim: the example addresses would otherwise turn into email links.
-                    description: Text(verbatim: String(localized: "Find posts, comments, communities and people from across the fediverse. Type an address like !memes@lemmy.world or name@lemmy.ml, or paste a Lemmy link, to go straight to it."))
-                )
-                .listRowSeparator(.hidden)
-            } else if isSearching {
-                HStack { Spacer(); ProgressView(); Spacer() }
-                    .listRowSeparator(.hidden)
-            } else if let error, results.isEmpty {
-                Text(error).foregroundStyle(.secondary)
-            } else if searched == key {
-                resultRows
-            }
+            if showsResults { resultRows }
         }
+        .overlay { if !showsResults { status } }
         .listStyle(.plain)
         .scrollDismissesKeyboard(.immediately)
         .navigationTitle("Search")
@@ -75,7 +54,48 @@ struct SearchView: View {
             if !kinds.contains(kind) { kind = kinds[0] }
             if query.isEmpty { fieldFocused = true }
         }
-        .task(id: key) { [key] in await search(key) }
+        // Not `.task(id: key)`: when letters came fast it sometimes never ran for the last one,
+        // and the page stayed blank.
+        .onChange(of: key, initial: true) { _, key in
+            searchTask?.cancel()
+            searchTask = Task { await search(key) }
+        }
+    }
+
+    /// What shows while there are no results: a hint, the spinner or the error.
+    @ViewBuilder
+    private var status: some View {
+        if term.count < 2 {
+            if let person {
+                ContentUnavailableView(
+                    "Search u/\(person.name)",
+                    systemImage: "magnifyingglass",
+                    description: Text("Find their posts and comments.")
+                )
+            } else if let community {
+                ContentUnavailableView(
+                    "Search c/\(community.name)",
+                    systemImage: "magnifyingglass",
+                    description: Text("Find posts and comments in this community.")
+                )
+            } else {
+                ContentUnavailableView(
+                    "Search Lemmy",
+                    systemImage: "magnifyingglass",
+                    // Verbatim: the example addresses would otherwise turn into email links.
+                    description: Text(verbatim: String(localized: "Find posts, comments, communities and people from across the fediverse. Type an address like !memes@lemmy.world or name@lemmy.ml, or paste a Lemmy link, to go straight to it."))
+                )
+            }
+        } else if let error, !isSearching, searched == key {
+            Text(error)
+                .foregroundStyle(.secondary)
+                .padding(20)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        } else {
+            ProgressView()
+                .padding(.top, 24)
+                .frame(maxHeight: .infinity, alignment: .top)
+        }
     }
 
     // MARK: Results
@@ -176,6 +196,11 @@ struct SearchView: View {
     @ViewBuilder
     private func resolvedRow(_ object: ResolvedObject) -> some View {
         switch object {
+        // Without its title, which can say as much as the picture.
+        case let .post(post) where app.hidesAsNSFW(post):
+            NavigationLink(value: HomeRoute.post(post)) { hiddenLabel }
+        case let .community(community) where app.hidesAsNSFW(community):
+            NavigationLink(value: HomeRoute.community(community)) { hiddenLabel }
         case let .post(post):
             NavigationLink(value: HomeRoute.post(post)) { SearchPostRow(post: post) }
         case let .comment(comment):
@@ -187,6 +212,10 @@ struct SearchView: View {
         case let .multiCommunity(multi):
             NavigationLink(value: HomeRoute.multiCommunity(multi)) { MultiCommunityRow(multi: multi) }
         }
+    }
+
+    private var hiddenLabel: some View {
+        Label("NSFW content is hidden", systemImage: "eye.slash").foregroundStyle(.secondary)
     }
 
     // MARK: Header
@@ -271,13 +300,14 @@ struct SearchView: View {
         // A search replaced by a newer one must not stop the newer one's spinner.
         defer { if !Task.isCancelled { isSearching = false } }
         do {
-            let found = try await fetch(key, cursor: nil, using: client)
+            let found = allowed(try await fetch(key, cursor: nil, using: client))
             guard !Task.isCancelled else { return }
             results = found
             searched = key
         } catch {
             guard !Task.isCancelled else { return }
             results = SearchResults()
+            searched = key
             self.error = error.shownMessage
         }
     }
@@ -289,16 +319,28 @@ struct SearchView: View {
         defer { isLoadingMore = false }
         do {
             let more = try await fetch(key, cursor: cursor, using: client)
+            let shown = allowed(more)
             guard searched == key else { return }
-            results.posts += more.posts.filter { post in !results.posts.contains { $0.id == post.id } }
-            results.comments += more.comments.filter { comment in !results.comments.contains { $0.id == comment.id } }
-            results.communities += more.communities.filter { c in !results.communities.contains { $0.id == c.id } }
+            results.posts += shown.posts.filter { post in !results.posts.contains { $0.id == post.id } }
+            results.comments += shown.comments.filter { comment in !results.comments.contains { $0.id == comment.id } }
+            results.communities += shown.communities.filter { c in !results.communities.contains { $0.id == c.id } }
             results.people += more.people.filter { p in !results.people.contains { $0.id == p.id } }
             results.nextCursor = more.isEmpty && key.kind != .media ? nil : more.nextCursor
         } catch {
             results.nextCursor = nil
             self.error = error.shownMessage
         }
+    }
+
+    /// Without the NSFW results, unless the account shows them. What an address points to
+    /// stays: its page says why it is hidden.
+    private func allowed(_ found: SearchResults) -> SearchResults {
+        var found = found
+        found.posts.removeAll(where: app.hidesAsNSFW)
+        found.communities.removeAll(where: app.hidesAsNSFW)
+        let policy = app.nsfw
+        found.comments.removeAll(where: policy.hides)
+        return found
     }
 
     private func fetch(_ key: SearchKey, cursor: String?, using client: any LemmyClient) async throws -> SearchResults {

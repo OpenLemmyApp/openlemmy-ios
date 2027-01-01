@@ -6,10 +6,12 @@ import Foundation
 /// Like the other outside services it goes the user's chosen way (Tor when on), sends no
 /// cookies and follows no redirect off GitHub's file host.
 public final class ProjectDocuments: @unchecked Sendable {
-    public enum Document: String, CaseIterable, Sendable, Hashable {
+    public enum Document: String, CaseIterable, Sendable, Hashable, Identifiable {
         case privacy = "PRIVACY.md"
         case terms = "TERMS.md"
         case acknowledgements = "ACKNOWLEDGEMENTS.md"
+
+        public var id: Self { self }
 
         /// Where the text is shown on GitHub, for reading it in a browser.
         public var webURL: URL {

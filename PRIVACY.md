@@ -121,8 +121,8 @@ Apple's privacy policy, not ours. We do not add anything to it.
 ## Children
 
 OpenLemmy is not directed at children. Lemmy instances set their own age rules, and some
-content on Lemmy is for adults only (NSFW content is hidden or blurred unless your account
-shows it).
+content on Lemmy is for adults only. The app hides NSFW content unless you turned it on for
+your account at your instance's website; the app itself can only turn it off.
 
 ## Your rights
 

@@ -8,7 +8,6 @@ struct SignUpView: View {
     var onFinish: (() -> Void)?
 
     @Environment(AppModel.self) private var app
-    @State private var showsNSFW = false
     @State private var username = ""
     /// The last name the app made up, to tell it from one the user typed.
     @State private var generated: String?
@@ -91,13 +90,6 @@ struct SignUpView: View {
             passwordSection
             if needsInvite { inviteSection }
             if needsAnswer { answerSection }
-            if info.allowsNSFW {
-                Section {
-                    Toggle("Show NSFW content", isOn: $showsNSFW)
-                } footer: {
-                    Text("Off means \(info.host) sends no NSFW posts to this account at all. You can change it later in Settings → Content.")
-                }
-            }
             if info.captchaEnabled {
                 CaptchaSection(model: captcha, onNew: { Task { await loadCaptcha() } })
                     .focused($focus, equals: .captcha)
@@ -265,8 +257,7 @@ struct SignUpView: View {
                     username: name, password: password, email: address,
                     answer: needsAnswer ? answer : nil,
                     captchaID: captcha.item?.id, captchaAnswer: captcha.item == nil ? nil : captcha.answer.trimmingCharacters(in: .whitespaces),
-                    inviteCode: needsInvite ? inviteCode.trimmingCharacters(in: .whitespaces) : nil,
-                    showNSFW: info.allowsNSFW && showsNSFW))
+                    inviteCode: needsInvite ? inviteCode.trimmingCharacters(in: .whitespaces) : nil))
                 self.outcome = outcome
                 if outcome == .signedIn { onFinish?() }
             } catch {

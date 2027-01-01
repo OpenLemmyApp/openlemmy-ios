@@ -72,7 +72,7 @@ struct MultiCommunityView: View {
 
             DisclosureGroup(isExpanded: $showsCommunities) {
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(communities) { community in
+                    ForEach(communities.filter { !app.hidesAsNSFW($0) }) { community in
                         Button { openRoute(.community(community)) } label: {
                             CommunityRow(community: community)
                                 .padding(.vertical, 4)

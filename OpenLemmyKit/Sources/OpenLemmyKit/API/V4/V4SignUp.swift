@@ -40,7 +40,8 @@ extension LemmyV4Client {
             username: form.username, password: form.password, password_verify: form.password,
             email: form.email.nilIfBlank, answer: form.answer.nilIfBlank,
             captcha_uuid: form.captchaID, captcha_answer: form.captchaAnswer,
-            show_nsfw: form.showNSFW ? true : nil,
+            // Said outright: an instance with a content warning would otherwise start with it on.
+            show_nsfw: false,
             token: form.inviteCode.nilIfBlank, stay_logged_in: true)
         let response: V4.LoginResponse = try await http.send(.post, "account/auth/register", body: body)
         return LoginResult(

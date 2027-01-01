@@ -50,7 +50,7 @@ says which is which.
 
 - **Content**:
   - Feeds: open on, post sort, comment sort, hide read posts (phone).
-  - NSFW: show NSFW (instance); home feed and its scope (phone); blur scope (instance blur plus
+  - NSFW: hide all (instance; turning it on is done on the instance's website); home feed and its scope (phone); blur scope (instance blur plus
     phone "only in lists"); RedGifs (phone). See [[Feeds and posts|Feeds-and-Posts]].
   - Filters: bots, posts with images or video, languages, blocked keywords (1.0).
   - Display: vote counts, profile pictures, collapse bot comments, play GIFs (instance).

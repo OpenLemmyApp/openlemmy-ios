@@ -78,6 +78,8 @@ struct AccountPreferencesView: View {
     @State private var confirmingSignOut = false
     @State private var deletingAccount = false
     @State private var changingPassword = false
+    @State private var hidingNSFW = false
+    @Environment(\.scenePhase) private var scenePhase
     // Privacy, on this device.
     @AppStorage(DeleteChoices.alwaysEraseKey) private var alwaysErase = false
     @AppStorage(PrivacyPrefs.appLockKey) private var appLock = false
@@ -113,6 +115,16 @@ struct AccountPreferencesView: View {
             guard isSignedIn else { return }
             await model.load(using: app.client)
             email = model.settings?.email ?? ""
+        }
+        // Back from the instance's website, where NSFW may have been turned on.
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active, page == .content, isSignedIn, model.savingCount == 0 else { return }
+            Task {
+                await model.load(using: app.client)
+                if let settings = model.settings, settings.showNSFW != app.me?.showNSFW {
+                    app.accountSettingsSaved(settings, reloadFeeds: true)
+                }
+            }
         }
         .onChange(of: postSort) { AppPrefs.postSort = postSort }
         .sheet(isPresented: $deletingAccount) { DeleteAccountView() }
@@ -404,17 +416,32 @@ struct AccountPreferencesView: View {
 
     @ViewBuilder
     private func nsfwSection(_ settings: AccountSettings) -> some View {
+        // The app turns this off but never on. App Review Guideline 1.2: NSFW from a web
+        // service may only show once the user turned it on at the service's website.
         Section {
-            if let show = setting(\.showNSFW, reloadFeeds: true) {
-                Toggle("Show NSFW content", isOn: show)
+            if settings.showNSFW {
+                Button("Hide all NSFW content", role: .destructive) { hidingNSFW = true }
+                    .confirmationDialog("Hide all NSFW content?", isPresented: $hidingNSFW, titleVisibility: .visible) {
+                        Button("Hide", role: .destructive) {
+                            Task { await model.change(using: app, reloadFeeds: true) { $0.showNSFW = false } }
+                        }
+                        Button("Cancel", role: .cancel) {}
+                    } message: {
+                        Text("To show it again, turn it on at your instance's website.")
+                    }
+            } else {
+                LabeledContent("NSFW content", value: String(localized: "Hidden"))
+                if app.instance?.allowsNSFW != false { InstanceSettingsButton() }
             }
         } header: {
             Text("NSFW")
         } footer: {
             if settings.showNSFW {
                 Text("Communities, posts you open, profiles and search show NSFW posts. Below you choose what the home feed shows and what is blurred.")
+            } else if let instance = app.instance, !instance.allowsNSFW {
+                Text("\(instance.host) doesn't allow NSFW content.")
             } else {
-                Text("No NSFW posts anywhere: your instance leaves them out of feeds, communities and search. This is saved on your account, so it applies on the web too.")
+                Text("No NSFW posts anywhere in the app. To show them, sign in on your instance's website, turn on “Show NSFW content” in its settings and save. Then come back here.")
             }
         }
 

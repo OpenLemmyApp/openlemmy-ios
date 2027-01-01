@@ -44,8 +44,8 @@ with it) will store and show it according to their own terms.
 
 ## 5. Mature content
 
-Some Lemmy content is for adults. The app hides or blurs content marked NSFW unless your
-account is set to show it. You are responsible for your account's settings and for
+Some Lemmy content is for adults. The app hides content marked NSFW unless you turned it on
+for your account at your instance's website. You are responsible for your account's settings and for
 following the age rules of your instance and your country.
 
 ## 6. Tor

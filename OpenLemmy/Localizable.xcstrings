@@ -42,6 +42,16 @@
         }
       }
     },
+    "By continuing you agree to the [terms of use](openlemmy-document:terms) and the [privacy policy](openlemmy-document:privacy).": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devam ederek [kullanım koşullarını](openlemmy-document:terms) ve [gizlilik politikasını](openlemmy-document:privacy) kabul etmiş olursun."
+          }
+        }
+      }
+    },
     "For an account that doesn't lead back to you": {
       "localizations": {
         "tr": {
@@ -52,12 +62,42 @@
         }
       }
     },
+    "Hide all NSFW content": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm NSFW içeriği gizle"
+          }
+        }
+      }
+    },
+    "Hide all NSFW content?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm NSFW içerik gizlensin mi?"
+          }
+        }
+      }
+    },
     "Incognito": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Gizli gezinti"
+          }
+        }
+      }
+    },
+    "It never shows when you look around without an account.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesapsız gezinirken hiç gösterilmez."
           }
         }
       }
@@ -82,12 +122,52 @@
         }
       }
     },
+    "No NSFW posts anywhere in the app. To show them, sign in on your instance's website, turn on “Show NSFW content” in its settings and save. Then come back here.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulamanın hiçbir yerinde NSFW post yok. Göstermek için sunucunun web sitesinde giriş yap, ayarlarından “NSFW içeriği göster” seçeneğini aç ve kaydet. Sonra buraya dön."
+          }
+        }
+      }
+    },
     "No unread posts": {
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Okunmamış gönderi yok"
+          }
+        }
+      }
+    },
+    "NSFW content": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NSFW içerik"
+          }
+        }
+      }
+    },
+    "NSFW content is hidden": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NSFW içerik gizli"
+          }
+        }
+      }
+    },
+    "Open settings on %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ayarlarını aç"
           }
         }
       }
@@ -172,6 +252,26 @@
         }
       }
     },
+    "To show it again, turn it on at your instance's website.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden göstermek için sunucunun web sitesinden açman gerekir."
+          }
+        }
+      }
+    },
+    "To show it, sign in on your instance's website, turn on “Show NSFW content” in its settings and save. Then come back here.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Göstermek için sunucunun web sitesinde giriş yap, ayarlarından “NSFW içeriği göster” seçeneğini aç ve kaydet. Sonra buraya dön."
+          }
+        }
+      }
+    },
     "Turn on Tor in Settings first, so the instance doesn't see your IP address.": {
       "localizations": {
         "tr": {
@@ -218,6 +318,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gizli geziniyorsun"
+          }
+        }
+      }
+    },
+    "%@ doesn't allow NSFW content.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ NSFW içeriğe izin vermiyor."
           }
         }
       }
@@ -7186,16 +7296,6 @@
         }
       }
     },
-    "No NSFW posts anywhere: your instance leaves them out of feeds, communities and search. This is saved on your account, so it applies on the web too.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hiçbir yerde NSFW post yok: sunucun bunları akışlardan, topluluklardan ve aramadan çıkarır. Hesabına kaydedilir, web'de de geçerlidir."
-          }
-        }
-      }
-    },
     "No other devices": {
       "localizations": {
         "tr": {
@@ -10588,16 +10688,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "NSFW toplulukları göster"
-          }
-        }
-      }
-    },
-    "Show NSFW content": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "NSFW içeriği göster"
           }
         }
       }
@@ -14804,16 +14894,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "GitHub'da OpenLemmy"
-          }
-        }
-      }
-    },
-    "Off means %@ sends no NSFW posts to this account at all. You can change it later in Settings → Content.": {
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kapalıyken %@ bu hesaba hiç NSFW gönderi göndermez. Sonradan Ayarlar → İçerik'ten değiştirebilirsin."
           }
         }
       }

@@ -24,6 +24,8 @@ extension V4 {
         let oauth_provider_id: Int
         let redirect_uri: String
         let username: String?
+        /// Said outright for a new account, as in `RegisterBody`.
+        let show_nsfw = false
         let answer: String?
         let pkce_code_verifier: String?
         let totp_2fa_token: String?
