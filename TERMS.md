@@ -1,6 +1,6 @@
 # Terms of Use
 
-_Last updated: 23 December 2026_
+_Last updated: 1 January 2027_
 
 These terms cover your use of the OpenLemmy app ("the app"). By using it you agree to
 them. If you don't, please don't use the app.

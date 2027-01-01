@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 23 December 2026_
+_Last updated: 1 January 2027_
 
 OpenLemmy is a free, open-source iOS app for reading and taking part in
 [Lemmy](https://join-lemmy.org), a federated network of communities. This page says
